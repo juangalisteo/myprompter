@@ -16,6 +16,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.Choreographer
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -72,6 +73,7 @@ class GrabarActivity : ComponentActivity() {
     private val texto by lazy { findViewById<TextView>(R.id.guion) }
     private val cuenta by lazy { findViewById<TextView>(R.id.cuenta) }
     private val reloj by lazy { findViewById<TextView>(R.id.reloj) }
+    private val pausa by lazy { findViewById<TextView>(R.id.pausa) }
     private val punto by lazy { findViewById<View>(R.id.punto) }
     private val volver by lazy { findViewById<View>(R.id.volver) }
     private val boton by lazy { findViewById<ImageButton>(R.id.boton) }
@@ -89,6 +91,9 @@ class GrabarActivity : ComponentActivity() {
     /** Momento en que empieza a subir el texto. Vale 0 mientras no ha llegado. */
     private var inicio = 0L
     private var cancelada = false
+
+    /** Momento en que se pausó el texto. Vale 0 mientras no está en pausa. */
+    private var inicioPausa = 0L
 
     /** La revisión estaba en marcha al salir de la app: hay que reanudarla al volver. */
     private var reanudarVideo = false
@@ -305,7 +310,11 @@ class GrabarActivity : ComponentActivity() {
             // Escondido mientras se lee, para no cortar la toma sin querer.
             volver.visibility = View.INVISIBLE
         }, FIN_CUENTA_MS)
-        espera.postDelayed({ inicio = SystemClock.elapsedRealtime() }, AIRE_MS)
+        espera.postDelayed({
+            inicioPausa = 0L
+            pausa.visibility = View.GONE
+            inicio = SystemClock.elapsedRealtime()
+        }, AIRE_MS)
     }
 
     /**
@@ -337,6 +346,8 @@ class GrabarActivity : ComponentActivity() {
         volver.visibility = View.VISIBLE
         ponerBoton(parar = false)
         texto.translationY = 0f
+        inicioPausa = 0L
+        pausa.visibility = View.GONE
         pintarReloj(0)
     }
 
@@ -396,6 +407,8 @@ class GrabarActivity : ComponentActivity() {
     private fun parar() {
         estado = Estado.CERRANDO
         cancelada = inicio == 0L
+        inicioPausa = 0L
+        pausa.visibility = View.GONE
         quitarCuenta()
         Choreographer.getInstance().removeFrameCallback(fotograma)
         grabacion?.stop()
@@ -423,10 +436,28 @@ class GrabarActivity : ComponentActivity() {
                 height = margen + texto.lineHeight * guion.lineasVisibles + margen
             }
         }
-        // El guion se mueve solo: que un toque no lo desplace.
-        findViewById<View>(R.id.ventana).setOnTouchListener { _, _ -> true }
+        // El guion se mueve solo. Un toque pausa o reanuda el texto.
+        val ventana = findViewById<View>(R.id.ventana)
+        ventana.setOnClickListener { alternarPausa() }
+        ventana.setOnTouchListener { vista, evento ->
+            if (evento.actionMasked == MotionEvent.ACTION_UP) vista.performClick()
+            true
+        }
 
         colocarPanel()
+    }
+
+    private fun alternarPausa() {
+        if (estado != Estado.GRABANDO || inicio == 0L) return
+        val ahora = SystemClock.elapsedRealtime()
+        if (inicioPausa == 0L) {
+            inicioPausa = ahora
+            pausa.visibility = View.VISIBLE
+        } else {
+            inicio += ahora - inicioPausa
+            inicioPausa = 0L
+            pausa.visibility = View.GONE
+        }
     }
 
     /** El panel empieza donde empieza la imagen, sin pisar la franja negra de arriba. */
@@ -459,7 +490,8 @@ class GrabarActivity : ComponentActivity() {
                 val lineasPorSegundo = LINEAS_POR_SEGUNDO *
                     guion.palabrasPorMinuto / PALABRAS_POR_MINUTO *
                     guion.tamanoLetra / TAMANO_LETRA
-                val avance = (ahoraMs - inicio) / 1000f * lineasPorSegundo * texto.lineHeight
+                val momentoTexto = if (inicioPausa != 0L) inicioPausa else ahoraMs
+                val avance = (momentoTexto - inicio) / 1000f * lineasPorSegundo * texto.lineHeight
                 val ultima = lineas.getLineTop(lineas.lineCount - 1).toFloat()
                 texto.translationY = -avance.coerceAtMost(ultima)
             }

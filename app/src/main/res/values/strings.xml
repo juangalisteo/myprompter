@@ -54,4 +54,5 @@
     <string name="error_guardar">No se ha podido guardar. Mira si queda espacio en el móvil.</string>
     <string name="descartar_pregunta">¿Descartar esta toma? El vídeo se perderá.</string>
     <string name="descartar">Descartar</string>
+    <string name="texto_en_pausa">Texto en pausa</string>
 </resources>
