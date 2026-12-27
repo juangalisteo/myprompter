@@ -25,6 +25,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 - El botón principal pasa a llamarse **Nuevo vídeo** y lleva icono.
 - Hechos muestra el logo cuando está vacío.
 - Volver y borrar son iconos redondos, como en la pantalla de grabar. La papelera deja el guion en blanco sin salir de la pantalla.
+- En un guion de Hechos, abajo quedan solo **Guardar** y **Volver a grabar**. Para devolverlo a Por grabar, mantenlo pulsado en la lista.
 - Al guardar sin texto, la app avisa en vez de salir.
 - Tarjetas más pequeñas, con el nombre del guion y un botón redondo de grabar, en las dos pestañas.
 - El guion de ejemplo ya no aparece solo al instalar la app.
@@ -33,7 +34,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
 - El menú de una tarjeta de abajo salía cortado: ahora se abre hacia arriba.
 - Al revisar la toma, la barra del móvil podía tapar los botones.
-- En la pantalla de grabar, el botón de volver se perdía sobre un fondo claro: ahora es oscuro.
+- En la pantalla de grabar, el botón de volver se perdía sobre un fondo claro: ahora lleva un fondo transparente oscuro, como el reloj.
 - Al salir de la app mientras se revisa una toma, el vídeo se calla y al volver sigue donde estaba ([#1](https://github.com/juangalisteo/myprompter/pull/1), @juanmacasado).
 
 ## [1.3.0] · 27-12-2026

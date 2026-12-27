@@ -56,10 +56,6 @@ class EditarActivity : ComponentActivity() {
         findViewById<View>(R.id.borrar).setOnClickListener { vaciar() }
         findViewById<View>(R.id.grabar).setOnClickListener { grabar() }
         findViewById<View>(R.id.pegar).setOnClickListener { pegar() }
-        findViewById<View>(R.id.devolver).setOnClickListener {
-            guion = guion.copy(hecho = false)
-            finish()
-        }
     }
 
     override fun onResume() {
@@ -268,7 +264,5 @@ class EditarActivity : ComponentActivity() {
             if (texto.text.isEmpty()) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.grabar)
             .setText(if (guion.hecho) R.string.volver_a_grabar else R.string.grabar)
-        findViewById<View>(R.id.devolver).visibility =
-            if (guion.hecho) View.VISIBLE else View.GONE
     }
 }

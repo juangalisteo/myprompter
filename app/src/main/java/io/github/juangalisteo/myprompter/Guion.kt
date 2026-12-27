@@ -44,8 +44,7 @@ fun consejoTiempo(palabras: Int, segundos: Int, velocidad: Velocidad): String {
     if (palabras == 0) return "Escribe el guion y te diré cuánto dura."
     val base = if (palabras == 1) "1 palabra" else "$palabras palabras"
     val lectura = segundosLectura(palabras, velocidad)
-    val ritmo = if (velocidad == Velocidad.NORMAL) "" else " a ${velocidad.etiqueta}"
-    val dura = "$base. Dura ${textoDuracion(lectura)}$ritmo, más o menos"
+    val dura = "$base. Dura ${textoDuracion(lectura)}, más o menos"
     // Un margen del 10 %: es un cálculo aproximado.
     val sePasa = segundos != SIN_LIMITE && lectura * 10 > segundos * 11
     return if (sePasa) "$dura: te pasarás de ${textoDuracion(segundos)}." else "$dura."
