@@ -10,5 +10,7 @@
     <color name="tiempo_bien">#34C759</color>
     <color name="tiempo_pasado">#FF3B30</color>
     <color name="tiempo_libre">#8E8E93</color>
+    <color name="menu">#2A2E35</color>
+    <color name="peligro">#FF7A6B</color>
     <color name="velo">#B3000000</color>
 </resources>

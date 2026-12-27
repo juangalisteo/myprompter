@@ -2,6 +2,20 @@
 
 Cambios importantes, de la versión más nueva a la más antigua. Versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.4.0] · 2026-12-27
+
+### Añadido
+
+- Logo en la pantalla principal cuando no hay guiones: al tocarlo se carga el guion de ejemplo, **#MyPrompter**.
+- Al mantener pulsado un guion de la lista: editar, copiar su texto o eliminarlo.
+- Al mantener pulsado el texto dentro de un guion: copiarlo entero, seleccionar un trozo o eliminarlo.
+- Aviso con **Deshacer** al eliminar un guion o su texto, en vez de preguntar cada vez.
+
+### Cambiado
+
+- Volver y eliminar son iconos redondos, como en la pantalla de grabar.
+- El guion de ejemplo ya no aparece solo al instalar la app.
+
 ## [1.3.0] · 2026-12-27
 
 ### Añadido

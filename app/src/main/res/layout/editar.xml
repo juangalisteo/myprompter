@@ -5,27 +5,33 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp">
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="9dp">
 
-        <TextView android:id="@+id/volver" style="@style/Boton"
-            android:background="?android:attr/selectableItemBackground"
-            android:text="@string/volver" />
+        <ImageButton
+            android:id="@+id/volver"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/boton_redondo"
+            android:contentDescription="@string/volver"
+            android:scaleType="center"
+            android:src="@drawable/ic_volver" />
 
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
-
-        <TextView android:id="@+id/borrar" style="@style/Boton"
-            android:background="?android:attr/selectableItemBackground"
-            android:text="@string/borrar"
-            android:textColor="@color/suave" />
-    </LinearLayout>
+        <ImageButton
+            android:id="@+id/borrar"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="end"
+            android:background="@drawable/boton_redondo"
+            android:contentDescription="@string/eliminar_guion"
+            android:scaleType="center"
+            android:src="@drawable/ic_papelera" />
+    </FrameLayout>
 
     <EditText
         android:id="@+id/titulo"

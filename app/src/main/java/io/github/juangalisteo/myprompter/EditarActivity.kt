@@ -1,5 +1,6 @@
 package io.github.juangalisteo.myprompter
 
+import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.ClipboardManager
 import android.content.Intent
@@ -43,6 +44,7 @@ class EditarActivity : ComponentActivity() {
         }
 
         crearOpciones()
+        prepararMenuTexto()
         texto.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
@@ -51,7 +53,7 @@ class EditarActivity : ComponentActivity() {
 
         findViewById<View>(R.id.volver).setOnClickListener { finish() }
         findViewById<View>(R.id.listo).setOnClickListener { finish() }
-        findViewById<View>(R.id.borrar).setOnClickListener { preguntarBorrar() }
+        findViewById<View>(R.id.borrar).setOnClickListener { eliminar() }
         findViewById<View>(R.id.grabar).setOnClickListener { grabar() }
         findViewById<View>(R.id.pegar).setOnClickListener { pegar() }
         findViewById<View>(R.id.devolver).setOnClickListener {
@@ -78,15 +80,20 @@ class EditarActivity : ComponentActivity() {
         outState.putInt("segundos", segundos)
     }
 
-    private fun guardar() {
+    /** El guion tal como está ahora en pantalla. */
+    private fun actual(): Guion {
         val cuerpo = texto.text.toString().trim()
-        val nombre = titulo.text.toString().trim()
-        if (borrado || (cuerpo.isEmpty() && nombre.isEmpty())) return
-        val nuevo = guion.copy(
-            titulo = nombre.ifEmpty { cuerpo.lineSequence().first().take(40) },
+        return guion.copy(
+            titulo = titulo.text.toString().trim()
+                .ifEmpty { cuerpo.lineSequence().first().take(40) },
             texto = cuerpo,
             segundos = segundos,
         )
+    }
+
+    private fun guardar() {
+        val nuevo = actual()
+        if (borrado || (nuevo.texto.isEmpty() && nuevo.titulo.isEmpty())) return
         guion = nuevo.copy(id = datos.guardar(nuevo))
     }
 
@@ -114,16 +121,55 @@ class EditarActivity : ComponentActivity() {
         }
     }
 
-    private fun preguntarBorrar() {
-        AlertDialog.Builder(this)
-            .setMessage(R.string.borrar_pregunta)
-            .setNegativeButton(R.string.cancelar, null)
-            .setPositiveButton(R.string.borrar) { _, _ ->
-                borrado = true
-                if (guion.id != 0L) datos.borrar(guion.id)
-                finish()
+    /** Elimina el guion entero. En la lista sale el aviso para deshacerlo. */
+    private fun eliminar() {
+        val actual = actual()
+        borrado = true
+        if (actual.id != 0L) datos.borrar(actual.id)
+        if (actual.texto.isNotEmpty() || actual.titulo.isNotEmpty()) {
+            ListaActivity.recienEliminado = actual
+        }
+        finish()
+    }
+
+    /** Al mantener pulsado el texto: copiarlo entero, seleccionar un trozo o eliminarlo. */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun prepararMenuTexto() {
+        var toque = 0 to 0
+        var seleccionar = false
+        texto.setOnTouchListener { _, evento ->
+            toque = evento.rawX.toInt() to evento.rawY.toInt()
+            false
+        }
+        texto.setOnLongClickListener {
+            if (seleccionar || texto.text.isEmpty() || texto.hasSelection()) {
+                // Aquí manda Android: seleccionar palabras o pegar.
+                seleccionar = false
+                return@setOnLongClickListener false
             }
-            .show()
+            mostrarMenu(
+                texto,
+                listOf(
+                    Opcion(R.string.copiar, R.drawable.ic_copiar) {
+                        copiarTexto(texto.text.toString())
+                        mostrarAviso(R.string.copiado)
+                    },
+                    Opcion(R.string.seleccionar, R.drawable.ic_seleccionar) {
+                        seleccionar = true
+                        texto.requestFocus()
+                        // Espera a que se cierre el menú.
+                        texto.postDelayed({ texto.performLongClick() }, 150)
+                    },
+                    Opcion(R.string.eliminar, R.drawable.ic_papelera, peligro = true) {
+                        val anterior = texto.text.toString()
+                        texto.setText("")
+                        mostrarAviso(R.string.texto_eliminado) { texto.setText(anterior) }
+                    },
+                ),
+                toque,
+            )
+            true
+        }
     }
 
     // --- Duración ---

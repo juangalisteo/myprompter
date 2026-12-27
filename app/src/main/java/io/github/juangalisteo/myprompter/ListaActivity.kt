@@ -26,8 +26,11 @@ class ListaActivity : ComponentActivity() {
             fila.findViewById<TextView>(R.id.titulo).text = guion.titulo
             fila.findViewById<TextView>(R.id.detalle).text =
                 "${textoDuracion(guion.segundos)} · ${contarPalabras(guion.texto)} palabras"
-            fila.findViewById<View>(R.id.tarjeta).setOnClickListener {
-                abrir(EditarActivity::class.java, guion.id)
+            val tarjeta = fila.findViewById<View>(R.id.tarjeta)
+            tarjeta.setOnClickListener { abrir(EditarActivity::class.java, guion.id) }
+            tarjeta.setOnLongClickListener {
+                menuGuion(tarjeta, guion)
+                true
             }
             fila.findViewById<View>(R.id.grabar).setOnClickListener {
                 abrir(GrabarActivity::class.java, guion.id)
@@ -42,6 +45,10 @@ class ListaActivity : ComponentActivity() {
         verHechos = savedInstanceState?.getBoolean("hechos") ?: false
 
         findViewById<ListView>(R.id.lista).adapter = adaptador
+        findViewById<View>(R.id.logo).setOnClickListener {
+            BaseDatos.de(this).cargarEjemplo()
+            refrescar()
+        }
         findViewById<View>(R.id.nuevo).setOnClickListener { abrir(EditarActivity::class.java, 0) }
         findViewById<View>(R.id.pestanaPendientes).setOnClickListener { cambiar(false) }
         findViewById<View>(R.id.pestanaHechos).setOnClickListener { cambiar(true) }
@@ -50,6 +57,9 @@ class ListaActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refrescar()
+        // Si se acaba de eliminar desde dentro del guion, se puede deshacer aquí.
+        recienEliminado?.let { avisarEliminado(it) }
+        recienEliminado = null
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -75,13 +85,42 @@ class ListaActivity : ComponentActivity() {
             text = "Hechos (${hechos.size})"
             isSelected = verHechos
         }
-        findViewById<TextView>(R.id.vacio).apply {
-            setText(if (verHechos) R.string.vacio_hechos else R.string.vacio_pendientes)
-            visibility = if (visibles.isEmpty()) View.VISIBLE else View.GONE
-        }
+        findViewById<View>(R.id.vacio).visibility =
+            if (visibles.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.logo).visibility = if (verHechos) View.GONE else View.VISIBLE
+        findViewById<TextView>(R.id.vacioTexto)
+            .setText(if (verHechos) R.string.vacio_hechos else R.string.vacio_pendientes)
+    }
+
+    private fun menuGuion(tarjeta: View, guion: Guion) = mostrarMenu(
+        tarjeta,
+        listOf(
+            Opcion(R.string.editar, R.drawable.ic_editar) {
+                abrir(EditarActivity::class.java, guion.id)
+            },
+            Opcion(R.string.copiar_texto, R.drawable.ic_copiar) {
+                copiarTexto(guion.texto)
+                mostrarAviso(R.string.copiado)
+            },
+            Opcion(R.string.eliminar, R.drawable.ic_papelera, peligro = true) {
+                BaseDatos.de(this).borrar(guion.id)
+                refrescar()
+                avisarEliminado(guion)
+            },
+        ),
+    )
+
+    private fun avisarEliminado(guion: Guion) = mostrarAviso(R.string.guion_eliminado) {
+        BaseDatos.de(this).restaurar(guion)
+        refrescar()
     }
 
     private fun abrir(pantalla: Class<*>, id: Long) {
         startActivity(Intent(this, pantalla).putExtra("id", id))
+    }
+
+    companion object {
+        /** Guion eliminado desde la pantalla de editar, para poder deshacerlo aquí. */
+        var recienEliminado: Guion? = null
     }
 }

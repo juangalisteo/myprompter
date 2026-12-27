@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper
 
 /** Guarda los guiones en una base de datos SQLite dentro del móvil. */
 class BaseDatos private constructor(private val context: Context) :
-    SQLiteOpenHelper(context, "guiones.db", null, 2) {
+    SQLiteOpenHelper(context, "guiones.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -19,24 +19,23 @@ class BaseDatos private constructor(private val context: Context) :
                 hecho INTEGER NOT NULL DEFAULT 0
             )"""
         )
-        meterGuionPrueba(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, antigua: Int, nueva: Int) {
-        if (antigua < 2) meterGuionPrueba(db)
+        // El guion que traía la 1.3.0 pasa a llamarse como el que carga el logo.
+        if (antigua == 2) {
+            val nombre = ContentValues().apply { put("titulo", nombreEjemplo()) }
+            db.update("guiones", nombre, "titulo = ?", arrayOf("Guion de prueba"))
+        }
     }
 
-    /** Un guion de un minuto, para probar la app recién instalada. */
-    private fun meterGuionPrueba(db: SQLiteDatabase) {
-        val texto = context.resources.openRawResource(R.raw.guion_prueba)
+    private fun nombreEjemplo() = context.getString(R.string.guion_ejemplo)
+
+    /** Añade el guion de ejemplo, de un minuto. */
+    fun cargarEjemplo() {
+        val texto = context.resources.openRawResource(R.raw.guion_ejemplo)
             .bufferedReader().use { it.readText().trim() }
-        val valores = ContentValues().apply {
-            put("titulo", context.getString(R.string.guion_prueba))
-            put("texto", texto)
-            put("segundos", 60)
-            put("hecho", 0)
-        }
-        db.insertOrThrow("guiones", null, valores)
+        guardar(Guion(titulo = nombreEjemplo(), texto = texto, segundos = 60))
     }
 
     fun listar(): List<Guion> = consultar(null, null)
@@ -45,15 +44,24 @@ class BaseDatos private constructor(private val context: Context) :
 
     /** Crea el guion si es nuevo o lo actualiza. Devuelve su id. */
     fun guardar(guion: Guion): Long {
-        val valores = ContentValues().apply {
-            put("titulo", guion.titulo)
-            put("texto", guion.texto)
-            put("segundos", guion.segundos)
-            put("hecho", if (guion.hecho) 1 else 0)
-        }
+        val valores = columnas(guion)
         if (guion.id == 0L) return writableDatabase.insertOrThrow("guiones", null, valores)
         writableDatabase.update("guiones", valores, "id = ?", arrayOf(guion.id.toString()))
         return guion.id
+    }
+
+    /** Devuelve a su sitio un guion eliminado. */
+    fun restaurar(guion: Guion) {
+        val valores = columnas(guion)
+        if (guion.id != 0L) valores.put("id", guion.id)
+        writableDatabase.insertOrThrow("guiones", null, valores)
+    }
+
+    private fun columnas(guion: Guion) = ContentValues().apply {
+        put("titulo", guion.titulo)
+        put("texto", guion.texto)
+        put("segundos", guion.segundos)
+        put("hecho", if (guion.hecho) 1 else 0)
     }
 
     fun borrar(id: Long) {
