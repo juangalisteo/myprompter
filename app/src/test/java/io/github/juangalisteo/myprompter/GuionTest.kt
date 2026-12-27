@@ -1,0 +1,53 @@
+package io.github.juangalisteo.myprompter
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GuionTest {
+
+    @Test
+    fun contarPalabrasIgnoraEspaciosYSoloSignos() {
+        assertEquals(0, contarPalabras(""))
+        assertEquals(0, contarPalabras("   "))
+        assertEquals(0, contarPalabras("... ---"))
+        assertEquals(4, contarPalabras("hola mundo, ¿qué tal?"))
+        assertEquals(2, contarPalabras("uno\n  dos"))
+    }
+
+    @Test
+    fun textoDuracionEnMinutosYSegundos() {
+        assertEquals("Sin límite", textoDuracion(SIN_LIMITE))
+        assertEquals("45 s", textoDuracion(45))
+        assertEquals("1 min", textoDuracion(60))
+        assertEquals("1 min 30 s", textoDuracion(90))
+        assertEquals("5 min", textoDuracion(300))
+    }
+
+    @Test
+    fun textoRelojConDosCifrasDeSegundos() {
+        assertEquals("0:00", textoReloj(0))
+        assertEquals("1:05", textoReloj(65))
+        assertEquals("1:15", textoReloj(75))
+        assertEquals("59:59", textoReloj(3599))
+    }
+
+    @Test
+    fun segundosLecturaRedondeaDeCincoEnCinco() {
+        assertEquals(5, segundosLectura(0))
+        assertEquals(5, segundosLectura(1))
+        assertEquals(60, segundosLectura(150))
+        assertEquals(120, segundosLectura(300))
+        assertEquals(30, segundosLectura(76))
+    }
+
+    @Test
+    fun consejoTiempoAvisaSoloSiSePasaConMargen() {
+        assertTrue(consejoTiempo(0, 60).contains("Escribe el guion"))
+        assertEquals("1 palabra. Dura 5 s, más o menos.", consejoTiempo(1, 60))
+        assertFalse(consejoTiempo(150, 60).contains("te pasarás"))
+        assertTrue(consejoTiempo(300, 60).contains("te pasarás de 1 min."))
+        assertFalse(consejoTiempo(300, SIN_LIMITE).contains("te pasarás"))
+    }
+}

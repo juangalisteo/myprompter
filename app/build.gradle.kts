@@ -53,6 +53,9 @@ dependencies {
     implementation("androidx.camera:camera-video:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
 
+    // Pruebas unitarias de la lógica, sin móvil.
+    testImplementation("junit:junit:4.13.2")
+
     // Pruebas automáticas en un móvil virtual.
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:rules:1.6.1")
