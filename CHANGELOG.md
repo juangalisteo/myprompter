@@ -6,7 +6,7 @@ Cambios importantes, de la versión más nueva a la más antigua. Versiones seg�
 
 ### Cambiado
 
-- El título del vídeo se escribe en su propio recuadro, con el borde en rojo coral, para que se vea dónde va.
+- El nombre con el que se guarda el guion y el vídeo tiene su propio recuadro, con el borde en rojo coral.
 
 ## [1.0.0] · 2026-12-27
 
