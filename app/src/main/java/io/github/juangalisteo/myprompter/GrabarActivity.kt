@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.Choreographer
 import android.view.View
 import android.view.WindowManager
@@ -52,9 +53,7 @@ import java.util.concurrent.Executors
 class GrabarActivity : ComponentActivity() {
 
     private companion object {
-        const val LINEAS_VISIBLES = 3
-
-        /** Velocidad del texto, igual en todos los guiones: unas 150 palabras por minuto. */
+        /** Velocidad del texto a 150 palabras/min y 30 sp; escala con cada guion. */
         const val LINEAS_POR_SEGUNDO = 1.2f
 
         /** Lo que tarda en irse el 1 desde que empieza a grabar. */
@@ -409,6 +408,7 @@ class GrabarActivity : ComponentActivity() {
         val densidad = resources.displayMetrics.density
         val margen = (6 * densidad).toInt()
         texto.text = guion.texto
+        texto.setTextSize(TypedValue.COMPLEX_UNIT_SP, guion.tamanoLetra.toFloat())
         texto.setPadding(texto.paddingLeft, margen, texto.paddingRight, margen)
 
         val marca = findViewById<View>(R.id.marca)
@@ -417,10 +417,10 @@ class GrabarActivity : ComponentActivity() {
             medidas.topMargin = margen
             medidas.height = texto.lineHeight
             marca.layoutParams = medidas
-            // Solo se ven 3 líneas, para que el texto no tape la cara.
+            // Se ven las líneas elegidas, para que el texto no tape la cara.
             val ventana = findViewById<View>(R.id.ventana)
             ventana.layoutParams = ventana.layoutParams.apply {
-                height = margen + texto.lineHeight * LINEAS_VISIBLES + margen
+                height = margen + texto.lineHeight * guion.lineasVisibles + margen
             }
         }
         // El guion se mueve solo: que un toque no lo desplace.
@@ -455,7 +455,11 @@ class GrabarActivity : ComponentActivity() {
             if (inicio == 0L) pintarDestello(ahoraMs - inicioVideo)
             val lineas = texto.layout
             if (lineas != null && inicio != 0L) {
-                val avance = (ahoraMs - inicio) / 1000f * LINEAS_POR_SEGUNDO * texto.lineHeight
+                // Al cambiar la letra cambian las líneas: se compensa para mantener el ritmo.
+                val lineasPorSegundo = LINEAS_POR_SEGUNDO *
+                    guion.palabrasPorMinuto / PALABRAS_POR_MINUTO *
+                    guion.tamanoLetra / TAMANO_LETRA
+                val avance = (ahoraMs - inicio) / 1000f * lineasPorSegundo * texto.lineHeight
                 val ultima = lineas.getLineTop(lineas.lineCount - 1).toFloat()
                 texto.translationY = -avance.coerceAtMost(ultima)
             }
