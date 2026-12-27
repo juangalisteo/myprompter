@@ -1,6 +1,7 @@
 package io.github.juangalisteo.myprompter
 
 import android.Manifest
+import android.animation.ArgbEvaluator
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Intent
@@ -56,7 +57,10 @@ class GrabarActivity : ComponentActivity() {
         const val LINEAS_POR_SEGUNDO = 1.2f
 
         /** Lo que se graba antes de que arranque el texto. */
-        const val AIRE_MS = 1000L
+        const val AIRE_MS = 667L
+
+        /** Lo que tarda en empezar a grabar desde que sale el 1. */
+        const val ESPERA_MS = 333L
     }
 
     private enum class Estado { ESPERA, CUENTA, GRABANDO, CERRANDO, REVISION, GUARDANDO }
@@ -253,8 +257,8 @@ class GrabarActivity : ComponentActivity() {
     }
 
     /**
-     * Cuenta atrás: 3, 2, 1. La cámara empieza a grabar en el 1 y el texto arranca un
-     * segundo después, así el vídeo tiene un poco de aire al principio.
+     * Cuenta atrás: 3, 2, 1. La cámara empieza a grabar un tercio de segundo después de
+     * salir el 1, que lo avisa con un destello rojo. El texto arranca al acabar el 1.
      */
     private fun contar() {
         estado = Estado.CUENTA
@@ -263,7 +267,8 @@ class GrabarActivity : ComponentActivity() {
         ponerBoton(parar = true)
         mostrarCuenta("3")
         espera.postDelayed({ mostrarCuenta("2") }, 1000)
-        espera.postDelayed({ empezar() }, 2000)
+        espera.postDelayed({ mostrarCuenta("1") }, 2000)
+        espera.postDelayed({ empezar() }, 2000 + ESPERA_MS)
     }
 
     /** Se llama cuando la cámara ya está grabando de verdad: arranca el reloj. */
@@ -278,8 +283,20 @@ class GrabarActivity : ComponentActivity() {
         }, AIRE_MS)
     }
 
+    /**
+     * Destello del 1 cuando la cámara ya graba: rojo y, enseguida, otra vez blanco. Se pinta
+     * con el tiempo real, así se ve aunque el ahorro de batería quite las animaciones.
+     */
+    private fun pintarDestello(pasadoMs: Long) {
+        val vuelta = ((pasadoMs - 350) / 200f).coerceIn(0f, 1f)
+        val color = ArgbEvaluator()
+            .evaluate(vuelta, getColor(R.color.tiempo_pasado), getColor(R.color.texto)) as Int
+        cuenta.setTextColor(color)
+    }
+
     private fun mostrarCuenta(valor: String) {
         cuenta.text = valor
+        cuenta.setTextColor(getColor(R.color.texto))
         cuenta.visibility = View.VISIBLE
     }
 
@@ -308,7 +325,6 @@ class GrabarActivity : ComponentActivity() {
         val archivo = File(carpetaTomas(), "toma_${System.currentTimeMillis()}.mp4")
         toma = archivo
         estado = Estado.GRABANDO
-        mostrarCuenta("1")
         try {
             grabacion = actual.output
                 .prepareRecording(this, FileOutputOptions.Builder(archivo).build())
@@ -410,6 +426,7 @@ class GrabarActivity : ComponentActivity() {
     private val fotograma = object : Choreographer.FrameCallback {
         override fun doFrame(ahora: Long) {
             val ahoraMs = SystemClock.elapsedRealtime()
+            if (inicio == 0L) pintarDestello(ahoraMs - inicioVideo)
             val lineas = texto.layout
             if (lineas != null && inicio != 0L) {
                 val avance = (ahoraMs - inicio) / 1000f * LINEAS_POR_SEGUNDO * texto.lineHeight

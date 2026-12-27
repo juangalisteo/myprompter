@@ -59,7 +59,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
 | **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. |
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
-| **Cuenta atrás** | 3, 2, 1. Empieza a grabar en el 1, para dejar un segundo de aire al principio. |
+| **Cuenta atrás** | 3, 2, 1. Empieza a grabar durante el 1, que lo avisa con un destello rojo, y deja un poco de aire al principio. |
 | **Grabación** | Vertical, con la cámara frontal, sonido y hasta Full HD. |
 | **Revisión** | Ves la toma y decides: **Repetir** o **Guardar** en la galería. |
 | **Pegar de un toque** | Un icono mete en el guion el texto que tengas copiado. |
@@ -100,7 +100,7 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 |---|---|
 | **El texto no sale en el vídeo** | Es una capa de la pantalla. La cámara graba por su cuenta, sin pasar por ella. |
 | **Velocidad** | 1,2 líneas por segundo. Se calcula en cada fotograma con el tiempo real, así que no se retrasa aunque el móvil vaya justo. |
-| **Arranque** | El reloj empieza cuando la cámara avisa de que ya está grabando. El texto, un segundo después. |
+| **Arranque** | El reloj empieza cuando la cámara avisa de que ya está grabando. El texto, algo más de medio segundo después. |
 | **Tomas** | Se graban en una carpeta privada. Solo llegan a la galería si pulsas Guardar; al repetir se borran. |
 | **Si te llaman** | La toma se corta, pero la app intenta conservarla para que decidas. |
 | **Guiones** | En una base de datos SQLite. Se guardan solos al salir de la pantalla. |

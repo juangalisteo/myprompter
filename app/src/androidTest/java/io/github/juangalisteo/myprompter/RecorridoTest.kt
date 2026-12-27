@@ -171,6 +171,9 @@ class RecorridoTest {
         ver("boton").click()
         ver("cuenta")
         foto("12_cuenta")
+        // Varias seguidas, para ver el destello rojo del 1.
+        val carpeta = File(app.getExternalFilesDir(null), "fotos")
+        for (n in 1..8) movil.takeScreenshot(File(carpeta, "12_destello_$n.png"))
         Thread.sleep(7000)
         foto("13_grabando")
         assertNotNull(movil.findObject(By.res(app.packageName, "reloj")))
