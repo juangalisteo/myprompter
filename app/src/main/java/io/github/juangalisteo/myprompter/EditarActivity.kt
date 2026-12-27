@@ -114,7 +114,7 @@ class EditarActivity : ComponentActivity() {
     private fun crearOpciones() {
         val fila = findViewById<LinearLayout>(R.id.duraciones)
         val hueco = (6 * resources.displayMetrics.density).toInt()
-        // Las duraciones fijas, después «Otra» y por último «Sin límite», que es más ancha.
+        // Las duraciones fijas, después el reloj (otra) y por último «Sin límite», que es más ancha.
         for (i in 0..fijas.size + 1) {
             val ancho = if (i > fijas.size) 1.45f else 1f
             val opcion = TextView(ContextThemeWrapper(this, R.style.Opcion), null, 0, R.style.Opcion)
@@ -173,7 +173,12 @@ class EditarActivity : ComponentActivity() {
                 opcion.isSelected = segundos == SIN_LIMITE
             } else {
                 val propia = segundos != SIN_LIMITE && segundos !in fijas
-                opcion.text = if (propia) textoReloj(segundos) else getString(R.string.otra)
+                // Un reloj; al elegir un tiempo propio, muestra ese tiempo.
+                opcion.text = if (propia) textoReloj(segundos) else ""
+                opcion.foreground = if (propia) null else getDrawable(R.drawable.ic_reloj)
+                opcion.foregroundGravity = Gravity.CENTER
+                opcion.contentDescription =
+                    if (propia) textoDuracion(segundos) else getString(R.string.otra)
                 opcion.isSelected = propia
             }
         }

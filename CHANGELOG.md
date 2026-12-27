@@ -2,6 +2,12 @@
 
 Cambios importantes, de la versión más nueva a la más antigua. Versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.2.1] · 2026-12-27
+
+### Cambiado
+
+- El botón para poner otra duración es un icono de reloj. Al elegir un tiempo, el botón se marca y lo muestra.
+
 ## [1.2.0] · 2026-12-27
 
 ### Cambiado
