@@ -5,10 +5,15 @@ import android.content.Context
 import android.content.Intent
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.os.SystemClock
 import android.provider.MediaStore
+import android.view.View
+import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
@@ -170,10 +175,7 @@ class RecorridoTest {
         foto("11_antes_de_grabar")
         ver("boton").click()
         ver("cuenta")
-        foto("12_cuenta")
-        // Varias seguidas, para ver el destello rojo del 1.
-        val carpeta = File(app.getExternalFilesDir(null), "fotos")
-        for (n in 1..8) movil.takeScreenshot(File(carpeta, "12_destello_$n.png"))
+        comprobarDestello()
         Thread.sleep(7000)
         foto("13_grabando")
         assertNotNull(movil.findObject(By.res(app.packageName, "reloj")))
@@ -266,6 +268,33 @@ class RecorridoTest {
         Thread.sleep(800)
         hay("Vídeo 1")
         assertTrue(ver(if (hechos) "pestanaHechos" else "pestanaPendientes").isSelected)
+    }
+
+    /** El 1 sale en blanco, da un solo destello rojo y vuelve a blanco. */
+    private fun comprobarDestello() {
+        val blanco = app.getColor(R.color.texto)
+        val rojo = app.getColor(R.color.tiempo_pasado)
+        val pasos = mutableListOf<String>()
+        val inicio = SystemClock.elapsedRealtime()
+        while (SystemClock.elapsedRealtime() - inicio < 5000) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                val pantalla = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED).firstOrNull()
+                val cuenta = pantalla?.findViewById<TextView>(R.id.cuenta)
+                if (cuenta != null && cuenta.visibility == View.VISIBLE) {
+                    val color = when (cuenta.currentTextColor) {
+                        blanco -> "blanco"
+                        rojo -> "rojo"
+                        else -> null
+                    }
+                    val paso = color?.let { "${cuenta.text} $it" }
+                    if (paso != null && pasos.lastOrNull() != paso) pasos += paso
+                }
+            }
+            Thread.sleep(15)
+        }
+        val delUno = pasos.filter { it.startsWith("1") }
+        assertEquals("Pasos: $pasos", listOf("1 blanco", "1 rojo", "1 blanco"), delUno)
     }
 
     /** La toma tiene imagen y sonido, y dura al menos lo que marcaba el reloj. */
