@@ -36,59 +36,28 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- El botón de abajo cambia con la pestaña. -->
-    <FrameLayout
+    <LinearLayout
+        android:id="@+id/nuevo"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp">
+        android:layout_height="52dp"
+        android:layout_margin="16dp"
+        android:background="@drawable/boton_principal"
+        android:gravity="center">
 
-        <LinearLayout
-            android:id="@+id/nuevo"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:background="@drawable/boton_principal"
-            android:gravity="center">
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginEnd="8dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_video"
+            android:tint="@color/sobre_acento" />
 
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="8dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_video"
-                android:tint="@color/sobre_acento" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/nuevo"
-                android:textColor="@color/sobre_acento"
-                android:textSize="16sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/verVideos"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:background="@drawable/boton"
-            android:gravity="center"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="8dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_video"
-                android:tint="@color/texto" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/ver_videos"
-                android:textColor="@color/texto"
-                android:textSize="16sp" />
-        </LinearLayout>
-    </FrameLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/nuevo"
+            android:textColor="@color/sobre_acento"
+            android:textSize="16sp" />
+    </LinearLayout>
 </LinearLayout>

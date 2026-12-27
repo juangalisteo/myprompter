@@ -49,9 +49,10 @@ fun Activity.mostrarMenu(ancla: View, opciones: List<Opcion>, punto: Pair<Int, I
         }
         lista.addView(fila)
     }
-    // Tan ancho como la opción más larga.
-    lista.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-    val ancho = maxOf(lista.measuredWidth, (196 * densidad).toInt())
+    // Tan ancho como la opción más larga: su texto más el icono y los márgenes.
+    val filas = (0 until lista.childCount).map { lista.getChildAt(it) as TextView }
+    val textoMayor = filas.maxOf { it.paint.measureText(it.text.toString()) }
+    val ancho = maxOf(textoMayor + 76 * densidad, 196 * densidad).toInt()
     menu.width = ancho
     if (punto == null) {
         menu.showAsDropDown(ancla, (14 * densidad).toInt(), (8 * densidad).toInt())

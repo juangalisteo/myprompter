@@ -15,17 +15,29 @@
   El texto sube solo junto a la cámara y no sale en el vídeo.
 </p>
 
+<p align="center">
+  <img src="docs/capturas/guiones.png" alt="Lista de guiones" width="200">
+  <img src="docs/capturas/editar.png" alt="Escribir un guion y elegir la duración" width="200">
+  <img src="docs/capturas/grabar.png" alt="Pantalla de grabar, con el guion junto a la cámara" width="200">
+  <img src="docs/capturas/menu.png" alt="Menú al mantener pulsado un guion" width="200">
+</p>
+
+<p align="center"><sub>En la pantalla de grabar, la persona es un dibujo de ejemplo.</sub></p>
+
 ---
 
 ## Índice
 
+- [Por qué existe](#por-qué-existe)
 - [Qué hace](#qué-hace)
 - [Requisitos](#requisitos)
 - [Instalación](#instalación)
 - [Cómo se usa](#cómo-se-usa)
+- [Cómo funciona por dentro](#cómo-funciona-por-dentro)
 - [Permisos y privacidad](#permisos-y-privacidad)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Tecnologías](#tecnologías)
+- [Compilar y probar](#compilar-y-probar)
 - [Diseño](#diseño)
 - [Próximamente](#próximamente)
 - [Autor](#autor)
@@ -33,20 +45,27 @@
 
 ---
 
+## Por qué existe
+
+Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o lo lees de otro sitio y se te va la mirada. MyPrompter pone el guion en la misma pantalla con la que te grabas, pegado a la cámara, y lo sube solo a un ritmo cómodo.
+
 ## Qué hace
 
 | | |
 |---|---|
-| **Tus guiones** | Dos listas: **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos, y desde ahí puedes abrir la galería. |
-| **Guion de ejemplo** | Con la lista vacía, toca el logo y se carga uno de un minuto para probar la app. |
-| **Copiar y eliminar** | Mantén pulsado un guion, o su texto, para copiarlo o eliminarlo. Si te equivocas, **Deshacer**. |
-| **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
+| **Tus guiones** | Dos pestañas, **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos. |
+| **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. No sale en el vídeo. |
 | **Velocidad constante** | El texto sube siempre igual, a unas 150 palabras por minuto, sea corto o largo. |
-| **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
+| **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
 | **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. |
-| **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. |
-| **Grabación** | Vertical, con la cámara frontal y hasta Full HD. Cuenta atrás 3, 2, 1: empieza a grabar en el 1 para dejar aire al principio del vídeo. |
+| **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
+| **Cuenta atrás** | 3, 2, 1. Empieza a grabar en el 1, para dejar un segundo de aire al principio. |
+| **Grabación** | Vertical, con la cámara frontal, sonido y hasta Full HD. |
 | **Revisión** | Ves la toma y decides: **Repetir** o **Guardar** en la galería. |
+| **Pegar de un toque** | Un icono mete en el guion el texto que tengas copiado. |
+| **Menús al mantener pulsado** | En un guion: editar, copiar su texto, eliminarlo o devolverlo a Por grabar. En el texto: copiarlo entero, seleccionar un trozo o eliminarlo. |
+| **Deshacer** | Al eliminar algo tienes unos segundos para recuperarlo. |
+| **Guion de ejemplo** | Con la lista vacía, toca el logo y se carga uno de un minuto para probar la app. |
 
 ## Requisitos
 
@@ -63,11 +82,27 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 
 ## Cómo se usa
 
-1. **01 · Guion**: pulsa **Nuevo vídeo** y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
+1. **01 · Guion**: pulsa **Nuevo vídeo**, ponle un nombre y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
 2. **02 · Duración**: elige el tiempo. Debajo verás cuánto dura el texto.
 3. **03 · Grabar**: pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
 4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
-5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`.
+5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`, con el nombre del guion, la fecha y la hora.
+
+En **Hechos**, cada guion lleva a la vista **Editar** y **Volver a grabar**.
+
+> [!TIP]
+> No grabes la pantalla a la vez que usas MyPrompter: las dos aplicaciones piden el micrófono y una puede quedarse sin sonido.
+
+## Cómo funciona por dentro
+
+| | |
+|---|---|
+| **El texto no sale en el vídeo** | Es una capa de la pantalla. La cámara graba por su cuenta, sin pasar por ella. |
+| **Velocidad** | 1,2 líneas por segundo. Se calcula en cada fotograma con el tiempo real, así que no se retrasa aunque el móvil vaya justo. |
+| **Arranque** | El reloj empieza cuando la cámara avisa de que ya está grabando. El texto, un segundo después. |
+| **Tomas** | Se graban en una carpeta privada. Solo llegan a la galería si pulsas Guardar; al repetir se borran. |
+| **Si te llaman** | La toma se corta, pero la app intenta conservarla para que decidas. |
+| **Guiones** | En una base de datos SQLite. Se guardan solos al salir de la pantalla. |
 
 ## Permisos y privacidad
 
@@ -76,42 +111,68 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 | **Cámara y micrófono** | Grabar el vídeo |
 | **Almacenamiento** | Guardar en la galería. Solo se pide en Android 9 o anterior |
 
-MyPrompter no usa internet ni pide cuenta: los guiones y los vídeos se quedan en el móvil.
+MyPrompter no usa internet ni pide cuenta: los guiones y los vídeos se quedan en el móvil. El icono de pegar solo lee el texto copiado cuando lo tocas.
 
 ## Estructura del proyecto
 
 ```
 MYPROMPTER
-├── .github/workflows/apk.yml     Fabrica y publica la APK
+├── .github/
+│   ├── workflows/apk.yml         Prueba, fabrica y publica la APK
+│   ├── workflows/pruebas.yml     Pruebas en un móvil virtual
+│   └── probar.sh                 Instala la app, la prueba y hace capturas
 ├── app/
 │   ├── build.gradle.kts          Versión y dependencias
-│   └── src/main/
-│       ├── java/…/myprompter/
-│       │   ├── ListaActivity.kt    Pantalla de guiones
-│       │   ├── EditarActivity.kt   Texto y duración
-│       │   ├── GrabarActivity.kt   Cámara, texto y revisión
-│       │   ├── BaseDatos.kt        Guiones en SQLite
-│       │   ├── Avisos.kt           Menús y avisos con «Deshacer»
-│       │   ├── Galeria.kt          Guarda el vídeo
-│       │   └── Guion.kt            Datos y cálculo del tiempo
-│       └── res/                  Pantallas, colores, textos e icono
-├── docs/                         Imágenes del README
+│   └── src/
+│       ├── main/
+│       │   ├── java/…/myprompter/
+│       │   │   ├── ListaActivity.kt    Pestañas y guiones
+│       │   │   ├── EditarActivity.kt   Texto y duración
+│       │   │   ├── GrabarActivity.kt   Cámara, texto y revisión
+│       │   │   ├── Avisos.kt           Menús y avisos con «Deshacer»
+│       │   │   ├── BaseDatos.kt        Guiones en SQLite
+│       │   │   ├── Galeria.kt          Guarda el vídeo
+│       │   │   └── Guion.kt            Datos y cálculo del tiempo
+│       │   └── res/              Pantallas, colores, textos e iconos
+│       └── androidTest/          Pruebas automáticas
+├── docs/                         Banner y capturas
 ├── firma/                        Firma de pruebas de la APK
 ├── README.md
 ├── CHANGELOG.md
 └── LICENSE
 ```
 
-La firma de `firma/` es pública y solo sirve para pruebas. Para publicar la aplicación en una tienda haría falta una firma privada.
-
 ## Tecnologías
 
 | | |
 |---|---|
-| **Kotlin** | Lenguaje de la aplicación |
+| **Kotlin** | Lenguaje de la aplicación, con vistas nativas de Android |
 | **CameraX** | Cámara y grabación de vídeo |
+| **ViewPager2** | Pestañas que se deslizan |
 | **SQLite** | Base de datos de los guiones |
-| **GitHub Actions** | Compila la APK y la publica en Releases |
+| **UI Automator** | Pruebas que tocan la app como una persona |
+| **GitHub Actions** | Prueba la app, compila la APK y la publica en Releases |
+
+## Compilar y probar
+
+Cada cambio en `main` pasa primero por un móvil virtual con Android 10 y pantalla de 1080 × 2340. Si algo falla, la APK no se publica. Las pruebas recorren la app entera:
+
+- Escribir, pegar, vaciar, deshacer y guardar un guion.
+- Los menús al mantener pulsado y el cambio de pestaña deslizando.
+- Grabar una toma, comprobar que lleva imagen y sonido, y que llega a la galería.
+
+Las capturas de la última prueba quedan en la rama [`capturas`](../../tree/capturas).
+
+Para compilarla en tu equipo hacen falta JDK 17, el SDK de Android 35 y Gradle 8.9:
+
+```bash
+gradle :app:assembleDebug
+```
+
+La APK sale en `app/build/outputs/apk/debug/`. La versión se cambia en `app/build.gradle.kts`, junto con `CHANGELOG.md`.
+
+> [!NOTE]
+> La firma de `firma/` es pública y solo sirve para pruebas. Para publicar la aplicación en una tienda haría falta una firma privada.
 
 ## Diseño
 
@@ -128,7 +189,7 @@ Fondo oscuro y un solo color de señal, el rojo coral. Sigue la misma idea que m
 ## Próximamente
 
 - [ ] Grabación en horizontal, con el texto pegado al lado de la cámara (v2.0.0)
-- [ ] Tamaño de letra, velocidad y pausa
+- [ ] Tamaño de letra y pausa
 - [ ] Cámara trasera
 - [ ] Envío del vídeo al ordenador por wifi
 

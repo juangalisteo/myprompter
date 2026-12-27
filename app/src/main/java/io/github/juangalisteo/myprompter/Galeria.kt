@@ -2,7 +2,6 @@ package io.github.juangalisteo.myprompter
 
 import android.content.ContentValues
 import android.content.Context
-import android.content.Intent
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
@@ -24,30 +23,6 @@ object Galeria {
             guardarModerno(context, toma, nombre)
         } else {
             guardarAntiguo(context, toma, nombre)
-        }
-    }
-
-    /** Abre la galería del móvil, si puede en el álbum de la app. Devuelve si lo ha logrado. */
-    @Suppress("DEPRECATION")
-    fun abrir(context: Context): Boolean {
-        val peliculas = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
-        // Android identifica cada álbum con este número, sacado de su ruta.
-        val album = File(peliculas, CARPETA).path.lowercase(Locale.ROOT).hashCode()
-        val videos = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-        val intentos = listOf(
-            Intent(Intent.ACTION_VIEW).setDataAndType(
-                videos.buildUpon().appendQueryParameter("bucketId", album.toString()).build(),
-                "vnd.android.cursor.dir/video",
-            ),
-            Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY),
-        )
-        return intentos.any { intento ->
-            try {
-                context.startActivity(intento)
-                true
-            } catch (e: Exception) {
-                false
-            }
         }
     }
 

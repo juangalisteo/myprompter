@@ -480,7 +480,7 @@ class GrabarActivity : ComponentActivity() {
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
                 if (bien) {
-                    avisar(R.string.guardado)
+                    ListaActivity.avisoPendiente = R.string.guardado
                     finish()
                 } else {
                     estado = Estado.REVISION

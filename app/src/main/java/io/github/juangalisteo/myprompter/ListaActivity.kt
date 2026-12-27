@@ -35,9 +35,6 @@ class ListaActivity : ComponentActivity() {
         pestana(HECHOS).setOnClickListener { paginas.currentItem = HECHOS }
 
         findViewById<View>(R.id.nuevo).setOnClickListener { abrir(EditarActivity::class.java, 0) }
-        findViewById<View>(R.id.verVideos).setOnClickListener {
-            if (!Galeria.abrir(this)) mostrarAviso(R.string.sin_galeria)
-        }
     }
 
     override fun onResume() {
@@ -46,6 +43,8 @@ class ListaActivity : ComponentActivity() {
         // Si se acaba de eliminar desde dentro del guion, se puede deshacer aquí.
         recienEliminado?.let { avisarEliminado(it) }
         recienEliminado = null
+        avisoPendiente?.let { mostrarAviso(it) }
+        avisoPendiente = null
     }
 
     private fun refrescar() {
@@ -65,10 +64,6 @@ class ListaActivity : ComponentActivity() {
     private fun marcarPestana(cual: Int) {
         pestana(POR_GRABAR).isSelected = cual == POR_GRABAR
         pestana(HECHOS).isSelected = cual == HECHOS
-        findViewById<View>(R.id.nuevo).visibility =
-            if (cual == POR_GRABAR) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.verVideos).visibility =
-            if (cual == HECHOS) View.VISIBLE else View.GONE
     }
 
     // --- Las dos hojas que se deslizan ---
@@ -122,7 +117,8 @@ class ListaActivity : ComponentActivity() {
         override fun getItemId(posicion: Int) = guiones[cual][posicion].id
 
         override fun getView(posicion: Int, reciclada: View?, padre: ViewGroup): View {
-            val fila = reciclada ?: layoutInflater.inflate(R.layout.fila, padre, false)
+            val diseno = if (cual == HECHOS) R.layout.fila_hecho else R.layout.fila
+            val fila = reciclada ?: layoutInflater.inflate(diseno, padre, false)
             val guion = guiones[cual][posicion]
             fila.findViewById<TextView>(R.id.titulo).text = guion.titulo
             fila.findViewById<TextView>(R.id.detalle).text =
@@ -132,6 +128,9 @@ class ListaActivity : ComponentActivity() {
             tarjeta.setOnLongClickListener {
                 menuGuion(tarjeta, guion)
                 true
+            }
+            fila.findViewById<View>(R.id.editar)?.setOnClickListener {
+                abrir(EditarActivity::class.java, guion.id)
             }
             fila.findViewById<View>(R.id.grabar).setOnClickListener {
                 abrir(GrabarActivity::class.java, guion.id)
@@ -185,5 +184,8 @@ class ListaActivity : ComponentActivity() {
 
         /** Guion eliminado desde la pantalla de editar, para poder deshacerlo aquí. */
         var recienEliminado: Guion? = null
+
+        /** Aviso de otra pantalla que se enseña al volver a la lista. */
+        var avisoPendiente: Int? = null
     }
 }

@@ -81,13 +81,14 @@
         <!-- Solo se ve con el recuadro vacío, para no tapar el texto. -->
         <ImageButton
             android:id="@+id/pegar"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_gravity="bottom|end"
             android:layout_margin="10dp"
             android:background="@drawable/boton_principal"
             android:contentDescription="@string/pegar"
-            android:scaleType="center"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_pegar" />
     </FrameLayout>
 
@@ -103,6 +104,7 @@
 
     <LinearLayout
         android:id="@+id/duraciones"
+        android:baselineAligned="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingStart="16dp"

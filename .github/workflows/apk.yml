@@ -12,7 +12,12 @@ permissions:
   contents: write
 
 jobs:
+  # Si alguna prueba falla, la APK no se publica.
+  pruebas:
+    uses: ./.github/workflows/pruebas.yml
+
   apk:
+    needs: pruebas
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +32,13 @@ jobs:
           gradle-version: "8.9"
 
       - name: Compilar
-        run: gradle :app:assembleDebug --stacktrace
+        # Se reintenta por si falla la descarga de alguna librería.
+        run: |
+          for intento in 1 2 3; do
+            gradle :app:assembleDebug --stacktrace && exit 0
+            sleep 45
+          done
+          exit 1
 
       # Si la versión ya estaba publicada, se sustituye por la nueva APK.
       - name: Publicar en Releases

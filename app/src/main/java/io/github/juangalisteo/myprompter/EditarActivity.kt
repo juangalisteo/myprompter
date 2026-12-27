@@ -14,7 +14,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.NumberPicker
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 
 /** Pantalla 2: título, texto y duración. Guarda sola al salir, para no perder nada. */
@@ -26,7 +25,6 @@ class EditarActivity : ComponentActivity() {
 
     private var guion = Guion()
     private var segundos = 60
-    private var borrado = false
 
     private val fijas = listOf(60, 120, 300)
     private val opciones = mutableListOf<TextView>()
@@ -52,8 +50,10 @@ class EditarActivity : ComponentActivity() {
         })
 
         findViewById<View>(R.id.volver).setOnClickListener { finish() }
-        findViewById<View>(R.id.listo).setOnClickListener { finish() }
-        findViewById<View>(R.id.borrar).setOnClickListener { eliminar() }
+        findViewById<View>(R.id.listo).setOnClickListener {
+            if (hayTexto(R.string.falta_texto_guardar)) finish()
+        }
+        findViewById<View>(R.id.borrar).setOnClickListener { vaciar() }
         findViewById<View>(R.id.grabar).setOnClickListener { grabar() }
         findViewById<View>(R.id.pegar).setOnClickListener { pegar() }
         findViewById<View>(R.id.devolver).setOnClickListener {
@@ -64,6 +64,8 @@ class EditarActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        ListaActivity.avisoPendiente?.let { mostrarAviso(it) }
+        ListaActivity.avisoPendiente = null
         // Al volver de grabar, el guion puede haber pasado a «Hechos».
         datos.buscar(guion.id)?.let { guion = guion.copy(hecho = it.hecho) }
         refrescar()
@@ -93,15 +95,26 @@ class EditarActivity : ComponentActivity() {
 
     private fun guardar() {
         val nuevo = actual()
-        if (borrado || (nuevo.texto.isEmpty() && nuevo.titulo.isEmpty())) return
+        if (nuevo.texto.isEmpty() && nuevo.titulo.isEmpty()) {
+            // Se ha dejado en blanco: al salir se quita de la lista, y allí se puede deshacer.
+            if (isFinishing && guion.id != 0L) {
+                ListaActivity.recienEliminado = datos.buscar(guion.id)
+                datos.borrar(guion.id)
+            }
+            return
+        }
         guion = nuevo.copy(id = datos.guardar(nuevo))
     }
 
+    /** Si no hay texto, lo avisa y devuelve falso. */
+    private fun hayTexto(aviso: Int): Boolean {
+        val hay = contarPalabras(texto.text.toString()) > 0
+        if (!hay) mostrarAviso(aviso)
+        return hay
+    }
+
     private fun grabar() {
-        if (contarPalabras(texto.text.toString()) == 0) {
-            Toast.makeText(this, R.string.falta_texto, Toast.LENGTH_SHORT).show()
-            return
-        }
+        if (!hayTexto(R.string.falta_texto)) return
         guardar()
         startActivity(Intent(this, GrabarActivity::class.java).putExtra("id", guion.id))
     }
@@ -115,21 +128,23 @@ class EditarActivity : ComponentActivity() {
             ""
         }
         if (nuevo.isEmpty()) {
-            Toast.makeText(this, R.string.nada_copiado, Toast.LENGTH_SHORT).show()
+            mostrarAviso(R.string.nada_copiado)
         } else {
             texto.setText(nuevo)
         }
     }
 
-    /** Elimina el guion entero. En la lista sale el aviso para deshacerlo. */
-    private fun eliminar() {
-        val actual = actual()
-        borrado = true
-        if (actual.id != 0L) datos.borrar(actual.id)
-        if (actual.texto.isNotEmpty() || actual.titulo.isNotEmpty()) {
-            ListaActivity.recienEliminado = actual
+    /** Deja el nombre y el texto en blanco, sin salir de la pantalla. */
+    private fun vaciar() {
+        val nombre = titulo.text.toString()
+        val cuerpo = texto.text.toString()
+        if (nombre.isEmpty() && cuerpo.isEmpty()) return
+        titulo.setText("")
+        texto.setText("")
+        mostrarAviso(R.string.guion_vacio) {
+            titulo.setText(nombre)
+            texto.setText(cuerpo)
         }
-        finish()
     }
 
     /** Al mantener pulsado el texto: copiarlo entero, seleccionar un trozo o eliminarlo. */
