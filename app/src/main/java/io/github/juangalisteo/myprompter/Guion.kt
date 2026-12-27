@@ -30,25 +30,20 @@ fun textoDuracion(segundos: Int): String {
 /** 75 -> «1:15». */
 fun textoReloj(segundos: Int): String = "%d:%02d".format(segundos / 60, segundos % 60)
 
-/** Ritmo de lectura cómodo, en palabras por minuto. */
-const val RITMO_COMODO = 150
-const val RITMO_MAXIMO = 175
+/** Palabras por minuto que salen a la velocidad fija del texto. */
+private const val PALABRAS_POR_MINUTO = 150
 
-/** Lo que se tarda en leer el texto a un ritmo cómodo. */
-fun segundosComodos(palabras: Int): Int =
-    ((palabras * 60 + RITMO_COMODO - 1) / RITMO_COMODO).coerceAtLeast(5)
+/** Lo que se tarda en leer el texto, redondeado de 5 en 5 segundos. */
+fun segundosLectura(palabras: Int): Int =
+    ((palabras * 60 / PALABRAS_POR_MINUTO + 2) / 5 * 5).coerceAtLeast(5)
 
-/** Explica si el texto cabe en el tiempo elegido. */
-fun consejoRitmo(palabras: Int, segundos: Int): String {
-    if (palabras == 0) return "Escribe el guion y te diré si cabe en el tiempo elegido."
+/** Dice cuánto dura el guion y avisa si se pasa del tiempo elegido. */
+fun consejoTiempo(palabras: Int, segundos: Int): String {
+    if (palabras == 0) return "Escribe el guion y te diré cuánto dura."
     val base = if (palabras == 1) "1 palabra" else "$palabras palabras"
-    if (segundos == SIN_LIMITE) {
-        return "$base. A ritmo cómodo dura ${textoDuracion(segundosComodos(palabras))}, más o menos."
-    }
-    val ritmo = palabras * 60 / segundos
-    if (ritmo <= RITMO_MAXIMO) return "$base. Cabe bien en ${textoDuracion(segundos)}."
-    // Duración recomendada, redondeada hacia arriba de 15 en 15 segundos.
-    val recomendado = (segundosComodos(palabras) + 14) / 15 * 15
-    return "$base. Es mucho texto para ${textoDuracion(segundos)}: " +
-        "irías muy rápido. Te recomiendo ${textoDuracion(recomendado)}."
+    val lectura = segundosLectura(palabras)
+    val dura = "$base. Dura ${textoDuracion(lectura)}, más o menos"
+    // Un margen del 10 %: es un cálculo aproximado.
+    val sePasa = segundos != SIN_LIMITE && lectura * 10 > segundos * 11
+    return if (sePasa) "$dura: te pasarás de ${textoDuracion(segundos)}." else "$dura."
 }

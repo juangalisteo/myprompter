@@ -2,6 +2,14 @@
 
 Cambios importantes, de la versión más nueva a la más antigua. Versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.3.0] · 2026-12-27
+
+### Cambiado
+
+- El texto sube siempre a la misma velocidad, unas 150 palabras por minuto. Antes, un guion corto iba más lento para llenar el tiempo elegido.
+- El tiempo elegido ya no cambia la velocidad: sirve para el punto verde o rojo del reloj.
+- Al escribir, la app dice cuánto dura el guion y avisa si se pasa del tiempo.
+
 ## [1.2.2] · 2026-12-27
 
 ### Cambiado

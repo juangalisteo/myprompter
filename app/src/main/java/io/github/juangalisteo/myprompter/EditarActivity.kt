@@ -183,7 +183,7 @@ class EditarActivity : ComponentActivity() {
             }
         }
         findViewById<TextView>(R.id.ritmo).text =
-            consejoRitmo(contarPalabras(texto.text.toString()), segundos)
+            consejoTiempo(contarPalabras(texto.text.toString()), segundos)
         findViewById<View>(R.id.devolver).visibility =
             if (guion.hecho) View.VISIBLE else View.GONE
     }

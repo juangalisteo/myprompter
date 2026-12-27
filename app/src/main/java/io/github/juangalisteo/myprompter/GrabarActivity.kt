@@ -52,6 +52,9 @@ class GrabarActivity : ComponentActivity() {
     private companion object {
         const val LINEAS_VISIBLES = 3
 
+        /** Velocidad del texto, igual en todos los guiones: unas 150 palabras por minuto. */
+        const val LINEAS_POR_SEGUNDO = 1.2f
+
         /** Lo que se graba antes de que arranque el texto. */
         const val AIRE_MS = 1000L
     }
@@ -394,24 +397,15 @@ class GrabarActivity : ComponentActivity() {
         }
     }
 
-    /**
-     * Tiempo en el que sube todo el texto. Descuenta el aire del principio, para que el
-     * vídeo entero dure lo elegido. Sin límite, va a un ritmo cómodo.
-     */
-    private val segundosLectura by lazy {
-        if (guion.segundos == SIN_LIMITE) segundosComodos(contarPalabras(guion.texto))
-        else (guion.segundos - (AIRE_MS / 1000).toInt()).coerceAtLeast(5)
-    }
-
     /** Mueve el texto en cada fotograma según el tiempo real transcurrido. */
     private val fotograma = object : Choreographer.FrameCallback {
         override fun doFrame(ahora: Long) {
             val ahoraMs = SystemClock.elapsedRealtime()
             val lineas = texto.layout
             if (lineas != null && inicio != 0L) {
-                val avance = (ahoraMs - inicio) / (segundosLectura * 1000f)
+                val avance = (ahoraMs - inicio) / 1000f * LINEAS_POR_SEGUNDO * texto.lineHeight
                 val ultima = lineas.getLineTop(lineas.lineCount - 1).toFloat()
-                texto.translationY = -(lineas.height * avance).coerceAtMost(ultima)
+                texto.translationY = -avance.coerceAtMost(ultima)
             }
             pintarReloj(((ahoraMs - inicioVideo) / 1000).toInt())
             Choreographer.getInstance().postFrameCallback(this)

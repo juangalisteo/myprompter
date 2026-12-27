@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versi%C3%B3n-1.2.2-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.2.2">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-1.3.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.3.0">
   <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 o posterior">
   <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
   <img src="https://img.shields.io/badge/licencia-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="Licencia GPL-3.0">
@@ -38,9 +38,10 @@
 | | |
 |---|---|
 | **Tus guiones** | Dos listas: **Por grabar** y **Hechos**. Al guardar un vídeo, su guion pasa solo a Hechos. |
-| **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. El texto ajusta su velocidad para acabar a tiempo; sin límite, sube a un ritmo cómodo. |
+| **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
+| **Velocidad constante** | El texto sube siempre igual, a unas 150 palabras por minuto, sea corto o largo. |
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
-| **Aviso de ritmo** | Si el guion es demasiado largo para el tiempo elegido, te avisa y te recomienda una duración. |
+| **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. |
 | **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. |
 | **Grabación** | Vertical, con la cámara frontal y hasta Full HD. Cuenta atrás 3, 2, 1: empieza a grabar en el 1 para dejar aire al principio del vídeo. |
 | **Revisión** | Ves la toma y decides: **Repetir** o **Guardar** en la galería. |
@@ -61,7 +62,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 ## Cómo se usa
 
 1. **01 · Guion**: pulsa **Nuevo guion** y escribe o pega el texto.
-2. **02 · Duración**: elige el tiempo. Debajo verás si el texto cabe.
+2. **02 · Duración**: elige el tiempo. Debajo verás cuánto dura el texto.
 3. **03 · Grabar**: pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
 4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
 5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`.
@@ -89,7 +90,7 @@ MYPROMPTER
 │       │   ├── GrabarActivity.kt   Cámara, texto y revisión
 │       │   ├── BaseDatos.kt        Guiones en SQLite
 │       │   ├── Galeria.kt          Guarda el vídeo
-│       │   └── Guion.kt            Datos y cálculo del ritmo
+│       │   └── Guion.kt            Datos y cálculo del tiempo
 │       └── res/                  Pantallas, colores, textos e icono
 ├── docs/                         Imágenes del README
 ├── firma/                        Firma de pruebas de la APK
@@ -142,4 +143,4 @@ Puedes usar, estudiar, compartir y modificar MyPrompter. Si repartes una versió
 
 Copyright © 2026 Juan Bautista Galisteo Marqués.
 
-<p align="center"><sub>MyPrompter v1.2.2 · Juan Bautista Galisteo Marqués</sub></p>
+<p align="center"><sub>MyPrompter v1.3.0 · Juan Bautista Galisteo Marqués</sub></p>
