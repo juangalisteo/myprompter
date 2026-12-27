@@ -1,7 +1,7 @@
 #!/bin/bash
 # Instala la app en el móvil virtual, pasa las pruebas y recoge las capturas.
 APP=io.github.juangalisteo.myprompter
-mkdir -p salida
+rm -rf salida && mkdir -p salida
 sleep 15
 timeout 30 adb shell wm density 480 || true
 sleep 5
