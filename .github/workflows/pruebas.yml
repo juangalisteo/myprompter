@@ -3,6 +3,8 @@ name: Probar en un móvil virtual
 on:
   push:
     branches: [prueba]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
   workflow_call:
 
@@ -75,7 +77,7 @@ jobs:
 
       # Las capturas quedan en la rama «capturas», que se rehace cada vez.
       - name: Guardar las capturas
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         run: |
           cd salida
           git init -q -b capturas
