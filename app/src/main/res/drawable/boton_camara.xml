@@ -4,13 +4,13 @@
         <selector>
             <item android:state_selected="true">
                 <shape android:shape="oval">
-                    <solid android:color="#38FFFFFF" />
+                    <solid android:color="#E63A3F46" />
                     <stroke android:width="2dp" android:color="@color/acento" />
                 </shape>
             </item>
             <item>
                 <shape android:shape="oval">
-                    <solid android:color="#38FFFFFF" />
+                    <solid android:color="#E63A3F46" />
                 </shape>
             </item>
         </selector>

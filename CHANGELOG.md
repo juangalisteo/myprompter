@@ -33,6 +33,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 - The menu of a card near the bottom was cut off: it now opens upwards.
 - When reviewing a take, the phone's navigation bar could cover the buttons.
+- On the recording screen, the back button was hard to see over a light background: it is now dark.
 - Leaving the app while reviewing a take: the video goes silent and carries on where it was when you return ([#1](https://github.com/juangalisteo/myprompter/pull/1), @juanmacasado).
 
 ## [1.3.0] · 2026-12-27

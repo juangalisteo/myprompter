@@ -33,6 +33,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
 - El menú de una tarjeta de abajo salía cortado: ahora se abre hacia arriba.
 - Al revisar la toma, la barra del móvil podía tapar los botones.
+- En la pantalla de grabar, el botón de volver se perdía sobre un fondo claro: ahora es oscuro.
 - Al salir de la app mientras se revisa una toma, el vídeo se calla y al volver sigue donde estaba ([#1](https://github.com/juangalisteo/myprompter/pull/1), @juanmacasado).
 
 ## [1.3.0] · 27-12-2026
