@@ -9,6 +9,15 @@ const val MIN_PALABRAS_POR_MINUTO = 80
 const val MAX_PALABRAS_POR_MINUTO = 250
 const val PASO_PALABRAS_POR_MINUTO = 10
 
+/** Tamaño de letra en sp, número de líneas visibles y límites de cada ajuste. */
+const val TAMANO_LETRA = 30
+const val MIN_TAMANO_LETRA = 20
+const val MAX_TAMANO_LETRA = 48
+const val PASO_TAMANO_LETRA = 2
+const val LINEAS_VISIBLES = 3
+const val MIN_LINEAS_VISIBLES = 1
+const val MAX_LINEAS_VISIBLES = 5
+
 /** Un guion de la lista. */
 data class Guion(
     val id: Long = 0,
@@ -17,6 +26,8 @@ data class Guion(
     val segundos: Int = 60,
     val hecho: Boolean = false,
     val palabrasPorMinuto: Int = PALABRAS_POR_MINUTO,
+    val tamanoLetra: Int = TAMANO_LETRA,
+    val lineasVisibles: Int = LINEAS_VISIBLES,
 )
 
 fun contarPalabras(texto: String): Int =

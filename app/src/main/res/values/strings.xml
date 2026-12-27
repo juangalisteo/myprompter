@@ -27,6 +27,12 @@
     <string name="duracion">Duración</string>
     <string name="velocidad">Velocidad</string>
     <string name="velocidad_valor">Velocidad: %1$d palabras/min</string>
+    <string name="ajuste_texto">Tamaño de letra y líneas</string>
+    <string name="ajuste_texto_valor">Texto: %1$d sp · %2$s</string>
+    <plurals name="lineas">
+        <item quantity="one">%d línea</item>
+        <item quantity="other">%d líneas</item>
+    </plurals>
     <string name="otra">Otra duración</string>
     <string name="sin_limite">Sin límite</string>
     <string name="listo">Guardar</string>

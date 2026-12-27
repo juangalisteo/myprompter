@@ -26,6 +26,8 @@ class EditarActivity : ComponentActivity() {
     private var guion = Guion()
     private var segundos = 60
     private var velocidad = PALABRAS_POR_MINUTO
+    private var tamanoLetra = TAMANO_LETRA
+    private var lineasVisibles = LINEAS_VISIBLES
 
     private val fijas = listOf(60, 120, 300)
     private val opciones = mutableListOf<TextView>()
@@ -39,6 +41,10 @@ class EditarActivity : ComponentActivity() {
         segundos = savedInstanceState?.getInt("segundos") ?: guion.segundos
         velocidad = (savedInstanceState?.getInt("velocidad") ?: guion.palabrasPorMinuto)
             .coerceIn(MIN_PALABRAS_POR_MINUTO, MAX_PALABRAS_POR_MINUTO)
+        tamanoLetra = (savedInstanceState?.getInt("tamanoLetra") ?: guion.tamanoLetra)
+            .coerceIn(MIN_TAMANO_LETRA, MAX_TAMANO_LETRA)
+        lineasVisibles = (savedInstanceState?.getInt("lineasVisibles") ?: guion.lineasVisibles)
+            .coerceIn(MIN_LINEAS_VISIBLES, MAX_LINEAS_VISIBLES)
         if (savedInstanceState == null) {
             titulo.setText(guion.titulo)
             texto.setText(guion.texto)
@@ -60,6 +66,7 @@ class EditarActivity : ComponentActivity() {
         findViewById<View>(R.id.grabar).setOnClickListener { grabar() }
         findViewById<View>(R.id.pegar).setOnClickListener { pegar() }
         findViewById<View>(R.id.velocidad).setOnClickListener { pedirVelocidad() }
+        findViewById<View>(R.id.ajusteTexto).setOnClickListener { pedirTexto() }
         findViewById<View>(R.id.devolver).setOnClickListener {
             guion = guion.copy(hecho = false)
             finish()
@@ -85,6 +92,8 @@ class EditarActivity : ComponentActivity() {
         outState.putLong("id", guion.id)
         outState.putInt("segundos", segundos)
         outState.putInt("velocidad", velocidad)
+        outState.putInt("tamanoLetra", tamanoLetra)
+        outState.putInt("lineasVisibles", lineasVisibles)
     }
 
     /** El guion tal como está ahora en pantalla. */
@@ -96,6 +105,8 @@ class EditarActivity : ComponentActivity() {
             texto = cuerpo,
             segundos = segundos,
             palabrasPorMinuto = velocidad,
+            tamanoLetra = tamanoLetra,
+            lineasVisibles = lineasVisibles,
         )
     }
 
@@ -274,6 +285,44 @@ class EditarActivity : ComponentActivity() {
             .show()
     }
 
+    private fun pedirTexto() {
+        val tamanos = (MIN_TAMANO_LETRA..MAX_TAMANO_LETRA step PASO_TAMANO_LETRA).toList()
+        val lineas = (MIN_LINEAS_VISIBLES..MAX_LINEAS_VISIBLES).toList()
+        val inicialLetra = ((tamanoLetra - MIN_TAMANO_LETRA + PASO_TAMANO_LETRA / 2) /
+            PASO_TAMANO_LETRA).coerceIn(0, tamanos.lastIndex)
+        val ruedaLetra = NumberPicker(this).apply {
+            minValue = 0
+            maxValue = tamanos.lastIndex
+            displayedValues = tamanos.map { "$it sp" }.toTypedArray()
+            value = inicialLetra
+            wrapSelectorWheel = false
+        }
+        val ruedaLineas = NumberPicker(this).apply {
+            minValue = 0
+            maxValue = lineas.lastIndex
+            displayedValues = lineas.map {
+                resources.getQuantityString(R.plurals.lineas, it, it)
+            }.toTypedArray()
+            value = (lineasVisibles - MIN_LINEAS_VISIBLES).coerceIn(0, lineas.lastIndex)
+            wrapSelectorWheel = false
+        }
+        val fila = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            addView(ruedaLetra)
+            addView(ruedaLineas)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.ajuste_texto)
+            .setView(fila)
+            .setNegativeButton(R.string.cancelar, null)
+            .setPositiveButton(R.string.aceptar) { _, _ ->
+                tamanoLetra = tamanos[ruedaLetra.value]
+                lineasVisibles = lineas[ruedaLineas.value]
+                refrescar()
+            }
+            .show()
+    }
+
     private fun refrescar() {
         opciones.forEachIndexed { i, opcion ->
             if (i < fijas.size) {
@@ -295,6 +344,11 @@ class EditarActivity : ComponentActivity() {
         }
         findViewById<TextView>(R.id.velocidad).text =
             getString(R.string.velocidad_valor, velocidad)
+        findViewById<TextView>(R.id.ajusteTexto).text = getString(
+            R.string.ajuste_texto_valor,
+            tamanoLetra,
+            resources.getQuantityString(R.plurals.lineas, lineasVisibles, lineasVisibles),
+        )
         findViewById<TextView>(R.id.ritmo).text =
             consejoTiempo(contarPalabras(texto.text.toString()), segundos, velocidad)
         findViewById<View>(R.id.pegar).visibility =
