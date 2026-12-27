@@ -16,7 +16,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 - Cambio entre **Por grabar** y **Hechos** deslizando con el dedo.
 - Al deslizar una tarjeta a la izquierda aparece la papelera; si se desliza hasta más de la mitad, se elimina.
 - Pruebas automáticas en un móvil virtual antes de publicar cada APK.
-- En la cuenta atrás, el 1 da un destello rojo cuando la cámara empieza a grabar, un tercio de segundo después de salir.
+- En la cuenta atrás, el 1 da un destello rojo cuando la cámara empieza a grabar, un tercio de segundo después de salir. El texto arranca un segundo y medio más tarde.
 - Aviso con **Deshacer** al eliminar un guion o su texto, en vez de preguntar cada vez.
 
 ### Cambiado

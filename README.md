@@ -107,7 +107,7 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 |---|---|
 | **The text is not in the video** | It is a layer on the screen. The camera records separately, without going through it. |
 | **Speed** | 1.2 lines per second. It is worked out on every frame from the real time, so it does not fall behind even on a slow phone. |
-| **Start** | The timer starts when the camera reports that it is recording. The text starts just over half a second later. |
+| **Start** | The timer starts when the camera reports that it is recording. The text starts a second and a half later. |
 | **Takes** | They are recorded in a private folder. They only reach the gallery if you press Guardar; repeating deletes them. |
 | **If you get a call** | The take is cut, but the app tries to keep it so you can decide. |
 | **Scripts** | Stored in an SQLite database. They are saved on their own when you leave the screen. |

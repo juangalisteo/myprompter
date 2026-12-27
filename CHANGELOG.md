@@ -16,7 +16,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Swipe to switch between **Por grabar** (to record) and **Hechos** (done).
 - Swipe a card to the left to reveal the bin; swipe it more than halfway to delete it.
 - Automated tests on a virtual phone before each APK is published.
-- During the countdown, the 1 flashes red when the camera starts recording, a third of a second after it appears.
+- During the countdown, the 1 flashes red when the camera starts recording, a third of a second after it appears. The text starts a second and a half later.
 - Notice with **Deshacer** (undo) after deleting a script or its text, instead of asking every time.
 
 ### Changed

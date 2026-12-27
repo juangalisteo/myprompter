@@ -308,12 +308,16 @@ class RecorridoTest {
         val blanco = app.getColor(R.color.texto)
         val rojo = app.getColor(R.color.tiempo_pasado)
         val pasos = mutableListOf<String>()
+        var enRojo = 0L
+        var enMarcha = 0L
         val inicio = SystemClock.elapsedRealtime()
         while (SystemClock.elapsedRealtime() - inicio < 5000) {
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
                 val pantalla = ActivityLifecycleMonitorRegistry.getInstance()
                     .getActivitiesInStage(Stage.RESUMED).firstOrNull()
                 val cuenta = pantalla?.findViewById<TextView>(R.id.cuenta)
+                val movido = pantalla?.findViewById<TextView>(R.id.guion)?.translationY ?: 0f
+                if (movido < 0f && enMarcha == 0L) enMarcha = SystemClock.elapsedRealtime()
                 if (cuenta != null && cuenta.visibility == View.VISIBLE) {
                     val color = when (cuenta.currentTextColor) {
                         blanco -> "blanco"
@@ -322,12 +326,16 @@ class RecorridoTest {
                     }
                     val paso = color?.let { "${cuenta.text} $it" }
                     if (paso != null && pasos.lastOrNull() != paso) pasos += paso
+                    if (color == "rojo" && enRojo == 0L) enRojo = SystemClock.elapsedRealtime()
                 }
             }
             Thread.sleep(15)
         }
         val delUno = pasos.filter { it.startsWith("1") }
         assertEquals("Pasos: $pasos", listOf("1 blanco", "1 rojo", "1 blanco"), delUno)
+        // El texto espera un segundo y medio desde que empieza a grabar.
+        val aire = enMarcha - enRojo
+        assertTrue("El texto arrancó a los $aire ms", aire in 1200..2500)
     }
 
     /** La toma tiene imagen y sonido, y dura al menos lo que marcaba el reloj. */

@@ -104,7 +104,7 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 |---|---|
 | **El texto no sale en el vídeo** | Es una capa de la pantalla. La cámara graba por su cuenta, sin pasar por ella. |
 | **Velocidad** | 1,2 líneas por segundo. Se calcula en cada fotograma con el tiempo real, así que no se retrasa aunque el móvil vaya justo. |
-| **Arranque** | El reloj empieza cuando la cámara avisa de que ya está grabando. El texto, algo más de medio segundo después. |
+| **Arranque** | El reloj empieza cuando la cámara avisa de que ya está grabando. El texto, un segundo y medio después. |
 | **Tomas** | Se graban en una carpeta privada. Solo llegan a la galería si pulsas Guardar; al repetir se borran. |
 | **Si te llaman** | La toma se corta, pero la app intenta conservarla para que decidas. |
 | **Guiones** | En una base de datos SQLite. Se guardan solos al salir de la pantalla. |

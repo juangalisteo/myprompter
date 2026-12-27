@@ -57,8 +57,11 @@ class GrabarActivity : ComponentActivity() {
         /** Velocidad del texto, igual en todos los guiones: unas 150 palabras por minuto. */
         const val LINEAS_POR_SEGUNDO = 1.2f
 
-        /** Lo que se graba antes de que arranque el texto. */
-        const val AIRE_MS = 667L
+        /** Lo que tarda en irse el 1 desde que empieza a grabar. */
+        const val FIN_CUENTA_MS = 667L
+
+        /** Lo que tarda en subir el texto desde que empieza a grabar. */
+        const val AIRE_MS = 1500L
 
         /** Lo que tarda en empezar a grabar desde que sale el 1. */
         const val ESPERA_MS = 333L
@@ -302,8 +305,8 @@ class GrabarActivity : ComponentActivity() {
             cuenta.visibility = View.GONE
             // Escondido mientras se lee, para no cortar la toma sin querer.
             volver.visibility = View.INVISIBLE
-            inicio = SystemClock.elapsedRealtime()
-        }, AIRE_MS)
+        }, FIN_CUENTA_MS)
+        espera.postDelayed({ inicio = SystemClock.elapsedRealtime() }, AIRE_MS)
     }
 
     /**
