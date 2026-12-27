@@ -71,6 +71,7 @@ class GrabarActivity : ComponentActivity() {
     private var grabacion: Recording? = null
     private var toma: File? = null
     private var inicio = 0L
+    private var cancelada = false
 
     private val espera = Handler(Looper.getMainLooper())
     private val disco = Executors.newSingleThreadExecutor()
@@ -225,30 +226,53 @@ class GrabarActivity : ComponentActivity() {
 
     private fun pulsarBoton() {
         when (estado) {
-            Estado.ESPERA -> contar(3)
+            Estado.ESPERA -> contar()
             Estado.CUENTA -> volverAEspera()
             Estado.GRABANDO -> parar()
             else -> Unit
         }
     }
 
-    private fun contar(numero: Int) {
-        if (numero == 0) {
-            cuenta.visibility = View.GONE
-            empezar()
-            return
-        }
+    /**
+     * Cuenta atrás: 3, 2, 1, GO. La cámara empieza a grabar en el 2 y el texto arranca
+     * en el GO, así el vídeo tiene unos dos segundos de aire al principio.
+     */
+    private fun contar() {
         estado = Estado.CUENTA
+        cancelada = false
+        inicio = 0L
         ponerBoton(parar = true)
-        cuenta.text = numero.toString()
+        mostrarCuenta("3")
+        espera.postDelayed({ empezar() }, 1000)
+    }
+
+    /** Se llama cuando la cámara ya está grabando de verdad. */
+    private fun terminarCuenta() {
+        espera.postDelayed({ mostrarCuenta("1") }, 1000)
+        espera.postDelayed({
+            mostrarCuenta("GO", R.color.acento)
+            // Escondido mientras se lee, para no cortar la toma sin querer.
+            volver.visibility = View.INVISIBLE
+            inicio = SystemClock.elapsedRealtime()
+            Choreographer.getInstance().postFrameCallback(fotograma)
+        }, 2000)
+        espera.postDelayed({ cuenta.visibility = View.GONE }, 2700)
+    }
+
+    private fun mostrarCuenta(valor: String, color: Int = R.color.texto) {
+        cuenta.text = valor
+        cuenta.setTextColor(getColor(color))
         cuenta.visibility = View.VISIBLE
-        espera.postDelayed({ contar(numero - 1) }, 1000)
+    }
+
+    private fun quitarCuenta() {
+        espera.removeCallbacksAndMessages(null)
+        cuenta.visibility = View.GONE
     }
 
     private fun volverAEspera() {
-        espera.removeCallbacksAndMessages(null)
+        quitarCuenta()
         Choreographer.getInstance().removeFrameCallback(fotograma)
-        cuenta.visibility = View.GONE
         estado = Estado.ESPERA
         volver.visibility = View.VISIBLE
         ponerBoton(parar = false)
@@ -266,8 +290,7 @@ class GrabarActivity : ComponentActivity() {
         val archivo = File(carpetaTomas(), "toma_${System.currentTimeMillis()}.mp4")
         toma = archivo
         estado = Estado.GRABANDO
-        // Escondido mientras graba, para no cortar la toma sin querer.
-        volver.visibility = View.INVISIBLE
+        mostrarCuenta("2")
         try {
             grabacion = actual.output
                 .prepareRecording(this, FileOutputOptions.Builder(archivo).build())
@@ -282,13 +305,18 @@ class GrabarActivity : ComponentActivity() {
     private fun alGrabar(evento: VideoRecordEvent) {
         if (isDestroyed) return
         when (evento) {
-            is VideoRecordEvent.Start -> {
-                // El texto arranca justo cuando empieza a grabar de verdad.
-                inicio = SystemClock.elapsedRealtime()
-                Choreographer.getInstance().postFrameCallback(fotograma)
-            }
+            is VideoRecordEvent.Start -> if (estado == Estado.GRABANDO) terminarCuenta()
             is VideoRecordEvent.Finalize -> {
                 grabacion = null
+                quitarCuenta()
+                if (cancelada || inicio == 0L) {
+                    // Se paró antes del GO: no hay toma que revisar.
+                    toma?.delete()
+                    toma = null
+                    if (!cancelada) avisar(R.string.error_grabar)
+                    volverAEspera()
+                    return
+                }
                 Choreographer.getInstance().removeFrameCallback(fotograma)
                 // Si se cortó por salir de la app o por falta de espacio, la toma suele servir.
                 val aprovechable = !evento.hasError() ||
@@ -308,6 +336,8 @@ class GrabarActivity : ComponentActivity() {
 
     private fun parar() {
         estado = Estado.CERRANDO
+        cancelada = inicio == 0L
+        quitarCuenta()
         Choreographer.getInstance().removeFrameCallback(fotograma)
         grabacion?.stop()
     }
