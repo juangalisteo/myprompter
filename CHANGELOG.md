@@ -2,6 +2,14 @@
 
 Cambios importantes, de la versión más nueva a la más antigua. Versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.2.2] · 2026-12-27
+
+### Cambiado
+
+- Cuenta atrás **3, 2, 1**, sin GO!. La cámara empieza a grabar en el 1 y el texto arranca un segundo después.
+- El reloj cuenta desde que empieza a grabar, así marca lo que dura el vídeo.
+- El texto descuenta ese segundo, para que el vídeo entero dure lo elegido.
+
 ## [1.2.1] · 2026-12-27
 
 ### Cambiado

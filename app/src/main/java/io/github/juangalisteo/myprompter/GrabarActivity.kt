@@ -51,6 +51,9 @@ class GrabarActivity : ComponentActivity() {
 
     private companion object {
         const val LINEAS_VISIBLES = 3
+
+        /** Lo que se graba antes de que arranque el texto. */
+        const val AIRE_MS = 1000L
     }
 
     private enum class Estado { ESPERA, CUENTA, GRABANDO, CERRANDO, REVISION, GUARDANDO }
@@ -70,6 +73,10 @@ class GrabarActivity : ComponentActivity() {
     private var captura: VideoCapture<Recorder>? = null
     private var grabacion: Recording? = null
     private var toma: File? = null
+    /** Momento en que la cámara empieza a grabar: desde ahí cuenta el reloj. */
+    private var inicioVideo = 0L
+
+    /** Momento en que empieza a subir el texto. Vale 0 mientras no ha llegado. */
     private var inicio = 0L
     private var cancelada = false
 
@@ -234,8 +241,8 @@ class GrabarActivity : ComponentActivity() {
     }
 
     /**
-     * Cuenta atrás: 3, 2, 1, GO! La cámara empieza a grabar en el 2 y el texto arranca
-     * en el GO, así el vídeo tiene unos dos segundos de aire al principio.
+     * Cuenta atrás: 3, 2, 1. La cámara empieza a grabar en el 1 y el texto arranca un
+     * segundo después, así el vídeo tiene un poco de aire al principio.
      */
     private fun contar() {
         estado = Estado.CUENTA
@@ -243,25 +250,24 @@ class GrabarActivity : ComponentActivity() {
         inicio = 0L
         ponerBoton(parar = true)
         mostrarCuenta("3")
-        espera.postDelayed({ empezar() }, 1000)
+        espera.postDelayed({ mostrarCuenta("2") }, 1000)
+        espera.postDelayed({ empezar() }, 2000)
     }
 
-    /** Se llama cuando la cámara ya está grabando de verdad. */
+    /** Se llama cuando la cámara ya está grabando de verdad: arranca el reloj. */
     private fun terminarCuenta() {
-        espera.postDelayed({ mostrarCuenta("1") }, 1000)
+        inicioVideo = SystemClock.elapsedRealtime()
+        Choreographer.getInstance().postFrameCallback(fotograma)
         espera.postDelayed({
-            mostrarCuenta("GO!", R.color.acento)
+            cuenta.visibility = View.GONE
             // Escondido mientras se lee, para no cortar la toma sin querer.
             volver.visibility = View.INVISIBLE
             inicio = SystemClock.elapsedRealtime()
-            Choreographer.getInstance().postFrameCallback(fotograma)
-        }, 2000)
-        espera.postDelayed({ cuenta.visibility = View.GONE }, 2700)
+        }, AIRE_MS)
     }
 
-    private fun mostrarCuenta(valor: String, color: Int = R.color.texto) {
+    private fun mostrarCuenta(valor: String) {
         cuenta.text = valor
-        cuenta.setTextColor(getColor(color))
         cuenta.visibility = View.VISIBLE
     }
 
@@ -290,7 +296,7 @@ class GrabarActivity : ComponentActivity() {
         val archivo = File(carpetaTomas(), "toma_${System.currentTimeMillis()}.mp4")
         toma = archivo
         estado = Estado.GRABANDO
-        mostrarCuenta("2")
+        mostrarCuenta("1")
         try {
             grabacion = actual.output
                 .prepareRecording(this, FileOutputOptions.Builder(archivo).build())
@@ -310,7 +316,7 @@ class GrabarActivity : ComponentActivity() {
                 grabacion = null
                 quitarCuenta()
                 if (cancelada || inicio == 0L) {
-                    // Se paró antes del GO: no hay toma que revisar.
+                    // Se paró antes de que arrancara el texto: no hay toma que revisar.
                     toma?.delete()
                     toma = null
                     if (!cancelada) avisar(R.string.error_grabar)
@@ -388,23 +394,26 @@ class GrabarActivity : ComponentActivity() {
         }
     }
 
-    /** Tiempo en el que sube todo el texto. Sin límite, va a un ritmo cómodo. */
+    /**
+     * Tiempo en el que sube todo el texto. Descuenta el aire del principio, para que el
+     * vídeo entero dure lo elegido. Sin límite, va a un ritmo cómodo.
+     */
     private val segundosLectura by lazy {
         if (guion.segundos == SIN_LIMITE) segundosComodos(contarPalabras(guion.texto))
-        else guion.segundos
+        else (guion.segundos - (AIRE_MS / 1000).toInt()).coerceAtLeast(5)
     }
 
     /** Mueve el texto en cada fotograma según el tiempo real transcurrido. */
     private val fotograma = object : Choreographer.FrameCallback {
         override fun doFrame(ahora: Long) {
-            val pasado = SystemClock.elapsedRealtime() - inicio
+            val ahoraMs = SystemClock.elapsedRealtime()
             val lineas = texto.layout
-            if (lineas != null) {
-                val avance = pasado / (segundosLectura * 1000f)
+            if (lineas != null && inicio != 0L) {
+                val avance = (ahoraMs - inicio) / (segundosLectura * 1000f)
                 val ultima = lineas.getLineTop(lineas.lineCount - 1).toFloat()
                 texto.translationY = -(lineas.height * avance).coerceAtMost(ultima)
             }
-            pintarReloj((pasado / 1000).toInt())
+            pintarReloj(((ahoraMs - inicioVideo) / 1000).toInt())
             Choreographer.getInstance().postFrameCallback(this)
         }
     }
