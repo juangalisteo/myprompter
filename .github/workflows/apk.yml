@@ -45,6 +45,10 @@ jobs:
       - name: Publicar en Releases
         env:
           GH_TOKEN: ${{ github.token }}
+          NOTAS: |
+            **English:** download `MyPrompter.apk` on your Android phone and open it to install it.
+
+            **Español:** descarga `MyPrompter.apk` desde el móvil Android y ábrela para instalarla.
         run: |
           VERSION=$(sed -n 's/^val versionApp = "\(.*\)"$/\1/p' app/build.gradle.kts)
           test -n "$VERSION"
@@ -55,4 +59,4 @@ jobs:
           gh release create "v$VERSION" MyPrompter.apk \
             --target "$GITHUB_SHA" \
             --title "MyPrompter v$VERSION" \
-            --notes "Descarga MyPrompter.apk desde el móvil Android y ábrela para instalarla."
+            --notes "$NOTAS"

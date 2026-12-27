@@ -44,7 +44,7 @@
 - [Compilar y probar](#compilar-y-probar)
 - [Diseño](#diseño)
 - [Próximamente](#próximamente)
-- [Autor](#autor)
+- [Autores](#autores)
 - [Licencia](#licencia)
 
 ---
@@ -167,6 +167,7 @@ Cada cambio en `main` pasa primero por un móvil virtual con Android 10 y pantal
 - Los menús al mantener pulsado, también con la lista llena, y el cambio de pestaña deslizando.
 - Deslizar una tarjeta para eliminarla, en las dos pestañas.
 - Grabar una toma, comprobar que lleva imagen y sonido, y que llega a la galería.
+- Salir de la app al revisar una toma: se calla, y sigue al volver.
 
 Las capturas de la última prueba quedan en la rama [`capturas`](../../tree/capturas).
 
@@ -200,11 +201,12 @@ Fondo oscuro y un solo color de señal, el rojo coral. Sigue la misma idea que m
 - [ ] Cámara trasera
 - [ ] Envío del vídeo al ordenador por wifi
 
-## Autor
+## Autores
 
 | | Papel | GitHub |
 |---|---|---|
 | **Juan Bautista Galisteo Marqués** | Autor y responsable del proyecto | [@juangalisteo](https://github.com/juangalisteo) |
+| **Juan Manuel Casado Triguero** | Colaborador | [@juanmacasado](https://github.com/juanmacasado) |
 
 ## Licencia
 
@@ -212,6 +214,6 @@ Distribuido bajo la **Licencia Pública General de GNU v3.0** (GPL-3.0 o posteri
 
 Puedes usar, estudiar, compartir y modificar MyPrompter. Si repartes una versión modificada, también tiene que publicarse bajo la GPL y con su código fuente.
 
-Copyright © 2026 Juan Bautista Galisteo Marqués.
+Copyright © 2026 Juan Bautista Galisteo Marqués y Juan Manuel Casado Triguero.
 
-<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués</sub></p>
+<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués y Juan Manuel Casado Triguero</sub></p>

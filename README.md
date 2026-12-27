@@ -47,7 +47,7 @@
 - [Build and test](#build-and-test)
 - [Design](#design)
 - [Roadmap](#roadmap)
-- [Author](#author)
+- [Authors](#authors)
 - [License](#license)
 
 ---
@@ -170,6 +170,7 @@ Every change to `main` first goes through a virtual phone with Android 10 and a 
 - The press-and-hold menus, also with a full list, and switching tabs by swiping.
 - Swiping a card to delete it, in both tabs.
 - Recording a take, checking that it has picture and sound, and that it reaches the gallery.
+- Leaving the app while reviewing a take: it goes silent, and carries on when you return.
 
 The screenshots from the latest test are in the [`capturas`](../../tree/capturas) branch.
 
@@ -203,11 +204,12 @@ Dark background and a single signal colour, coral red. It follows the same idea 
 - [ ] Rear camera
 - [ ] Sending the video to a computer over Wi-Fi
 
-## Author
+## Authors
 
 | | Role | GitHub |
 |---|---|---|
 | **Juan Bautista Galisteo Marqués** | Author and project lead | [@juangalisteo](https://github.com/juangalisteo) |
+| **Juan Manuel Casado Triguero** | Collaborator | [@juanmacasado](https://github.com/juanmacasado) |
 
 ## License
 
@@ -215,6 +217,6 @@ Released under the **GNU General Public License v3.0** (GPL-3.0-or-later). See t
 
 You may use, study, share and modify MyPrompter. If you distribute a modified version, it must also be released under the GPL and with its source code.
 
-Copyright © 2026 Juan Bautista Galisteo Marqués.
+Copyright © 2026 Juan Bautista Galisteo Marqués and Juan Manuel Casado Triguero.
 
-<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués</sub></p>
+<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués and Juan Manuel Casado Triguero</sub></p>
