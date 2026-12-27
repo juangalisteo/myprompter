@@ -138,9 +138,10 @@ class ListaActivity : ComponentActivity() {
                 menuGuion(tarjeta, guion)
                 true
             }
-            // En «Hechos» la tarjeta lleva solo el nombre: al tocarla se edita o se vuelve a grabar.
+            // El nombre lleva a editar; el botón redondo, directo a grabar.
             val grabar = fila.findViewById<View>(R.id.grabar)
-            grabar.visibility = if (cual == HECHOS) View.GONE else View.VISIBLE
+            grabar.contentDescription =
+                getString(if (cual == HECHOS) R.string.volver_a_grabar else R.string.grabar)
             grabar.setOnClickListener { abrir(GrabarActivity::class.java, guion.id) }
             return fila
         }

@@ -53,7 +53,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 
 | | |
 |---|---|
-| **Tus guiones** | Dos pestañas, **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos, y al tocarlo puedes editarlo o volver a grabarlo. |
+| **Tus guiones** | Dos pestañas, **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos, y desde ahí puedes editarlo o volver a grabarlo. |
 | **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. No sale en el vídeo. |
 | **Velocidad constante** | El texto sube siempre igual, a unas 150 palabras por minuto, sea corto o largo. |
 | **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
@@ -89,7 +89,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
 5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`, con el nombre del guion, la fecha y la hora.
 
-En **Hechos**, toca un guion para editarlo o **volver a grabarlo**. Para eliminar uno, desliza su tarjeta a la izquierda.
+En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón redondo para ir directo a **grabarlo**. Para eliminar uno, desliza su tarjeta a la izquierda.
 
 > [!TIP]
 > No grabes la pantalla a la vez que usas MyPrompter: las dos aplicaciones piden el micrófono y una puede quedarse sin sonido.

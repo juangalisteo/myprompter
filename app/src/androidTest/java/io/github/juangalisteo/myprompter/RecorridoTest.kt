@@ -204,6 +204,12 @@ class RecorridoTest {
         foto("16_editar_hecho")
         ver("volver").click()
         ver("nuevo")
+
+        // Desde «Hechos» también se va directo a grabar.
+        ver("grabar").click()
+        ver("boton")
+        ver("volver").click()
+        ver("nuevo")
     }
 
     @Test

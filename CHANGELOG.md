@@ -20,7 +20,7 @@ Cambios importantes, de la versión más nueva a la más antigua. Versiones seg�
 - Hechos muestra el logo cuando está vacío.
 - Volver y borrar son iconos redondos, como en la pantalla de grabar. La papelera deja el guion en blanco sin salir de la pantalla.
 - Al guardar sin texto, la app avisa en vez de salir.
-- Tarjetas más pequeñas, con solo el nombre del guion. En Hechos, al tocarlas se puede editar o volver a grabar.
+- Tarjetas más pequeñas, con el nombre del guion y un botón redondo de grabar, en las dos pestañas.
 - El guion de ejemplo ya no aparece solo al instalar la app.
 
 ### Corregido
