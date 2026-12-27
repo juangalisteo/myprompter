@@ -59,9 +59,9 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 |---|---|
 | **Tus guiones** | Dos pestañas, **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos, y desde ahí puedes editarlo o volver a grabarlo. |
 | **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. No sale en el vídeo. |
-| **Velocidad constante** | El texto sube siempre igual, a unas 150 palabras por minuto, sea corto o largo. |
+| **Velocidad** | El texto sube a un ritmo constante, unas 150 palabras por minuto. Con el botón **1×** de la pantalla de grabar lo pones más lento: **0,75×** o **0,5×**. Se recuerda para la próxima vez. |
 | **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
-| **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. |
+| **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. Cuenta con la velocidad que tengas puesta. |
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
 | **Cuenta atrás** | 3, 2, 1. Empieza a grabar durante el 1, que lo avisa con un destello rojo, y deja un poco de aire al principio. |
 | **Grabación** | Vertical, con la cámara frontal, sonido y hasta Full HD. |
@@ -89,7 +89,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 
 1. **01 · Guion**: pulsa **Nuevo vídeo**, ponle un nombre y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
 2. **02 · Duración**: elige el tiempo. Debajo verás cuánto dura el texto.
-3. **03 · Grabar**: pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
+3. **03 · Grabar**: elige la velocidad con el botón de la izquierda y pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
 4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
 5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`, con el nombre del guion, la fecha y la hora.
 
@@ -103,7 +103,7 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 | | |
 |---|---|
 | **El texto no sale en el vídeo** | Es una capa de la pantalla. La cámara graba por su cuenta, sin pasar por ella. |
-| **Velocidad** | 1,2 líneas por segundo. Se calcula en cada fotograma con el tiempo real, así que no se retrasa aunque el móvil vaya justo. |
+| **Velocidad** | 1,2 líneas por segundo a velocidad normal. Se calcula en cada fotograma con el tiempo real, así que no se retrasa aunque el móvil vaya justo. |
 | **Arranque** | El reloj empieza cuando la cámara avisa de que ya está grabando. El texto, un segundo y medio después. |
 | **Tomas** | Se graban en una carpeta privada. Solo llegan a la galería si pulsas Guardar; al repetir se borran. |
 | **Si te llaman** | La toma se corta, pero la app intenta conservarla para que decidas. |
@@ -138,7 +138,8 @@ MYPROMPTER
 │       │   │   ├── FilaDeslizable.kt   Tarjeta que se desliza para eliminar
 │       │   │   ├── BaseDatos.kt        Guiones en SQLite
 │       │   │   ├── Galeria.kt          Guarda el vídeo
-│       │   │   └── Guion.kt            Datos y cálculo del tiempo
+│       │   │   ├── Guion.kt            Datos y cálculo del tiempo
+│       │   │   └── Velocidad.kt        Velocidades del texto
 │       │   └── res/              Pantallas, colores, textos e iconos
 │       └── androidTest/          Pruebas automáticas
 ├── docs/                         Banner y capturas

@@ -54,7 +54,7 @@ class GrabarActivity : ComponentActivity() {
     private companion object {
         const val LINEAS_VISIBLES = 3
 
-        /** Velocidad del texto, igual en todos los guiones: unas 150 palabras por minuto. */
+        /** Velocidad normal del texto: unas 150 palabras por minuto. */
         const val LINEAS_POR_SEGUNDO = 1.2f
 
         /** Lo que tarda en irse el 1 desde que empieza a grabar. */
@@ -75,11 +75,13 @@ class GrabarActivity : ComponentActivity() {
     private val reloj by lazy { findViewById<TextView>(R.id.reloj) }
     private val punto by lazy { findViewById<View>(R.id.punto) }
     private val volver by lazy { findViewById<View>(R.id.volver) }
+    private val botonVelocidad by lazy { findViewById<TextView>(R.id.velocidad) }
     private val boton by lazy { findViewById<ImageButton>(R.id.boton) }
     private val video by lazy { findViewById<VideoView>(R.id.video) }
 
     private lateinit var guion: Guion
     private var estado = Estado.ESPERA
+    private var velocidad = Velocidad.NORMAL
     private var proveedor: ProcessCameraProvider? = null
     private var captura: VideoCapture<Recorder>? = null
     private var grabacion: Recording? = null
@@ -132,6 +134,13 @@ class GrabarActivity : ComponentActivity() {
         boton.isEnabled = false
         boton.setOnClickListener { pulsarBoton() }
         volver.setOnClickListener { atras() }
+        velocidad = Velocidad.leer(this)
+        pintarVelocidad()
+        botonVelocidad.setOnClickListener {
+            velocidad = velocidad.siguiente()
+            Velocidad.guardar(this, velocidad)
+            pintarVelocidad()
+        }
         findViewById<View>(R.id.repetir).setOnClickListener { preguntarDescartar { repetir() } }
         findViewById<View>(R.id.guardar).setOnClickListener { guardarToma() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -284,13 +293,15 @@ class GrabarActivity : ComponentActivity() {
 
     /**
      * Cuenta atrás: 3, 2, 1. La cámara empieza a grabar un tercio de segundo después de
-     * salir el 1, que lo avisa con un destello rojo. El texto arranca al acabar el 1.
+     * salir el 1, que lo avisa con un destello rojo. El texto arranca poco después.
      */
     private fun contar() {
         estado = Estado.CUENTA
         cancelada = false
         inicio = 0L
         ponerBoton(parar = true)
+        // La velocidad se elige antes: ya no cambia en esta toma.
+        botonVelocidad.isEnabled = false
         mostrarCuenta("3")
         espera.postDelayed({ mostrarCuenta("2") }, 1000)
         espera.postDelayed({ mostrarCuenta("1") }, 2000)
@@ -303,8 +314,9 @@ class GrabarActivity : ComponentActivity() {
         Choreographer.getInstance().postFrameCallback(fotograma)
         espera.postDelayed({
             cuenta.visibility = View.GONE
-            // Escondido mientras se lee, para no cortar la toma sin querer.
+            // Escondidos mientras se lee, para no tocarlos sin querer.
             volver.visibility = View.INVISIBLE
+            botonVelocidad.visibility = View.INVISIBLE
         }, FIN_CUENTA_MS)
         espera.postDelayed({ inicio = SystemClock.elapsedRealtime() }, AIRE_MS)
     }
@@ -336,6 +348,8 @@ class GrabarActivity : ComponentActivity() {
         Choreographer.getInstance().removeFrameCallback(fotograma)
         estado = Estado.ESPERA
         volver.visibility = View.VISIBLE
+        botonVelocidad.visibility = View.VISIBLE
+        botonVelocidad.isEnabled = true
         ponerBoton(parar = false)
         texto.translationY = 0f
         pintarReloj(0)
@@ -404,6 +418,14 @@ class GrabarActivity : ComponentActivity() {
 
     // --- Texto ---
 
+    /** En rojo cuando no es la normal, para verlo de un vistazo. */
+    private fun pintarVelocidad() {
+        botonVelocidad.text = velocidad.etiqueta
+        botonVelocidad.isSelected = velocidad != Velocidad.NORMAL
+        botonVelocidad.contentDescription =
+            getString(R.string.velocidad_descripcion, getString(velocidad.nombre))
+    }
+
     /** Coloca la primera línea junto a la marca de lectura. */
     private fun prepararTexto() {
         val densidad = resources.displayMetrics.density
@@ -455,7 +477,8 @@ class GrabarActivity : ComponentActivity() {
             if (inicio == 0L) pintarDestello(ahoraMs - inicioVideo)
             val lineas = texto.layout
             if (lineas != null && inicio != 0L) {
-                val avance = (ahoraMs - inicio) / 1000f * LINEAS_POR_SEGUNDO * texto.lineHeight
+                val avance = (ahoraMs - inicio) / 1000f *
+                    LINEAS_POR_SEGUNDO * velocidad.factor * texto.lineHeight
                 val ultima = lineas.getLineTop(lineas.lineCount - 1).toFloat()
                 texto.translationY = -avance.coerceAtMost(ultima)
             }

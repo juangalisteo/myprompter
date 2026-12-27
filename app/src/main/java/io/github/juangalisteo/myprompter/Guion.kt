@@ -30,19 +30,22 @@ fun textoDuracion(segundos: Int): String {
 /** 75 -> «1:15». */
 fun textoReloj(segundos: Int): String = "%d:%02d".format(segundos / 60, segundos % 60)
 
-/** Palabras por minuto que salen a la velocidad fija del texto. */
+/** Palabras por minuto que salen a la velocidad normal del texto. */
 private const val PALABRAS_POR_MINUTO = 150
 
 /** Lo que se tarda en leer el texto, redondeado de 5 en 5 segundos. */
-fun segundosLectura(palabras: Int): Int =
-    ((palabras * 60 / PALABRAS_POR_MINUTO + 2) / 5 * 5).coerceAtLeast(5)
+fun segundosLectura(palabras: Int, velocidad: Velocidad): Int {
+    val segundos = (palabras * 60 / (PALABRAS_POR_MINUTO * velocidad.factor)).toInt()
+    return ((segundos + 2) / 5 * 5).coerceAtLeast(5)
+}
 
 /** Dice cuánto dura el guion y avisa si se pasa del tiempo elegido. */
-fun consejoTiempo(palabras: Int, segundos: Int): String {
+fun consejoTiempo(palabras: Int, segundos: Int, velocidad: Velocidad): String {
     if (palabras == 0) return "Escribe el guion y te diré cuánto dura."
     val base = if (palabras == 1) "1 palabra" else "$palabras palabras"
-    val lectura = segundosLectura(palabras)
-    val dura = "$base. Dura ${textoDuracion(lectura)}, más o menos"
+    val lectura = segundosLectura(palabras, velocidad)
+    val ritmo = if (velocidad == Velocidad.NORMAL) "" else " a ${velocidad.etiqueta}"
+    val dura = "$base. Dura ${textoDuracion(lectura)}$ritmo, más o menos"
     // Un margen del 10 %: es un cálculo aproximado.
     val sePasa = segundos != SIN_LIMITE && lectura * 10 > segundos * 11
     return if (sePasa) "$dura: te pasarás de ${textoDuracion(segundos)}." else "$dura."

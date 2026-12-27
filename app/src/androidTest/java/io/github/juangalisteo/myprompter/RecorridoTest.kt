@@ -50,6 +50,7 @@ class RecorridoTest {
         // El reloj cambia sin parar: no hay que esperar a que la pantalla esté quieta.
         Configurator.getInstance().waitForIdleTimeout = 300
         BaseDatos.de(app).listar().forEach { BaseDatos.de(app).borrar(it.id) }
+        Velocidad.guardar(app, Velocidad.NORMAL)
         abrirApp()
     }
 
@@ -175,11 +176,19 @@ class RecorridoTest {
         movil.wait(Until.findObject(By.res(app.packageName, "boton").enabled(true)), 20000)
         Thread.sleep(1500)
         foto("11_antes_de_grabar")
+        for (paso in listOf("0,75×", "0,5×", "1×", "0,75×", "0,5×")) {
+            ver("velocidad").click()
+            hay(paso)
+            if (paso == "0,75×") foto("11_velocidad_075")
+        }
+        foto("11_velocidad_05")
         ver("boton").click()
         ver("cuenta")
         comprobarDestello()
-        Thread.sleep(7000)
+        comprobarRitmo(1.2f * 0.5f)
+        Thread.sleep(3000)
         foto("13_grabando")
+        assertFalse("Velocidad debería estar escondida", movil.hasObject(By.res(app.packageName, "velocidad")))
         assertNotNull(movil.findObject(By.res(app.packageName, "reloj")))
         val marcado = ver("reloj").text.split(":").let { it[0].toInt() * 60 + it[1].toInt() }
         assertTrue("El reloj no corre", marcado > 0)
@@ -209,6 +218,7 @@ class RecorridoTest {
         ver("titulo").click()
         ver("listo")
         hay(texto(R.string.volver_a_grabar))
+        assertTrue("El tiempo no usa la velocidad elegida", ver("ritmo").text.contains("a 0,5×"))
         foto("16_editar_hecho")
         ver("volver").click()
         ver("nuevo")
@@ -271,6 +281,24 @@ class RecorridoTest {
         Thread.sleep(800)
         hay("Vídeo 1")
         assertTrue(ver(if (hechos) "pestanaHechos" else "pestanaPendientes").isSelected)
+    }
+
+    /** Mide cuántas líneas por segundo sube el texto de verdad. */
+    private fun comprobarRitmo(esperado: Float) {
+        fun lineas(): Pair<Long, Float> {
+            var medida = 0L to 0f
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                val guion = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED).first().findViewById<TextView>(R.id.guion)
+                medida = SystemClock.elapsedRealtime() to -guion.translationY / guion.lineHeight
+            }
+            return medida
+        }
+        val antes = lineas()
+        Thread.sleep(4000)
+        val despues = lineas()
+        val ritmo = (despues.second - antes.second) / ((despues.first - antes.first) / 1000f)
+        assertEquals("Líneas por segundo", esperado, ritmo, 0.1f)
     }
 
     /** Al salir de la app, la revisión se calla; al volver, sigue ahí y se reproduce. */

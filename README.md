@@ -62,9 +62,9 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 |---|---|
 | **Your scripts** | Two tabs, **Por grabar** (to record) and **Hechos** (done). Tap or swipe to switch. When you save a video, its script moves to Hechos, where you can edit it or record it again. |
 | **Text next to the camera** | 3 lines are shown at the top, near the lens, so your eyes stay on the camera and your face is not covered. They do not appear in the video. |
-| **Constant speed** | The text always scrolls at the same speed, about 150 words per minute, whether it is short or long. |
+| **Speed** | The text scrolls at a constant pace, about 150 words per minute. The **1×** button on the recording screen slows it down to **0.75×** or **0.5×**. Your choice is remembered. |
 | **Length** | 1, 2 or 5 minutes, any time you like (clock icon) or **Sin límite** (no limit). |
-| **Time warning** | While you write you can see how long the script lasts, and you are warned if it is over the chosen time. |
+| **Time warning** | While you write you can see how long the script lasts, and you are warned if it is over the chosen time. It takes the current speed into account. |
 | **Colour-coded timer** | The current length of the video, with a dot: green if you are on time, red if you have gone over and grey if there is no limit. |
 | **Countdown** | 3, 2, 1. Recording starts during the 1, which flashes red to let you know, and leaves a short lead-in. |
 | **Recording** | Vertical, with the front camera, sound and up to Full HD. |
@@ -92,7 +92,7 @@ To update, install the new APK over the old one: your scripts are kept.
 
 1. **01 · Script**: press **Nuevo vídeo** (new video), give it a name and write the text, or tap the paste icon if you have already copied it.
 2. **02 · Length**: choose the time. Below it you can see how long the text lasts.
-3. **03 · Record**: press the round button. After 3, 2, 1, read the line next to the red mark.
+3. **03 · Record**: choose the speed with the button on the left and press the round button. After 3, 2, 1, read the line next to the red mark.
 4. Press the button again to stop. If you go over the time, the timer's dot turns red, but the recording does not stop on its own.
 5. **04 · Save**: watch the take and save it, or repeat it. Videos go to `Movies/MyPrompter`, named with the script name, date and time.
 
@@ -106,7 +106,7 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 | | |
 |---|---|
 | **The text is not in the video** | It is a layer on the screen. The camera records separately, without going through it. |
-| **Speed** | 1.2 lines per second. It is worked out on every frame from the real time, so it does not fall behind even on a slow phone. |
+| **Speed** | 1.2 lines per second at normal speed. It is worked out on every frame from the real time, so it does not fall behind even on a slow phone. |
 | **Start** | The timer starts when the camera reports that it is recording. The text starts a second and a half later. |
 | **Takes** | They are recorded in a private folder. They only reach the gallery if you press Guardar; repeating deletes them. |
 | **If you get a call** | The take is cut, but the app tries to keep it so you can decide. |
@@ -141,7 +141,8 @@ MYPROMPTER
 │       │   │   ├── FilaDeslizable.kt   Swipe-to-delete card
 │       │   │   ├── BaseDatos.kt        Scripts in SQLite
 │       │   │   ├── Galeria.kt          Saves the video
-│       │   │   └── Guion.kt            Data and time calculation
+│       │   │   ├── Guion.kt            Data and time calculation
+│       │   │   └── Velocidad.kt        Text speeds
 │       │   └── res/              Screens, colours, texts and icons
 │       └── androidTest/          Automated tests
 ├── docs/                         Banners and screenshots

@@ -6,6 +6,10 @@
     <string name="grabar">Grabar</string>
     <string name="vacio">Aún no tienes guiones</string>
     <string name="volver">Volver</string>
+    <string name="velocidad_descripcion">Velocidad del texto: %1$s</string>
+    <string name="velocidad_normal">normal</string>
+    <string name="velocidad_lenta">lenta</string>
+    <string name="velocidad_muy_lenta">muy lenta</string>
     <string name="cancelar">Cancelar</string>
     <string name="aceptar">Aceptar</string>
     <string name="titulo">Nombre para guardar</string>
