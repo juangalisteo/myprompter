@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versi%C3%B3n-1.3.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.3.0">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-1.4.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.4.0">
   <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 o posterior">
   <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
   <img src="https://img.shields.io/badge/licencia-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="Licencia GPL-3.0">
@@ -61,7 +61,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 
 ## Cómo se usa
 
-1. **01 · Guion**: pulsa **Nuevo guion** y escribe o pega el texto.
+1. **01 · Guion**: pulsa **Nuevo guion** y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
 2. **02 · Duración**: elige el tiempo. Debajo verás cuánto dura el texto.
 3. **03 · Grabar**: pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
 4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
@@ -143,4 +143,4 @@ Puedes usar, estudiar, compartir y modificar MyPrompter. Si repartes una versió
 
 Copyright © 2026 Juan Bautista Galisteo Marqués.
 
-<p align="center"><sub>MyPrompter v1.3.0 · Juan Bautista Galisteo Marqués</sub></p>
+<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués</sub></p>

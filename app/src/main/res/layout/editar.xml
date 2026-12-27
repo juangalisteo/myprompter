@@ -49,24 +49,41 @@
         android:textColorHint="@color/suave"
         android:textSize="22sp" />
 
-    <EditText
-        android:id="@+id/texto"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
-        android:layout_weight="1"
-        android:background="@drawable/tarjeta"
-        android:gravity="top|start"
-        android:hint="@string/texto_guion"
-        android:importantForAutofill="no"
-        android:inputType="textMultiLine|textCapSentences"
-        android:lineSpacingMultiplier="1.2"
-        android:padding="16dp"
-        android:scrollbars="vertical"
-        android:textColor="@color/texto"
-        android:textColorHint="@color/suave"
-        android:textSize="18sp" />
+        android:layout_weight="1">
+
+        <EditText
+            android:id="@+id/texto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/tarjeta"
+            android:gravity="top|start"
+            android:hint="@string/texto_guion"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences"
+            android:lineSpacingMultiplier="1.2"
+            android:padding="16dp"
+            android:scrollbars="vertical"
+            android:textColor="@color/texto"
+            android:textColorHint="@color/suave"
+            android:textSize="18sp" />
+
+        <!-- Solo se ve con el recuadro vacío, para no tapar el texto. -->
+        <ImageButton
+            android:id="@+id/pegar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="10dp"
+            android:background="@drawable/boton_principal"
+            android:contentDescription="@string/pegar"
+            android:scaleType="center"
+            android:src="@drawable/ic_pegar" />
+    </FrameLayout>
 
     <TextView
         android:layout_width="match_parent"

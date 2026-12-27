@@ -1,6 +1,7 @@
 package io.github.juangalisteo.myprompter
 
 import android.app.AlertDialog
+import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
@@ -52,6 +53,7 @@ class EditarActivity : ComponentActivity() {
         findViewById<View>(R.id.listo).setOnClickListener { finish() }
         findViewById<View>(R.id.borrar).setOnClickListener { preguntarBorrar() }
         findViewById<View>(R.id.grabar).setOnClickListener { grabar() }
+        findViewById<View>(R.id.pegar).setOnClickListener { pegar() }
         findViewById<View>(R.id.devolver).setOnClickListener {
             guion = guion.copy(hecho = false)
             finish()
@@ -95,6 +97,21 @@ class EditarActivity : ComponentActivity() {
         }
         guardar()
         startActivity(Intent(this, GrabarActivity::class.java).putExtra("id", guion.id))
+    }
+
+    /** Mete en el recuadro el texto que haya copiado en el móvil. */
+    private fun pegar() {
+        val copiado = getSystemService(ClipboardManager::class.java).primaryClip
+        val nuevo = if (copiado != null && copiado.itemCount > 0) {
+            copiado.getItemAt(0).coerceToText(this).toString().trim()
+        } else {
+            ""
+        }
+        if (nuevo.isEmpty()) {
+            Toast.makeText(this, R.string.nada_copiado, Toast.LENGTH_SHORT).show()
+        } else {
+            texto.setText(nuevo)
+        }
     }
 
     private fun preguntarBorrar() {
@@ -184,6 +201,8 @@ class EditarActivity : ComponentActivity() {
         }
         findViewById<TextView>(R.id.ritmo).text =
             consejoTiempo(contarPalabras(texto.text.toString()), segundos)
+        findViewById<View>(R.id.pegar).visibility =
+            if (texto.text.isEmpty()) View.VISIBLE else View.GONE
         findViewById<View>(R.id.devolver).visibility =
             if (guion.hecho) View.VISIBLE else View.GONE
     }

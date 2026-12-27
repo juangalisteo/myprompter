@@ -2,6 +2,16 @@
 
 Cambios importantes, de la versión más nueva a la más antigua. Versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.4.0] · 2026-12-27
+
+### Añadido
+
+- Icono para pegar dentro del recuadro del guion: mete de un toque el texto copiado. Se ve mientras el recuadro está vacío.
+
+### Cambiado
+
+- Con la lista vacía pone solo «Aún no tienes guiones».
+
 ## [1.3.0] · 2026-12-27
 
 ### Cambiado
