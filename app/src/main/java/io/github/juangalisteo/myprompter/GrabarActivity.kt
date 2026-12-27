@@ -54,7 +54,7 @@ class GrabarActivity : ComponentActivity() {
     private companion object {
         const val LINEAS_VISIBLES = 3
 
-        /** Velocidad del texto, igual en todos los guiones: unas 150 palabras por minuto. */
+        /** Velocidad del texto a 150 palabras por minuto; se escala con la de cada guion. */
         const val LINEAS_POR_SEGUNDO = 1.2f
 
         /** Lo que tarda en irse el 1 desde que empieza a grabar. */
@@ -455,7 +455,9 @@ class GrabarActivity : ComponentActivity() {
             if (inicio == 0L) pintarDestello(ahoraMs - inicioVideo)
             val lineas = texto.layout
             if (lineas != null && inicio != 0L) {
-                val avance = (ahoraMs - inicio) / 1000f * LINEAS_POR_SEGUNDO * texto.lineHeight
+                val lineasPorSegundo =
+                    LINEAS_POR_SEGUNDO * guion.palabrasPorMinuto / PALABRAS_POR_MINUTO
+                val avance = (ahoraMs - inicio) / 1000f * lineasPorSegundo * texto.lineHeight
                 val ultima = lineas.getLineTop(lineas.lineCount - 1).toFloat()
                 texto.translationY = -avance.coerceAtMost(ultima)
             }

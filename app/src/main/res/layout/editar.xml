@@ -110,6 +110,14 @@
         android:paddingStart="16dp"
         android:paddingEnd="10dp" />
 
+    <TextView android:id="@+id/velocidad" style="@style/Boton"
+        android:layout_width="match_parent"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:background="?android:attr/selectableItemBackground"
+        android:text="@string/velocidad" />
+
     <TextView
         android:id="@+id/ritmo"
         android:layout_width="match_parent"
