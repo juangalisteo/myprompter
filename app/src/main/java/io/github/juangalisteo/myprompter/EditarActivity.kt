@@ -26,7 +26,7 @@ class EditarActivity : ComponentActivity() {
     private var segundos = 60
     private var borrado = false
 
-    private val fijas = listOf(60, 120, 180, 300)
+    private val fijas = listOf(60, 120, 300)
     private val opciones = mutableListOf<TextView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,14 +114,20 @@ class EditarActivity : ComponentActivity() {
     private fun crearOpciones() {
         val fila = findViewById<LinearLayout>(R.id.duraciones)
         val hueco = (6 * resources.displayMetrics.density).toInt()
-        for (i in 0..fijas.size) {
+        // Las duraciones fijas, después «Otra» y por último «Sin límite», que es más ancha.
+        for (i in 0..fijas.size + 1) {
+            val ancho = if (i > fijas.size) 1.45f else 1f
             val opcion = TextView(ContextThemeWrapper(this, R.style.Opcion), null, 0, R.style.Opcion)
-            val medidas = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            val medidas = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, ancho)
             medidas.marginEnd = hueco
             fila.addView(opcion, medidas)
             opciones += opcion
             opcion.setOnClickListener {
-                if (i < fijas.size) elegir(fijas[i]) else pedirOtra()
+                when {
+                    i < fijas.size -> elegir(fijas[i])
+                    i == fijas.size -> pedirOtra()
+                    else -> elegir(SIN_LIMITE)
+                }
             }
         }
     }
@@ -132,15 +138,16 @@ class EditarActivity : ComponentActivity() {
     }
 
     private fun pedirOtra() {
+        val actual = if (segundos == SIN_LIMITE) 60 else segundos
         fun rueda(textos: List<String>, valor: Int) = NumberPicker(this).apply {
             minValue = 0
             maxValue = textos.size - 1
             displayedValues = textos.toTypedArray()
             value = valor
         }
-        val minutos = rueda(List(31) { "$it min" }, segundos / 60)
+        val minutos = rueda(List(31) { "$it min" }, actual / 60)
         // Los segundos van de 5 en 5.
-        val resto = rueda(List(12) { "${it * 5} s" }, segundos % 60 / 5)
+        val resto = rueda(List(12) { "${it * 5} s" }, actual % 60 / 5)
         val fila = LinearLayout(this).apply {
             gravity = Gravity.CENTER
             addView(minutos)
@@ -161,8 +168,11 @@ class EditarActivity : ComponentActivity() {
             if (i < fijas.size) {
                 opcion.text = textoDuracion(fijas[i])
                 opcion.isSelected = segundos == fijas[i]
+            } else if (i > fijas.size) {
+                opcion.setText(R.string.sin_limite)
+                opcion.isSelected = segundos == SIN_LIMITE
             } else {
-                val propia = segundos !in fijas
+                val propia = segundos != SIN_LIMITE && segundos !in fijas
                 opcion.text = if (propia) textoReloj(segundos) else getString(R.string.otra)
                 opcion.isSelected = propia
             }

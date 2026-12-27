@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versi%C3%B3n-1.0.2-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.0.2">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-1.1.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.1.0">
   <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 o posterior">
   <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
   <img src="https://img.shields.io/badge/licencia-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="Licencia GPL-3.0">
@@ -38,7 +38,8 @@
 | | |
 |---|---|
 | **Tus guiones** | Dos listas: **Por grabar** y **Hechos**. Al guardar un vídeo, su guion pasa solo a Hechos. |
-| **Duración** | 1, 2, 3, 5 minutos u otra. El texto ajusta su velocidad para acabar a tiempo. |
+| **Duración** | 1, 2, 5 minutos, otra o **sin límite**. El texto ajusta su velocidad para acabar a tiempo; sin límite, sube a un ritmo cómodo. |
+| **Reloj con color** | El tiempo que llevas, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
 | **Aviso de ritmo** | Si el guion es demasiado largo para el tiempo elegido, te avisa y te recomienda una duración. |
 | **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. |
 | **Grabación** | Vertical, con la cámara frontal y hasta Full HD. Cuenta atrás de 3 segundos. |
@@ -62,7 +63,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 1. **01 · Guion**: pulsa **Nuevo guion** y escribe o pega el texto.
 2. **02 · Duración**: elige el tiempo. Debajo verás si el texto cabe.
 3. **03 · Grabar**: pulsa el botón redondo. Tras la cuenta atrás, lee la línea que señala la marca roja.
-4. Vuelve a pulsar el botón para parar. La grabación no se corta sola al llegar al tiempo.
+4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
 5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`.
 
 ## Permisos y privacidad
@@ -141,4 +142,4 @@ Puedes usar, estudiar, compartir y modificar MyPrompter. Si repartes una versió
 
 Copyright © 2026 Juan Bautista Galisteo Marqués.
 
-<p align="center"><sub>MyPrompter v1.0.2 · Juan Bautista Galisteo Marqués</sub></p>
+<p align="center"><sub>MyPrompter v1.1.0 · Juan Bautista Galisteo Marqués</sub></p>

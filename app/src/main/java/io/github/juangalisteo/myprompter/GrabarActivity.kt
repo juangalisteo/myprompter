@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -58,6 +59,8 @@ class GrabarActivity : ComponentActivity() {
     private val texto by lazy { findViewById<TextView>(R.id.guion) }
     private val cuenta by lazy { findViewById<TextView>(R.id.cuenta) }
     private val reloj by lazy { findViewById<TextView>(R.id.reloj) }
+    private val punto by lazy { findViewById<View>(R.id.punto) }
+    private val volver by lazy { findViewById<View>(R.id.volver) }
     private val boton by lazy { findViewById<ImageButton>(R.id.boton) }
     private val video by lazy { findViewById<VideoView>(R.id.video) }
 
@@ -105,6 +108,7 @@ class GrabarActivity : ComponentActivity() {
 
         boton.isEnabled = false
         boton.setOnClickListener { pulsarBoton() }
+        volver.setOnClickListener { atras() }
         findViewById<View>(R.id.repetir).setOnClickListener { preguntarDescartar { repetir() } }
         findViewById<View>(R.id.guardar).setOnClickListener { guardarToma() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -246,6 +250,7 @@ class GrabarActivity : ComponentActivity() {
         Choreographer.getInstance().removeFrameCallback(fotograma)
         cuenta.visibility = View.GONE
         estado = Estado.ESPERA
+        volver.visibility = View.VISIBLE
         ponerBoton(parar = false)
         texto.translationY = 0f
         pintarReloj(0)
@@ -261,6 +266,8 @@ class GrabarActivity : ComponentActivity() {
         val archivo = File(carpetaTomas(), "toma_${System.currentTimeMillis()}.mp4")
         toma = archivo
         estado = Estado.GRABANDO
+        // Escondido mientras graba, para no cortar la toma sin querer.
+        volver.visibility = View.INVISIBLE
         try {
             grabacion = actual.output
                 .prepareRecording(this, FileOutputOptions.Builder(archivo).build())
@@ -351,13 +358,19 @@ class GrabarActivity : ComponentActivity() {
         }
     }
 
+    /** Tiempo en el que sube todo el texto. Sin límite, va a un ritmo cómodo. */
+    private val segundosLectura by lazy {
+        if (guion.segundos == SIN_LIMITE) segundosComodos(contarPalabras(guion.texto))
+        else guion.segundos
+    }
+
     /** Mueve el texto en cada fotograma según el tiempo real transcurrido. */
     private val fotograma = object : Choreographer.FrameCallback {
         override fun doFrame(ahora: Long) {
             val pasado = SystemClock.elapsedRealtime() - inicio
             val lineas = texto.layout
             if (lineas != null) {
-                val avance = pasado / (guion.segundos * 1000f)
+                val avance = pasado / (segundosLectura * 1000f)
                 val ultima = lineas.getLineTop(lineas.lineCount - 1).toFloat()
                 texto.translationY = -(lineas.height * avance).coerceAtMost(ultima)
             }
@@ -367,8 +380,15 @@ class GrabarActivity : ComponentActivity() {
     }
 
     private fun pintarReloj(segundos: Int) {
-        val nuevo = "${textoReloj(segundos)} / ${textoReloj(guion.segundos)}"
-        if (reloj.text.toString() != nuevo) reloj.text = nuevo
+        val nuevo = textoReloj(segundos)
+        if (reloj.text.toString() == nuevo) return
+        reloj.text = nuevo
+        val color = when {
+            guion.segundos == SIN_LIMITE -> R.color.tiempo_libre
+            segundos > guion.segundos -> R.color.tiempo_pasado
+            else -> R.color.tiempo_bien
+        }
+        punto.backgroundTintList = ColorStateList.valueOf(getColor(color))
     }
 
     private fun ponerBoton(parar: Boolean) {

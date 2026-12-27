@@ -71,26 +71,56 @@
             android:orientation="vertical"
             android:paddingBottom="36dp">
 
-            <TextView
-                android:id="@+id/reloj"
+            <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="36dp"
                 android:layout_marginBottom="14dp"
-                android:background="@color/velo"
-                android:fontFeatureSettings="tnum"
+                android:background="@drawable/pastilla"
+                android:gravity="center_vertical"
                 android:paddingStart="12dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="4dp"
-                android:textColor="@color/texto"
-                android:textSize="18sp" />
+                android:paddingEnd="14dp">
 
-            <ImageButton
-                android:id="@+id/boton"
-                android:layout_width="76dp"
-                android:layout_height="76dp"
-                android:background="@drawable/boton_grabar"
-                android:contentDescription="@string/grabar_descripcion" />
+                <!-- Verde: a tiempo. Rojo: te has pasado. Gris: sin límite. -->
+                <View
+                    android:id="@+id/punto"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/punto" />
+
+                <TextView
+                    android:id="@+id/reloj"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="@color/texto"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <ImageButton
+                    android:id="@+id/boton"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/boton_grabar"
+                    android:contentDescription="@string/grabar_descripcion" />
+
+                <ImageButton
+                    android:id="@+id/volver"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/boton_cristal"
+                    android:contentDescription="@string/volver"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_volver"
+                    android:translationX="107dp" />
+            </FrameLayout>
         </LinearLayout>
     </FrameLayout>
 

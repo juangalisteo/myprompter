@@ -14,6 +14,7 @@
     <string name="texto_guion">Escribe o pega aquí el guion</string>
     <string name="duracion">Duración</string>
     <string name="otra">Otra</string>
+    <string name="sin_limite">Sin límite</string>
     <string name="listo">Guardar</string>
     <string name="devolver">Devolver a «Por grabar»</string>
     <string name="falta_texto">Escribe el texto del guion antes de grabar.</string>

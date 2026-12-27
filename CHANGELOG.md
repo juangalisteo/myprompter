@@ -2,6 +2,18 @@
 
 Cambios importantes, de la versión más nueva a la más antigua. Versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.1.0] · 2026-12-27
+
+### Añadido
+
+- Botón redondo para volver atrás, a la derecha del de grabar. Se esconde mientras se graba.
+- Duración **Sin límite**: el guion sube a un ritmo cómodo, unas 150 palabras por minuto.
+
+### Cambiado
+
+- El reloj muestra solo el tiempo que llevas, con un punto de color: verde a tiempo, rojo si te pasas y gris sin límite.
+- Duraciones: 1, 2, 5 minutos, otra y sin límite.
+
 ## [1.0.2] · 2026-12-27
 
 ### Cambiado

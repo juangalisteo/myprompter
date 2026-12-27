@@ -4,7 +4,7 @@ plugins {
 }
 
 // Versión que ve el usuario. Se sube a mano, junto con CHANGELOG.md.
-val versionApp = "1.0.2"
+val versionApp = "1.1.0"
 
 // Número interno: GitHub lo aumenta en cada APK; en un ordenador normal vale 1.
 val numero = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
