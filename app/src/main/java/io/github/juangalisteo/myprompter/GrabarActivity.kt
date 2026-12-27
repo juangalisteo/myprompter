@@ -310,7 +310,7 @@ class GrabarActivity : ComponentActivity() {
     /** Coloca la primera línea junto a la marca de lectura. */
     private fun prepararTexto() {
         val densidad = resources.displayMetrics.density
-        val margen = (12 * densidad).toInt()
+        val margen = (6 * densidad).toInt()
         texto.text = guion.texto
         texto.setPadding(texto.paddingLeft, margen, texto.paddingRight, margen)
 
@@ -323,7 +323,7 @@ class GrabarActivity : ComponentActivity() {
             // Solo se ven 3 líneas, para que el texto no tape la cara.
             val ventana = findViewById<View>(R.id.ventana)
             ventana.layoutParams = ventana.layoutParams.apply {
-                height = margen + texto.lineHeight * LINEAS_VISIBLES + margen / 2
+                height = margen + texto.lineHeight * LINEAS_VISIBLES + margen
             }
         }
         // El guion se mueve solo: que un toque no lo desplace.
