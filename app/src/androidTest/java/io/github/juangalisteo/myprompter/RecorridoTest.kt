@@ -5,10 +5,17 @@ import android.content.Context
 import android.content.Intent
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.media.AudioManager
+import android.os.SystemClock
 import android.provider.MediaStore
+import android.view.View
+import android.widget.TextView
+import android.widget.VideoView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
@@ -170,10 +177,7 @@ class RecorridoTest {
         foto("11_antes_de_grabar")
         ver("boton").click()
         ver("cuenta")
-        foto("12_cuenta")
-        // Varias seguidas, para ver el destello rojo del 1.
-        val carpeta = File(app.getExternalFilesDir(null), "fotos")
-        for (n in 1..8) movil.takeScreenshot(File(carpeta, "12_destello_$n.png"))
+        comprobarDestello()
         Thread.sleep(7000)
         foto("13_grabando")
         assertNotNull(movil.findObject(By.res(app.packageName, "reloj")))
@@ -187,7 +191,8 @@ class RecorridoTest {
         foto("14_revision")
         comprobarToma(marcado)
         assertTrue("La barra del móvil tapa Guardar", guardar.visibleBounds.bottom < movil.displayHeight - 130)
-        guardar.click()
+        comprobarSegundoPlano()
+        ver("guardar").click()
         ver("nuevo", 20000)
         hay(texto(R.string.guardado))
         assertTrue("El guion no ha pasado a Hechos", BaseDatos.de(app).listar().single().hecho)
@@ -266,6 +271,63 @@ class RecorridoTest {
         Thread.sleep(800)
         hay("Vídeo 1")
         assertTrue(ver(if (hechos) "pestanaHechos" else "pestanaPendientes").isSelected)
+    }
+
+    /** Al salir de la app, la revisión se calla; al volver, sigue ahí y se reproduce. */
+    private fun comprobarSegundoPlano() {
+        assertTrue("La revisión no se reproduce", reproduce())
+        movil.pressHome()
+        Thread.sleep(2000)
+        val sonido = app.getSystemService(AudioManager::class.java)
+        assertFalse("Sigue sonando fuera de la app", sonido.isMusicActive)
+        app.startActivity(
+            app.packageManager.getLaunchIntentForPackage(app.packageName)!!
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        ver("guardar", 15000)
+        assertTrue("La revisión no se reanuda al volver", reproduce())
+        foto("19_vuelta_revision")
+    }
+
+    private fun reproduce(): Boolean {
+        repeat(40) {
+            var enMarcha = false
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                enMarcha = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED).firstOrNull()
+                    ?.findViewById<VideoView>(R.id.video)?.isPlaying == true
+            }
+            if (enMarcha) return true
+            Thread.sleep(200)
+        }
+        return false
+    }
+
+    /** El 1 sale en blanco, da un solo destello rojo y vuelve a blanco. */
+    private fun comprobarDestello() {
+        val blanco = app.getColor(R.color.texto)
+        val rojo = app.getColor(R.color.tiempo_pasado)
+        val pasos = mutableListOf<String>()
+        val inicio = SystemClock.elapsedRealtime()
+        while (SystemClock.elapsedRealtime() - inicio < 5000) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                val pantalla = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED).firstOrNull()
+                val cuenta = pantalla?.findViewById<TextView>(R.id.cuenta)
+                if (cuenta != null && cuenta.visibility == View.VISIBLE) {
+                    val color = when (cuenta.currentTextColor) {
+                        blanco -> "blanco"
+                        rojo -> "rojo"
+                        else -> null
+                    }
+                    val paso = color?.let { "${cuenta.text} $it" }
+                    if (paso != null && pasos.lastOrNull() != paso) pasos += paso
+                }
+            }
+            Thread.sleep(15)
+        }
+        val delUno = pasos.filter { it.startsWith("1") }
+        assertEquals("Pasos: $pasos", listOf("1 blanco", "1 rojo", "1 blanco"), delUno)
     }
 
     /** La toma tiene imagen y sonido, y dura al menos lo que marcaba el reloj. */
