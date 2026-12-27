@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-label="MyPrompter · Tu guion, junto a la cámara">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-label="MyPrompter · Your script, next to the camera">
   <rect width="1280" height="400" fill="#0B0B0C"/>
   <rect x="40" y="40" width="1200" height="320" rx="24" fill="#121214" stroke="#26262B" stroke-width="2"/>
   <path d="M64 40 H1216 A24 24 0 0 1 1240 64 V66 H40 V64 A24 24 0 0 1 64 40 Z" fill="#FF6B57"/>
@@ -12,11 +12,11 @@
   </g>
   <g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
     <text x="232" y="150" fill="#F4F4F5" font-size="44" font-weight="700">MyPrompter</text>
-    <text x="232" y="188" fill="#A1A1AA" font-size="22">Teleprompter para Android</text>
-    <text x="104" y="282" fill="#F4F4F5" font-size="48" font-weight="700">Tu guion, junto a la cámara</text>
+    <text x="232" y="188" fill="#A1A1AA" font-size="22">Teleprompter for Android</text>
+    <text x="104" y="282" fill="#F4F4F5" font-size="48" font-weight="700">Your script, next to the camera</text>
   </g>
   <g font-family="Cascadia Mono, Consolas, Menlo, monospace" font-size="16" letter-spacing="1">
-    <text x="104" y="322" fill="#8A8A93" xml:space="preserve">01 — GUION  <tspan fill="#FF6B57">·</tspan>  02 — DURACIÓN  <tspan fill="#FF6B57">·</tspan>  03 — GRABAR  <tspan fill="#FF6B57">·</tspan>  04 — GUARDAR</text>
+    <text x="104" y="322" fill="#8A8A93" xml:space="preserve">01 — SCRIPT  <tspan fill="#FF6B57">·</tspan>  02 — LENGTH  <tspan fill="#FF6B57">·</tspan>  03 — RECORD  <tspan fill="#FF6B57">·</tspan>  04 — SAVE</text>
   </g>
   <g transform="translate(1084,96)">
     <rect width="96" height="34" rx="17" fill="#18181B" stroke="#3A3A41" stroke-width="1.5"/>
@@ -24,6 +24,6 @@
   </g>
   <g transform="translate(1000,290)">
     <rect width="180" height="52" rx="12" fill="#FF6B57"/>
-    <text x="90" y="33" text-anchor="middle" fill="#0B0B0C" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="19" font-weight="700">Grabar</text>
+    <text x="90" y="33" text-anchor="middle" fill="#0B0B0C" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="19" font-weight="700">Record</text>
   </g>
 </svg>

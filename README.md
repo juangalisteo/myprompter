@@ -1,212 +1,219 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="MyPrompter · Tu guion, junto a la cámara" width="100%">
+  <img src="docs/banner.svg" alt="MyPrompter · Your script, next to the camera" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versi%C3%B3n-1.4.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.4.0">
-  <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 o posterior">
+  <b>English</b> · <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.4.0-FF6B57?style=flat-square&labelColor=121214" alt="Version 1.4.0">
+  <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 or later">
   <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
-  <img src="https://img.shields.io/badge/licencia-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="Licencia GPL-3.0">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="GPL-3.0 license">
 </p>
 
 <p align="center">
-  <b>Un teleprompter para Android que te graba mientras lees.</b><br>
-  Escribe el guion, elige la duración y pulsa <b>Grabar</b>.<br>
-  El texto sube solo junto a la cámara y no sale en el vídeo.
+  <b>A teleprompter for Android that records you while you read.</b><br>
+  Write your script, choose a length and press <b>Grabar</b> (record).<br>
+  The text scrolls on its own next to the camera and does not appear in the video.
 </p>
 
 <p align="center">
-  <img src="docs/capturas/guiones.png" alt="Lista de guiones" width="200">
-  <img src="docs/capturas/editar.png" alt="Escribir un guion y elegir la duración" width="200">
-  <img src="docs/capturas/grabar.png" alt="Pantalla de grabar, con el guion junto a la cámara" width="200">
-  <img src="docs/capturas/menu.png" alt="Menú al mantener pulsado un guion" width="200">
+  <img src="docs/capturas/guiones.png" alt="Script list" width="200">
+  <img src="docs/capturas/editar.png" alt="Writing a script and choosing the length" width="200">
+  <img src="docs/capturas/grabar.png" alt="Recording screen, with the script next to the camera" width="200">
+  <img src="docs/capturas/menu.png" alt="Menu shown when you press and hold a script" width="200">
 </p>
 
-<p align="center"><sub>En la pantalla de grabar, la persona es un dibujo de ejemplo.</sub></p>
+<p align="center"><sub>On the recording screen, the person is a sample drawing.</sub></p>
+
+> [!NOTE]
+> The app itself is in Spanish. This page gives each button's name with its meaning in English.
 
 ---
 
-## Índice
+## Contents
 
-- [Por qué existe](#por-qué-existe)
-- [Qué hace](#qué-hace)
-- [Requisitos](#requisitos)
-- [Instalación](#instalación)
-- [Cómo se usa](#cómo-se-usa)
-- [Cómo funciona por dentro](#cómo-funciona-por-dentro)
-- [Permisos y privacidad](#permisos-y-privacidad)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [Tecnologías](#tecnologías)
-- [Compilar y probar](#compilar-y-probar)
-- [Diseño](#diseño)
-- [Próximamente](#próximamente)
-- [Autor](#autor)
-- [Licencia](#licencia)
+- [Why it exists](#why-it-exists)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [How to use it](#how-to-use-it)
+- [How it works inside](#how-it-works-inside)
+- [Permissions and privacy](#permissions-and-privacy)
+- [Project structure](#project-structure)
+- [Tech stack](#tech-stack)
+- [Build and test](#build-and-test)
+- [Design](#design)
+- [Roadmap](#roadmap)
+- [Author](#author)
+- [License](#license)
 
 ---
 
-## Por qué existe
+## Why it exists
 
-Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o lo lees de otro sitio y se te va la mirada. MyPrompter pone el guion en la misma pantalla con la que te grabas, pegado a la cámara, y lo sube solo a un ritmo cómodo.
+Recording yourself talking to a camera forces a choice: learn the text by heart, or read it from somewhere else and let your eyes wander. MyPrompter puts the script on the same screen you record with, right by the camera, and scrolls it at a comfortable pace.
 
-## Qué hace
+## Features
 
 | | |
 |---|---|
-| **Tus guiones** | Dos pestañas, **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos, y desde ahí puedes editarlo o volver a grabarlo. |
-| **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. No sale en el vídeo. |
-| **Velocidad constante** | El texto sube siempre igual, a unas 150 palabras por minuto, sea corto o largo. |
-| **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
-| **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. |
-| **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
-| **Cuenta atrás** | 3, 2, 1. Empieza a grabar durante el 1, que lo avisa con un destello rojo, y deja un poco de aire al principio. |
-| **Grabación** | Vertical, con la cámara frontal, sonido y hasta Full HD. |
-| **Revisión** | Ves la toma y decides: **Repetir** o **Guardar** en la galería. |
-| **Pegar de un toque** | Un icono mete en el guion el texto que tengas copiado. |
-| **Menús al mantener pulsado** | En un guion: editar, copiar su texto, eliminarlo o devolverlo a Por grabar. En el texto: copiarlo entero, seleccionar un trozo o eliminarlo. |
-| **Deslizar para eliminar** | Desliza una tarjeta a la izquierda y aparece la papelera. Para cambiar de pestaña con el dedo, desliza por la zona libre. |
-| **Deshacer** | Al eliminar algo tienes unos segundos para recuperarlo. |
-| **Guion de ejemplo** | Con la lista vacía, toca el logo y se carga uno de un minuto para probar la app. |
+| **Your scripts** | Two tabs, **Por grabar** (to record) and **Hechos** (done). Tap or swipe to switch. When you save a video, its script moves to Hechos, where you can edit it or record it again. |
+| **Text next to the camera** | 3 lines are shown at the top, near the lens, so your eyes stay on the camera and your face is not covered. They do not appear in the video. |
+| **Constant speed** | The text always scrolls at the same speed, about 150 words per minute, whether it is short or long. |
+| **Length** | 1, 2 or 5 minutes, any time you like (clock icon) or **Sin límite** (no limit). |
+| **Time warning** | While you write you can see how long the script lasts, and you are warned if it is over the chosen time. |
+| **Colour-coded timer** | The current length of the video, with a dot: green if you are on time, red if you have gone over and grey if there is no limit. |
+| **Countdown** | 3, 2, 1. Recording starts during the 1, which flashes red to let you know, and leaves a short lead-in. |
+| **Recording** | Vertical, with the front camera, sound and up to Full HD. |
+| **Review** | Watch the take and decide: **Repetir** (repeat) or **Guardar** (save) to the gallery. |
+| **One-tap paste** | An icon adds the text you have copied to the script. |
+| **Press-and-hold menus** | On a script: edit it, copy its text, delete it or move it back to Por grabar. On the text: copy all of it, select a part or delete it. |
+| **Swipe to delete** | Swipe a card to the left to reveal the bin. To switch tabs with your finger, swipe on the empty area. |
+| **Undo** | After deleting something you have a few seconds to get it back with **Deshacer** (undo). |
+| **Sample script** | When the list is empty, tap the logo to load a one-minute script and try the app. |
 
-## Requisitos
+## Requirements
 
-- **Android 8 o posterior**
-- Cámara y micrófono
+- **Android 8 or later**
+- Camera and microphone
 
-## Instalación
+## Installation
 
-1. Desde el móvil, abre la última versión en **[Releases](../../releases)** y descarga `MyPrompter.apk`.
-2. Ábrela y permite instalar aplicaciones de esta fuente cuando Android lo pida.
-3. La primera vez que grabes, acepta los permisos.
+1. On your phone, open the latest version under **[Releases](../../releases)** and download `MyPrompter.apk`.
+2. Open it and allow installing apps from this source when Android asks.
+3. The first time you record, accept the permissions.
 
-Para actualizar, instala la APK nueva encima: los guiones se conservan.
+To update, install the new APK over the old one: your scripts are kept.
 
-## Cómo se usa
+## How to use it
 
-1. **01 · Guion**: pulsa **Nuevo vídeo**, ponle un nombre y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
-2. **02 · Duración**: elige el tiempo. Debajo verás cuánto dura el texto.
-3. **03 · Grabar**: pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
-4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
-5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`, con el nombre del guion, la fecha y la hora.
+1. **01 · Script**: press **Nuevo vídeo** (new video), give it a name and write the text, or tap the paste icon if you have already copied it.
+2. **02 · Length**: choose the time. Below it you can see how long the text lasts.
+3. **03 · Record**: press the round button. After 3, 2, 1, read the line next to the red mark.
+4. Press the button again to stop. If you go over the time, the timer's dot turns red, but the recording does not stop on its own.
+5. **04 · Save**: watch the take and save it, or repeat it. Videos go to `Movies/MyPrompter`, named with the script name, date and time.
 
-En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón redondo para ir directo a **grabarlo**. Para eliminar uno, desliza su tarjeta a la izquierda.
+In both tabs, tap a script's name to **edit** it or the round button to go straight to **recording** it. To delete one, swipe its card to the left.
 
 > [!TIP]
-> No grabes la pantalla a la vez que usas MyPrompter: las dos aplicaciones piden el micrófono y una puede quedarse sin sonido.
+> Do not record the screen while you use MyPrompter: both apps ask for the microphone and one of them may end up with no sound.
 
-## Cómo funciona por dentro
+## How it works inside
 
 | | |
 |---|---|
-| **El texto no sale en el vídeo** | Es una capa de la pantalla. La cámara graba por su cuenta, sin pasar por ella. |
-| **Velocidad** | 1,2 líneas por segundo. Se calcula en cada fotograma con el tiempo real, así que no se retrasa aunque el móvil vaya justo. |
-| **Arranque** | El reloj empieza cuando la cámara avisa de que ya está grabando. El texto, algo más de medio segundo después. |
-| **Tomas** | Se graban en una carpeta privada. Solo llegan a la galería si pulsas Guardar; al repetir se borran. |
-| **Si te llaman** | La toma se corta, pero la app intenta conservarla para que decidas. |
-| **Guiones** | En una base de datos SQLite. Se guardan solos al salir de la pantalla. |
+| **The text is not in the video** | It is a layer on the screen. The camera records separately, without going through it. |
+| **Speed** | 1.2 lines per second. It is worked out on every frame from the real time, so it does not fall behind even on a slow phone. |
+| **Start** | The timer starts when the camera reports that it is recording. The text starts just over half a second later. |
+| **Takes** | They are recorded in a private folder. They only reach the gallery if you press Guardar; repeating deletes them. |
+| **If you get a call** | The take is cut, but the app tries to keep it so you can decide. |
+| **Scripts** | Stored in an SQLite database. They are saved on their own when you leave the screen. |
 
-## Permisos y privacidad
+## Permissions and privacy
 
-| Permiso | Para qué |
+| Permission | Purpose |
 |---|---|
-| **Cámara y micrófono** | Grabar el vídeo |
-| **Almacenamiento** | Guardar en la galería. Solo se pide en Android 9 o anterior |
+| **Camera and microphone** | Recording the video |
+| **Storage** | Saving to the gallery. Only requested on Android 9 or earlier |
 
-MyPrompter no usa internet ni pide cuenta: los guiones y los vídeos se quedan en el móvil. El icono de pegar solo lee el texto copiado cuando lo tocas.
+MyPrompter does not use the Internet or ask for an account: scripts and videos stay on your phone. The paste icon only reads the copied text when you tap it.
 
-## Estructura del proyecto
+## Project structure
 
 ```
 MYPROMPTER
 ├── .github/
-│   ├── workflows/apk.yml         Prueba, fabrica y publica la APK
-│   ├── workflows/pruebas.yml     Pruebas en un móvil virtual
-│   └── probar.sh                 Instala la app, la prueba y hace capturas
+│   ├── workflows/apk.yml         Tests, builds and publishes the APK
+│   ├── workflows/pruebas.yml     Tests on a virtual phone
+│   └── probar.sh                 Installs the app, tests it and takes screenshots
 ├── app/
-│   ├── build.gradle.kts          Versión y dependencias
+│   ├── build.gradle.kts          Version and dependencies
 │   └── src/
 │       ├── main/
 │       │   ├── java/…/myprompter/
-│       │   │   ├── ListaActivity.kt    Pestañas y guiones
-│       │   │   ├── EditarActivity.kt   Texto y duración
-│       │   │   ├── GrabarActivity.kt   Cámara, texto y revisión
-│       │   │   ├── Avisos.kt           Menús y avisos con «Deshacer»
-│       │   │   ├── FilaDeslizable.kt   Tarjeta que se desliza para eliminar
-│       │   │   ├── BaseDatos.kt        Guiones en SQLite
-│       │   │   ├── Galeria.kt          Guarda el vídeo
-│       │   │   └── Guion.kt            Datos y cálculo del tiempo
-│       │   └── res/              Pantallas, colores, textos e iconos
-│       └── androidTest/          Pruebas automáticas
-├── docs/                         Banner y capturas
-├── firma/                        Firma de pruebas de la APK
-├── README.md
-├── CHANGELOG.md
+│       │   │   ├── ListaActivity.kt    Tabs and scripts
+│       │   │   ├── EditarActivity.kt   Text and length
+│       │   │   ├── GrabarActivity.kt   Camera, text and review
+│       │   │   ├── Avisos.kt           Menus and notices with undo
+│       │   │   ├── FilaDeslizable.kt   Swipe-to-delete card
+│       │   │   ├── BaseDatos.kt        Scripts in SQLite
+│       │   │   ├── Galeria.kt          Saves the video
+│       │   │   └── Guion.kt            Data and time calculation
+│       │   └── res/              Screens, colours, texts and icons
+│       └── androidTest/          Automated tests
+├── docs/                         Banners and screenshots
+├── firma/                        Test signature for the APK
+├── README.md / README.es.md     This document (English / Spanish)
+├── CHANGELOG.md / CHANGELOG.es.md
 └── LICENSE
 ```
 
-## Tecnologías
+## Tech stack
 
 | | |
 |---|---|
-| **Kotlin** | Lenguaje de la aplicación, con vistas nativas de Android |
-| **CameraX** | Cámara y grabación de vídeo |
-| **ViewPager2** | Pestañas que se deslizan |
-| **SQLite** | Base de datos de los guiones |
-| **UI Automator** | Pruebas que tocan la app como una persona |
-| **GitHub Actions** | Prueba la app, compila la APK y la publica en Releases |
+| **Kotlin** | App language, with native Android views |
+| **CameraX** | Camera and video recording |
+| **ViewPager2** | Swipeable tabs |
+| **SQLite** | Script database |
+| **UI Automator** | Tests that use the app the way a person would |
+| **GitHub Actions** | Tests the app, builds the APK and publishes it under Releases |
 
-## Compilar y probar
+## Build and test
 
-Cada cambio en `main` pasa primero por un móvil virtual con Android 10 y pantalla de 1080 × 2340. Si algo falla, la APK no se publica. Las pruebas recorren la app entera:
+Every change to `main` first goes through a virtual phone with Android 10 and a 1080 × 2340 screen. If anything fails, the APK is not published. The tests cover the whole app:
 
-- Escribir, pegar, vaciar, deshacer y guardar un guion.
-- Los menús al mantener pulsado, también con la lista llena, y el cambio de pestaña deslizando.
-- Deslizar una tarjeta para eliminarla, en las dos pestañas.
-- Grabar una toma, comprobar que lleva imagen y sonido, y que llega a la galería.
+- Writing, pasting, clearing, undoing and saving a script.
+- The press-and-hold menus, also with a full list, and switching tabs by swiping.
+- Swiping a card to delete it, in both tabs.
+- Recording a take, checking that it has picture and sound, and that it reaches the gallery.
 
-Las capturas de la última prueba quedan en la rama [`capturas`](../../tree/capturas).
+The screenshots from the latest test are in the [`capturas`](../../tree/capturas) branch.
 
-Para compilarla en tu equipo hacen falta JDK 17, el SDK de Android 35 y Gradle 8.9:
+To build it on your computer you need JDK 17, the Android 35 SDK and Gradle 8.9:
 
 ```bash
 gradle :app:assembleDebug
 ```
 
-La APK sale en `app/build/outputs/apk/debug/`. La versión se cambia en `app/build.gradle.kts`, junto con `CHANGELOG.md`.
+The APK is created in `app/build/outputs/apk/debug/`. The version is changed in `app/build.gradle.kts`, together with `CHANGELOG.md` and `CHANGELOG.es.md`.
 
 > [!NOTE]
-> La firma de `firma/` es pública y solo sirve para pruebas. Para publicar la aplicación en una tienda haría falta una firma privada.
+> The signature in `firma/` is public and only meant for testing. Publishing the app in a store would require a private one.
 
-## Diseño
+## Design
 
-Fondo oscuro y un solo color de señal, el rojo coral. Sigue la misma idea que mis otros programas: [VideoFetch](https://github.com/juangalisteo/videofetch), [StreamFetch](https://github.com/juangalisteo/streamfetch) y [Project Manager](https://github.com/juangalisteo/projectmanager).
+Dark background and a single signal colour, coral red. It follows the same idea as my other programs: [VideoFetch](https://github.com/juangalisteo/videofetch), [StreamFetch](https://github.com/juangalisteo/streamfetch) and [Project Manager](https://github.com/juangalisteo/projectmanager).
 
-| Color | Uso |
+| Colour | Use |
 |---|---|
-| ![#121417](https://img.shields.io/badge/%20-121417-121417?style=flat-square) `#121417` | Fondo |
-| ![#1E2126](https://img.shields.io/badge/%20-1E2126-1E2126?style=flat-square) `#1E2126` | Tarjetas |
-| ![#F5F6F7](https://img.shields.io/badge/%20-F5F6F7-F5F6F7?style=flat-square) `#F5F6F7` | Texto |
-| ![#A6ADB8](https://img.shields.io/badge/%20-A6ADB8-A6ADB8?style=flat-square) `#A6ADB8` | Texto secundario |
-| ![#FF6B57](https://img.shields.io/badge/%20-FF6B57-FF6B57?style=flat-square) `#FF6B57` | Acento: botón *Grabar*, marca de lectura y opciones elegidas |
+| ![#121417](https://img.shields.io/badge/%20-121417-121417?style=flat-square) `#121417` | Background |
+| ![#1E2126](https://img.shields.io/badge/%20-1E2126-1E2126?style=flat-square) `#1E2126` | Cards |
+| ![#F5F6F7](https://img.shields.io/badge/%20-F5F6F7-F5F6F7?style=flat-square) `#F5F6F7` | Text |
+| ![#A6ADB8](https://img.shields.io/badge/%20-A6ADB8-A6ADB8?style=flat-square) `#A6ADB8` | Secondary text |
+| ![#FF6B57](https://img.shields.io/badge/%20-FF6B57-FF6B57?style=flat-square) `#FF6B57` | Accent: *Grabar* button, reading mark and selected options |
 
-## Próximamente
+## Roadmap
 
-- [ ] Grabación en horizontal, con el texto pegado al lado de la cámara (v2.0.0)
-- [ ] Tamaño de letra y pausa
-- [ ] Cámara trasera
-- [ ] Envío del vídeo al ordenador por wifi
+- [ ] Horizontal recording, with the text right beside the camera (v2.0.0)
+- [ ] Text size and pause
+- [ ] Rear camera
+- [ ] Sending the video to a computer over Wi-Fi
 
-## Autor
+## Author
 
-| | Papel | GitHub |
+| | Role | GitHub |
 |---|---|---|
-| **Juan Bautista Galisteo Marqués** | Autor y responsable del proyecto | [@juangalisteo](https://github.com/juangalisteo) |
+| **Juan Bautista Galisteo Marqués** | Author and project lead | [@juangalisteo](https://github.com/juangalisteo) |
 
-## Licencia
+## License
 
-Distribuido bajo la **Licencia Pública General de GNU v3.0** (GPL-3.0 o posterior). Consulta el archivo [LICENSE](LICENSE).
+Released under the **GNU General Public License v3.0** (GPL-3.0-or-later). See the [LICENSE](LICENSE) file.
 
-Puedes usar, estudiar, compartir y modificar MyPrompter. Si repartes una versión modificada, también tiene que publicarse bajo la GPL y con su código fuente.
+You may use, study, share and modify MyPrompter. If you distribute a modified version, it must also be released under the GPL and with its source code.
 
 Copyright © 2026 Juan Bautista Galisteo Marqués.
 

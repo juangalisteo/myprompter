@@ -1,103 +1,107 @@
-# Changelog · MyPrompter
+# Changelog
 
-Cambios importantes, de la versión más nueva a la más antigua. Versiones según [Semantic Versioning](https://semver.org/lang/es/).
+**English** · [Español](CHANGELOG.es.md)
+
+All notable changes to MyPrompter are documented here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [1.4.0] · 2026-12-27
 
-### Añadido
+### Added
 
-- Logo en la pantalla principal cuando no hay guiones: al tocarlo se carga el guion de ejemplo, **#MyPrompter**.
-- Al mantener pulsado un guion de la lista: editar, copiar su texto o eliminarlo.
-- Al mantener pulsado el texto dentro de un guion: copiarlo entero, seleccionar un trozo o eliminarlo.
-- Cambio entre **Por grabar** y **Hechos** deslizando con el dedo.
-- Al deslizar una tarjeta a la izquierda aparece la papelera; si se desliza hasta más de la mitad, se elimina.
-- Pruebas automáticas en un móvil virtual antes de publicar cada APK.
-- En la cuenta atrás, el 1 da un destello rojo cuando la cámara empieza a grabar, un tercio de segundo después de salir.
-- Aviso con **Deshacer** al eliminar un guion o su texto, en vez de preguntar cada vez.
+- Logo on the main screen when there are no scripts: tap it to load the sample script, **#MyPrompter**.
+- Press and hold a script in the list to edit it, copy its text or delete it.
+- Press and hold the text inside a script to copy all of it, select a part or delete it.
+- Swipe to switch between **Por grabar** (to record) and **Hechos** (done).
+- Swipe a card to the left to reveal the bin; swipe it more than halfway to delete it.
+- Automated tests on a virtual phone before each APK is published.
+- During the countdown, the 1 flashes red when the camera starts recording, a third of a second after it appears.
+- Notice with **Deshacer** (undo) after deleting a script or its text, instead of asking every time.
 
-### Cambiado
+### Changed
 
-- El botón principal pasa a llamarse **Nuevo vídeo** y lleva icono.
-- Hechos muestra el logo cuando está vacío.
-- Volver y borrar son iconos redondos, como en la pantalla de grabar. La papelera deja el guion en blanco sin salir de la pantalla.
-- Al guardar sin texto, la app avisa en vez de salir.
-- Tarjetas más pequeñas, con el nombre del guion y un botón redondo de grabar, en las dos pestañas.
-- El guion de ejemplo ya no aparece solo al instalar la app.
+- The main button is now called **Nuevo vídeo** (new video) and has an icon.
+- The Hechos tab shows the logo when it is empty.
+- Back and delete are round icons, as on the recording screen. The bin clears the script without leaving the screen.
+- Saving with no text shows a notice instead of leaving the screen.
+- Smaller cards, with the script name and a round record button, in both tabs.
+- The sample script no longer appears on its own after installing the app.
 
-### Corregido
+### Fixed
 
-- El menú de una tarjeta de abajo salía cortado: ahora se abre hacia arriba.
-- Al revisar la toma, la barra del móvil podía tapar los botones.
+- The menu of a card near the bottom was cut off: it now opens upwards.
+- When reviewing a take, the phone's navigation bar could cover the buttons.
 
 ## [1.3.0] · 2026-12-27
 
-### Añadido
+### Added
 
-- Icono para pegar dentro del recuadro del guion: mete de un toque el texto copiado. Se ve mientras el recuadro está vacío.
-- Guion de prueba de un minuto, que viene con la app.
+- Paste icon inside the script box: adds the copied text with one tap. It is shown while the box is empty.
+- One-minute sample script included with the app.
 
-### Cambiado
+### Changed
 
-- El texto sube siempre a la misma velocidad, unas 150 palabras por minuto. Antes, un guion corto iba más lento para llenar el tiempo elegido.
-- El tiempo elegido ya no cambia la velocidad: sirve para el punto verde o rojo del reloj.
-- Al escribir, la app dice cuánto dura el guion y avisa si se pasa del tiempo.
-- Con la lista vacía pone solo «Aún no tienes guiones».
+- The text always scrolls at the same speed, about 150 words per minute. Before, a short script scrolled more slowly to fill the chosen time.
+- The chosen time no longer changes the speed: it sets the green or red dot on the timer.
+- While you write, the app shows how long the script lasts and warns you if it is over the time.
+- The empty list only says "Aún no tienes guiones" (you have no scripts yet).
 
 ## [1.2.2] · 2026-12-27
 
-### Cambiado
+### Changed
 
-- Cuenta atrás **3, 2, 1**, sin GO!. La cámara empieza a grabar en el 1 y el texto arranca un segundo después.
-- El reloj cuenta desde que empieza a grabar, así marca lo que dura el vídeo.
-- El texto descuenta ese segundo, para que el vídeo entero dure lo elegido.
+- **3, 2, 1** countdown, without GO!. The camera starts recording on the 1 and the text starts one second later.
+- The timer counts from the start of the recording, so it shows the length of the video.
+- The text allows for that second, so the whole video lasts the chosen time.
 
 ## [1.2.1] · 2026-12-27
 
-### Cambiado
+### Changed
 
-- El botón para poner otra duración es un icono de reloj. Al elegir un tiempo, el botón se marca y lo muestra.
+- The button to set another length is a clock icon. Once you choose a time, the button is highlighted and shows it.
 
 ## [1.2.0] · 2026-12-27
 
-### Cambiado
+### Changed
 
-- Cuenta atrás **3, 2, 1, GO!**. La cámara empieza a grabar en el 2 y el texto arranca en el GO!, así el vídeo tiene unos dos segundos de aire al principio.
-- Si paras antes del GO!, la toma se descarta y vuelves a empezar.
+- **3, 2, 1, GO!** countdown. The camera starts recording on the 2 and the text starts on GO!, so the video has about two seconds of lead-in.
+- If you stop before GO!, the take is discarded and you start again.
 
 ## [1.1.0] · 2026-12-27
 
-### Añadido
+### Added
 
-- Botón redondo para volver atrás, a la derecha del de grabar. Se esconde mientras se graba.
-- Duración **Sin límite**: el guion sube a un ritmo cómodo, unas 150 palabras por minuto.
+- Round back button, to the right of the record button. It is hidden while recording.
+- **Sin límite** (no limit) length: the script scrolls at a comfortable pace, about 150 words per minute.
 
-### Cambiado
+### Changed
 
-- El reloj muestra solo el tiempo que llevas, con un punto de color: verde a tiempo, rojo si te pasas y gris sin límite.
-- Duraciones: 1, 2, 5 minutos, otra y sin límite.
+- The timer only shows the elapsed time, with a coloured dot: green on time, red if you go over and grey with no limit.
+- Lengths: 1, 2 or 5 minutes, another time, or no limit.
 
 ## [1.0.2] · 2026-12-27
 
-### Cambiado
+### Changed
 
-- Al grabar, el guion empieza justo donde empieza la imagen, sin pisar la franja negra de arriba, y se ven 3 líneas.
+- When recording, the script starts right where the picture starts, without covering the black strip above it, and 3 lines are shown.
 
 ## [1.0.1] · 2026-12-27
 
-### Cambiado
+### Changed
 
-- El nombre con el que se guarda el guion y el vídeo tiene su propio recuadro, con el borde en rojo coral.
+- The name used to save the script and the video has its own box, with a coral red border.
 
 ## [1.0.0] · 2026-12-27
 
-Primera versión.
+First version.
 
-### Añadido
+### Added
 
-- Lista de guiones con dos pestañas: **Por grabar** y **Hechos**.
-- Editor con título, texto y duración (1, 2, 3, 5 minutos u otra). Guarda solo al salir.
-- Aviso cuando el texto es demasiado largo para el tiempo elegido, con una duración recomendada.
-- Grabación en vertical con la cámara frontal, hasta Full HD, con cuenta atrás de 3 segundos.
-- El guion sube solo, a la velocidad justa para la duración elegida. Se ven 4 líneas para no tapar la cara, y el texto no sale en el vídeo.
-- Revisión de la toma: verla, repetirla o guardarla en la galería (`Movies/MyPrompter`).
-- La APK se fabrica y se publica sola con GitHub Actions.
+- Script list with two tabs: **Por grabar** (to record) and **Hechos** (done).
+- Editor with title, text and length (1, 2, 3, 5 minutes or another). It saves on its own when you leave.
+- Warning when the text is too long for the chosen time, with a recommended length.
+- Vertical recording with the front camera, up to Full HD, with a 3-second countdown.
+- The script scrolls on its own, at the right speed for the chosen length. 4 lines are shown so your face is not covered, and the text does not appear in the video.
+- Take review: watch it, repeat it or save it to the gallery (`Movies/MyPrompter`).
+- The APK is built and published automatically with GitHub Actions.
