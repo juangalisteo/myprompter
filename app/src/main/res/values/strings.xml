@@ -25,6 +25,14 @@
     <string name="pegar">Pegar el guion copiado</string>
     <string name="nada_copiado">No tienes ningún texto copiado.</string>
     <string name="duracion">Duración</string>
+    <string name="velocidad">Velocidad</string>
+    <string name="velocidad_valor">Velocidad: %1$d palabras/min</string>
+    <string name="ajuste_texto">Tamaño de letra y líneas</string>
+    <string name="ajuste_texto_valor">Texto: %1$d sp · %2$s</string>
+    <plurals name="lineas">
+        <item quantity="one">%d línea</item>
+        <item quantity="other">%d líneas</item>
+    </plurals>
     <string name="otra">Otra duración</string>
     <string name="sin_limite">Sin límite</string>
     <string name="listo">Guardar</string>
@@ -46,4 +54,5 @@
     <string name="error_guardar">No se ha podido guardar. Mira si queda espacio en el móvil.</string>
     <string name="descartar_pregunta">¿Descartar esta toma? El vídeo se perderá.</string>
     <string name="descartar">Descartar</string>
+    <string name="texto_en_pausa">Texto en pausa</string>
 </resources>
