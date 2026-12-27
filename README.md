@@ -209,7 +209,7 @@ Dark background and a single signal colour, coral red. It follows the same idea 
 | | Role | GitHub |
 |---|---|---|
 | **Juan Bautista Galisteo Marqués** | Author and project lead | [@juangalisteo](https://github.com/juangalisteo) |
-| **Juan Manuel Casado Triguero** | Collaborator | [@juanmacasado](https://github.com/juanmacasado) |
+| **juanmacasado** | Collaborator | [@juanmacasado](https://github.com/juanmacasado) |
 
 ## License
 
@@ -217,6 +217,6 @@ Released under the **GNU General Public License v3.0** (GPL-3.0-or-later). See t
 
 You may use, study, share and modify MyPrompter. If you distribute a modified version, it must also be released under the GPL and with its source code.
 
-Copyright © 2026 Juan Bautista Galisteo Marqués and Juan Manuel Casado Triguero.
+Copyright © 2026 Juan Bautista Galisteo Marqués and juanmacasado.
 
-<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués and Juan Manuel Casado Triguero</sub></p>
+<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués and juanmacasado</sub></p>
