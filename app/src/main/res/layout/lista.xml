@@ -30,51 +30,65 @@
         <TextView android:id="@+id/pestanaHechos" style="@style/Opcion" />
     </LinearLayout>
 
-    <FrameLayout
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/paginas"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1" />
 
-        <ListView
-            android:id="@+id/lista"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:divider="@null"
-            android:listSelector="@android:color/transparent"
-            android:paddingBottom="8dp" />
+    <!-- El botón de abajo cambia con la pestaña. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp">
 
         <LinearLayout
-            android:id="@+id/vacio"
+            android:id="@+id/nuevo"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="40dp">
+            android:layout_height="52dp"
+            android:background="@drawable/boton_principal"
+            android:gravity="center">
 
-            <ImageButton
-                android:id="@+id/logo"
-                android:layout_width="90dp"
-                android:layout_height="90dp"
-                android:layout_marginBottom="12dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/cargar_ejemplo"
-                android:scaleType="center"
-                android:src="@drawable/logo" />
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_video"
+                android:tint="@color/sobre_acento" />
 
             <TextView
-                android:id="@+id/vacioTexto"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:lineSpacingMultiplier="1.2"
-                android:textColor="@color/suave"
-                android:textSize="17sp" />
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/nuevo"
+                android:textColor="@color/sobre_acento"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/verVideos"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="@drawable/boton"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_video"
+                android:tint="@color/texto" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/ver_videos"
+                android:textColor="@color/texto"
+                android:textSize="16sp" />
         </LinearLayout>
     </FrameLayout>
-
-    <TextView android:id="@+id/nuevo" style="@style/Boton.Principal"
-        android:layout_width="match_parent"
-        android:layout_margin="16dp"
-        android:text="@string/nuevo" />
 </LinearLayout>

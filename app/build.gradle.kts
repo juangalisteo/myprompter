@@ -43,6 +43,7 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("androidx.viewpager2:viewpager2:1.1.0")
 
     val camerax = "1.4.1"
     implementation("androidx.camera:camera-core:$camerax")

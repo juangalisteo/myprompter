@@ -9,10 +9,14 @@ Cambios importantes, de la versión más nueva a la más antigua. Versiones seg�
 - Logo en la pantalla principal cuando no hay guiones: al tocarlo se carga el guion de ejemplo, **#MyPrompter**.
 - Al mantener pulsado un guion de la lista: editar, copiar su texto o eliminarlo.
 - Al mantener pulsado el texto dentro de un guion: copiarlo entero, seleccionar un trozo o eliminarlo.
+- Cambio entre **Por grabar** y **Hechos** deslizando con el dedo.
+- En Hechos, botón **Ver mis vídeos**, que abre la galería, y «Volver a Por grabar» al mantener pulsado un guion.
 - Aviso con **Deshacer** al eliminar un guion o su texto, en vez de preguntar cada vez.
 
 ### Cambiado
 
+- El botón principal pasa a llamarse **Nuevo vídeo** y lleva icono.
+- Hechos muestra el logo cuando está vacío.
 - Volver y eliminar son iconos redondos, como en la pantalla de grabar.
 - El guion de ejemplo ya no aparece solo al instalar la app.
 

@@ -5,24 +5,125 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.ImageButton
 import android.widget.ListView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
 
-/** Pantalla 1: los guiones, separados en «Por grabar» y «Hechos». */
+/**
+ * Pantalla 1: los guiones, en dos pestañas. Se cambia de una a otra tocándola o
+ * deslizando con el dedo.
+ */
 class ListaActivity : ComponentActivity() {
 
-    private var verHechos = false
-    private var visibles: List<Guion> = emptyList()
+    private val paginas by lazy { findViewById<ViewPager2>(R.id.paginas) }
+    private val hojas = arrayOfNulls<Hoja>(2)
+    private val guiones = arrayOf(emptyList<Guion>(), emptyList<Guion>())
 
-    private val adaptador = object : BaseAdapter() {
-        override fun getCount() = visibles.size
-        override fun getItem(posicion: Int): Any = visibles[posicion]
-        override fun getItemId(posicion: Int) = visibles[posicion].id
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.lista)
+
+        paginas.adapter = AdaptadorPaginas()
+        paginas.offscreenPageLimit = 1
+        paginas.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) = marcarPestana(position)
+        })
+        pestana(POR_GRABAR).setOnClickListener { paginas.currentItem = POR_GRABAR }
+        pestana(HECHOS).setOnClickListener { paginas.currentItem = HECHOS }
+
+        findViewById<View>(R.id.nuevo).setOnClickListener { abrir(EditarActivity::class.java, 0) }
+        findViewById<View>(R.id.verVideos).setOnClickListener {
+            if (!Galeria.abrir(this)) mostrarAviso(R.string.sin_galeria)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refrescar()
+        // Si se acaba de eliminar desde dentro del guion, se puede deshacer aquí.
+        recienEliminado?.let { avisarEliminado(it) }
+        recienEliminado = null
+    }
+
+    private fun refrescar() {
+        val (hechos, pendientes) = BaseDatos.de(this).listar().partition { it.hecho }
+        guiones[POR_GRABAR] = pendientes
+        guiones[HECHOS] = hechos
+        hojas.forEach { it?.pintar() }
+
+        pestana(POR_GRABAR).text = "Por grabar (${pendientes.size})"
+        pestana(HECHOS).text = "Hechos (${hechos.size})"
+        marcarPestana(paginas.currentItem)
+    }
+
+    private fun pestana(cual: Int): TextView =
+        findViewById(if (cual == HECHOS) R.id.pestanaHechos else R.id.pestanaPendientes)
+
+    private fun marcarPestana(cual: Int) {
+        pestana(POR_GRABAR).isSelected = cual == POR_GRABAR
+        pestana(HECHOS).isSelected = cual == HECHOS
+        findViewById<View>(R.id.nuevo).visibility =
+            if (cual == POR_GRABAR) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.verVideos).visibility =
+            if (cual == HECHOS) View.VISIBLE else View.GONE
+    }
+
+    // --- Las dos hojas que se deslizan ---
+
+    private inner class AdaptadorPaginas : RecyclerView.Adapter<Hoja>() {
+        override fun getItemCount() = 2
+
+        // Cada pestaña tiene su propia hoja; no se reutilizan entre ellas.
+        override fun getItemViewType(position: Int) = position
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            Hoja(layoutInflater.inflate(R.layout.pagina, parent, false), viewType)
+
+        override fun onBindViewHolder(holder: Hoja, position: Int) {
+            hojas[position] = holder
+            holder.pintar()
+        }
+    }
+
+    private inner class Hoja(vista: View, private val cual: Int) : RecyclerView.ViewHolder(vista) {
+        private val adaptador = AdaptadorGuiones(cual)
+        private val vacio = vista.findViewById<View>(R.id.vacio)
+
+        init {
+            vista.findViewById<ListView>(R.id.lista).adapter = adaptador
+            vista.findViewById<TextView>(R.id.vacioTexto).setText(R.string.vacio)
+            val logo = vista.findViewById<ImageButton>(R.id.logo)
+            if (cual == POR_GRABAR) {
+                logo.setOnClickListener {
+                    BaseDatos.de(this@ListaActivity).cargarEjemplo()
+                    refrescar()
+                }
+            } else {
+                // En «Hechos» el logo es solo un dibujo.
+                logo.background = null
+                logo.isClickable = false
+                logo.isFocusable = false
+                logo.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+        }
+
+        fun pintar() {
+            adaptador.notifyDataSetChanged()
+            vacio.visibility = if (guiones[cual].isEmpty()) View.VISIBLE else View.GONE
+        }
+    }
+
+    private inner class AdaptadorGuiones(private val cual: Int) : BaseAdapter() {
+        override fun getCount() = guiones[cual].size
+        override fun getItem(posicion: Int): Any = guiones[cual][posicion]
+        override fun getItemId(posicion: Int) = guiones[cual][posicion].id
 
         override fun getView(posicion: Int, reciclada: View?, padre: ViewGroup): View {
             val fila = reciclada ?: layoutInflater.inflate(R.layout.fila, padre, false)
-            val guion = visibles[posicion]
+            val guion = guiones[cual][posicion]
             fila.findViewById<TextView>(R.id.titulo).text = guion.titulo
             fila.findViewById<TextView>(R.id.detalle).text =
                 "${textoDuracion(guion.segundos)} · ${contarPalabras(guion.texto)} palabras"
@@ -39,62 +140,10 @@ class ListaActivity : ComponentActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.lista)
-        verHechos = savedInstanceState?.getBoolean("hechos") ?: false
+    // --- Acciones ---
 
-        findViewById<ListView>(R.id.lista).adapter = adaptador
-        findViewById<View>(R.id.logo).setOnClickListener {
-            BaseDatos.de(this).cargarEjemplo()
-            refrescar()
-        }
-        findViewById<View>(R.id.nuevo).setOnClickListener { abrir(EditarActivity::class.java, 0) }
-        findViewById<View>(R.id.pestanaPendientes).setOnClickListener { cambiar(false) }
-        findViewById<View>(R.id.pestanaHechos).setOnClickListener { cambiar(true) }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        refrescar()
-        // Si se acaba de eliminar desde dentro del guion, se puede deshacer aquí.
-        recienEliminado?.let { avisarEliminado(it) }
-        recienEliminado = null
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putBoolean("hechos", verHechos)
-    }
-
-    private fun cambiar(hechos: Boolean) {
-        verHechos = hechos
-        refrescar()
-    }
-
-    private fun refrescar() {
-        val (hechos, pendientes) = BaseDatos.de(this).listar().partition { it.hecho }
-        visibles = if (verHechos) hechos else pendientes
-        adaptador.notifyDataSetChanged()
-
-        findViewById<TextView>(R.id.pestanaPendientes).apply {
-            text = "Por grabar (${pendientes.size})"
-            isSelected = !verHechos
-        }
-        findViewById<TextView>(R.id.pestanaHechos).apply {
-            text = "Hechos (${hechos.size})"
-            isSelected = verHechos
-        }
-        findViewById<View>(R.id.vacio).visibility =
-            if (visibles.isEmpty()) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.logo).visibility = if (verHechos) View.GONE else View.VISIBLE
-        findViewById<TextView>(R.id.vacioTexto)
-            .setText(if (verHechos) R.string.vacio_hechos else R.string.vacio_pendientes)
-    }
-
-    private fun menuGuion(tarjeta: View, guion: Guion) = mostrarMenu(
-        tarjeta,
-        listOf(
+    private fun menuGuion(tarjeta: View, guion: Guion) {
+        val opciones = mutableListOf(
             Opcion(R.string.editar, R.drawable.ic_editar) {
                 abrir(EditarActivity::class.java, guion.id)
             },
@@ -102,13 +151,24 @@ class ListaActivity : ComponentActivity() {
                 copiarTexto(guion.texto)
                 mostrarAviso(R.string.copiado)
             },
-            Opcion(R.string.eliminar, R.drawable.ic_papelera, peligro = true) {
-                BaseDatos.de(this).borrar(guion.id)
+        )
+        if (guion.hecho) {
+            opciones += Opcion(R.string.devolver, R.drawable.ic_devolver) {
+                BaseDatos.de(this).guardar(guion.copy(hecho = false))
                 refrescar()
-                avisarEliminado(guion)
-            },
-        ),
-    )
+                mostrarAviso(R.string.devuelto) {
+                    BaseDatos.de(this).guardar(guion)
+                    refrescar()
+                }
+            }
+        }
+        opciones += Opcion(R.string.eliminar, R.drawable.ic_papelera, peligro = true) {
+            BaseDatos.de(this).borrar(guion.id)
+            refrescar()
+            avisarEliminado(guion)
+        }
+        mostrarMenu(tarjeta, opciones)
+    }
 
     private fun avisarEliminado(guion: Guion) = mostrarAviso(R.string.guion_eliminado) {
         BaseDatos.de(this).restaurar(guion)
@@ -120,6 +180,9 @@ class ListaActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val POR_GRABAR = 0
+        private const val HECHOS = 1
+
         /** Guion eliminado desde la pantalla de editar, para poder deshacerlo aquí. */
         var recienEliminado: Guion? = null
     }

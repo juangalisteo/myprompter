@@ -32,8 +32,7 @@ fun Activity.mostrarMenu(ancla: View, opciones: List<Opcion>, punto: Pair<Int, I
         val aire = (6 * densidad).toInt()
         setPadding(0, aire, 0, aire)
     }
-    val ancho = (196 * densidad).toInt()
-    val menu = PopupWindow(lista, ancho, ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
+    val menu = PopupWindow(lista, 0, ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
         setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         elevation = 10 * densidad
     }
@@ -50,6 +49,10 @@ fun Activity.mostrarMenu(ancla: View, opciones: List<Opcion>, punto: Pair<Int, I
         }
         lista.addView(fila)
     }
+    // Tan ancho como la opción más larga.
+    lista.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+    val ancho = maxOf(lista.measuredWidth, (196 * densidad).toInt())
+    menu.width = ancho
     if (punto == null) {
         menu.showAsDropDown(ancla, (14 * densidad).toInt(), (8 * densidad).toInt())
         return
