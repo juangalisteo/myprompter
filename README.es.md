@@ -207,7 +207,7 @@ Fondo oscuro y un solo color de señal, el rojo coral. Sigue la misma idea que m
 | | Papel | GitHub |
 |---|---|---|
 | **Juan Bautista Galisteo Marqués** | Autor y responsable del proyecto | [@juangalisteo](https://github.com/juangalisteo) |
-| **Juan Manuel Casado Triguero** | Colaborador | [@juanmacasado](https://github.com/juanmacasado) |
+| **juanmacasado** | Colaborador | [@juanmacasado](https://github.com/juanmacasado) |
 
 ## Licencia
 
@@ -215,6 +215,6 @@ Distribuido bajo la **Licencia Pública General de GNU v3.0** (GPL-3.0 o posteri
 
 Puedes usar, estudiar, compartir y modificar MyPrompter. Si repartes una versión modificada, también tiene que publicarse bajo la GPL y con su código fuente.
 
-Copyright © 2026 Juan Bautista Galisteo Marqués y Juan Manuel Casado Triguero.
+Copyright © 2026 Juan Bautista Galisteo Marqués y juanmacasado.
 
-<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués y Juan Manuel Casado Triguero</sub></p>
+<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués y juanmacasado</sub></p>
