@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fondo">#121417</color>
+    <color name="panel">#1E2126</color>
+    <color name="linea">#343941</color>
+    <color name="texto">#F5F6F7</color>
+    <color name="suave">#A6ADB8</color>
+    <color name="acento">#FF6B57</color>
+    <color name="sobre_acento">#1A0D0A</color>
+    <color name="velo">#B3000000</color>
+</resources>

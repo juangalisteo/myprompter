@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MyPrompter</string>
+    <string name="nuevo">Nuevo guion</string>
+    <string name="grabar">Grabar</string>
+    <string name="vacio_pendientes">Aún no tienes guiones.\nToca «Nuevo guion» y pega tu texto.</string>
+    <string name="vacio_hechos">Aquí aparecerán los guiones que ya hayas grabado.</string>
+    <string name="volver">Volver</string>
+    <string name="borrar">Borrar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="borrar_pregunta">¿Borrar este guion? No se puede recuperar.</string>
+    <string name="titulo">Título</string>
+    <string name="texto_guion">Escribe o pega aquí el guion</string>
+    <string name="duracion">Duración</string>
+    <string name="otra">Otra</string>
+    <string name="listo">Guardar</string>
+    <string name="devolver">Devolver a «Por grabar»</string>
+    <string name="falta_texto">Escribe el texto del guion antes de grabar.</string>
+    <string name="grabar_descripcion">Empezar a grabar</string>
+    <string name="parar_descripcion">Parar la grabación</string>
+    <string name="permisos">Para grabar, MyPrompter necesita permiso para usar la cámara y el micrófono.</string>
+    <string name="abrir_ajustes">Abrir ajustes</string>
+    <string name="sin_camara">No se ha podido abrir la cámara. Cierra otras apps que la estén usando y vuelve a entrar.</string>
+    <string name="error_grabar">La grabación ha fallado. Prueba otra vez.</string>
+    <string name="repetir">Repetir</string>
+    <string name="guardar_video">Guardar</string>
+    <string name="guardando">Guardando…</string>
+    <string name="guardado">Vídeo guardado en la galería</string>
+    <string name="error_guardar">No se ha podido guardar. Mira si queda espacio en el móvil.</string>
+    <string name="descartar_pregunta">¿Descartar esta toma? El vídeo se perderá.</string>
+    <string name="descartar">Descartar</string>
+</resources>

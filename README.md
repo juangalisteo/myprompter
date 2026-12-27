@@ -1,0 +1,144 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="MyPrompter · Tu guion, junto a la cámara" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-1.0.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.0.0">
+  <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 o posterior">
+  <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
+  <img src="https://img.shields.io/badge/licencia-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="Licencia GPL-3.0">
+</p>
+
+<p align="center">
+  <b>Un teleprompter para Android que te graba mientras lees.</b><br>
+  Escribe el guion, elige la duración y pulsa <b>Grabar</b>.<br>
+  El texto sube solo junto a la cámara y no sale en el vídeo.
+</p>
+
+---
+
+## Índice
+
+- [Qué hace](#qué-hace)
+- [Requisitos](#requisitos)
+- [Instalación](#instalación)
+- [Cómo se usa](#cómo-se-usa)
+- [Permisos y privacidad](#permisos-y-privacidad)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Tecnologías](#tecnologías)
+- [Diseño](#diseño)
+- [Próximamente](#próximamente)
+- [Autor](#autor)
+- [Licencia](#licencia)
+
+---
+
+## Qué hace
+
+| | |
+|---|---|
+| **Tus guiones** | Dos listas: **Por grabar** y **Hechos**. Al guardar un vídeo, su guion pasa solo a Hechos. |
+| **Duración** | 1, 2, 3, 5 minutos u otra. El texto ajusta su velocidad para acabar a tiempo. |
+| **Aviso de ritmo** | Si el guion es demasiado largo para el tiempo elegido, te avisa y te recomienda una duración. |
+| **Texto junto a la cámara** | Se ven 4 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. |
+| **Grabación** | Vertical, con la cámara frontal y hasta Full HD. Cuenta atrás de 3 segundos. |
+| **Revisión** | Ves la toma y decides: **Repetir** o **Guardar** en la galería. |
+
+## Requisitos
+
+- **Android 8 o posterior**
+- Cámara y micrófono
+
+## Instalación
+
+1. Desde el móvil, abre la última versión en **[Releases](../../releases)** y descarga `MyPrompter.apk`.
+2. Ábrela y permite instalar aplicaciones de esta fuente cuando Android lo pida.
+3. La primera vez que grabes, acepta los permisos.
+
+Para actualizar, instala la APK nueva encima: los guiones se conservan.
+
+## Cómo se usa
+
+1. **01 · Guion**: pulsa **Nuevo guion** y escribe o pega el texto.
+2. **02 · Duración**: elige el tiempo. Debajo verás si el texto cabe.
+3. **03 · Grabar**: pulsa el botón redondo. Tras la cuenta atrás, lee la línea que señala la marca roja.
+4. Vuelve a pulsar el botón para parar. La grabación no se corta sola al llegar al tiempo.
+5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`.
+
+## Permisos y privacidad
+
+| Permiso | Para qué |
+|---|---|
+| **Cámara y micrófono** | Grabar el vídeo |
+| **Almacenamiento** | Guardar en la galería. Solo se pide en Android 9 o anterior |
+
+MyPrompter no usa internet ni pide cuenta: los guiones y los vídeos se quedan en el móvil.
+
+## Estructura del proyecto
+
+```
+MYPROMPTER
+├── .github/workflows/apk.yml     Fabrica y publica la APK
+├── app/
+│   ├── build.gradle.kts          Versión y dependencias
+│   └── src/main/
+│       ├── java/…/myprompter/
+│       │   ├── ListaActivity.kt    Pantalla de guiones
+│       │   ├── EditarActivity.kt   Texto y duración
+│       │   ├── GrabarActivity.kt   Cámara, texto y revisión
+│       │   ├── BaseDatos.kt        Guiones en SQLite
+│       │   ├── Galeria.kt          Guarda el vídeo
+│       │   └── Guion.kt            Datos y cálculo del ritmo
+│       └── res/                  Pantallas, colores, textos e icono
+├── docs/                         Imágenes del README
+├── firma/                        Firma de pruebas de la APK
+├── README.md
+├── CHANGELOG.md
+└── LICENSE
+```
+
+La firma de `firma/` es pública y solo sirve para pruebas. Para publicar la aplicación en una tienda haría falta una firma privada.
+
+## Tecnologías
+
+| | |
+|---|---|
+| **Kotlin** | Lenguaje de la aplicación |
+| **CameraX** | Cámara y grabación de vídeo |
+| **SQLite** | Base de datos de los guiones |
+| **GitHub Actions** | Compila la APK y la publica en Releases |
+
+## Diseño
+
+Fondo oscuro y un solo color de señal, el rojo coral. Sigue la misma idea que mis otros programas: [VideoFetch](https://github.com/juangalisteo/videofetch), [StreamFetch](https://github.com/juangalisteo/streamfetch) y [Project Manager](https://github.com/juangalisteo/projectmanager).
+
+| Color | Uso |
+|---|---|
+| ![#121417](https://img.shields.io/badge/%20-121417-121417?style=flat-square) `#121417` | Fondo |
+| ![#1E2126](https://img.shields.io/badge/%20-1E2126-1E2126?style=flat-square) `#1E2126` | Tarjetas |
+| ![#F5F6F7](https://img.shields.io/badge/%20-F5F6F7-F5F6F7?style=flat-square) `#F5F6F7` | Texto |
+| ![#A6ADB8](https://img.shields.io/badge/%20-A6ADB8-A6ADB8?style=flat-square) `#A6ADB8` | Texto secundario |
+| ![#FF6B57](https://img.shields.io/badge/%20-FF6B57-FF6B57?style=flat-square) `#FF6B57` | Acento: botón *Grabar*, marca de lectura y opciones elegidas |
+
+## Próximamente
+
+- [ ] Grabación en horizontal, con el texto pegado al lado de la cámara
+- [ ] Tamaño de letra, velocidad y pausa
+- [ ] Cámara trasera
+- [ ] Envío del vídeo al ordenador por wifi
+
+## Autor
+
+| | Papel | GitHub |
+|---|---|---|
+| **Juan Bautista Galisteo Marqués** | Autor y responsable del proyecto | [@juangalisteo](https://github.com/juangalisteo) |
+
+## Licencia
+
+Distribuido bajo la **Licencia Pública General de GNU v3.0** (GPL-3.0 o posterior). Consulta el archivo [LICENSE](LICENSE).
+
+Puedes usar, estudiar, compartir y modificar MyPrompter. Si repartes una versión modificada, también tiene que publicarse bajo la GPL y con su código fuente.
+
+Copyright © 2026 Juan Bautista Galisteo Marqués.
+
+<p align="center"><sub>MyPrompter v1.0.0 · Juan Bautista Galisteo Marqués</sub></p>

@@ -1,0 +1,46 @@
+name: Fabricar APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Compilar
+        run: gradle :app:assembleDebug --stacktrace
+
+      # Si la versión ya estaba publicada, se sustituye por la nueva APK.
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/^val versionApp = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          test -n "$VERSION"
+          cp app/build/outputs/apk/debug/app-debug.apk MyPrompter.apk
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release delete "v$VERSION" --cleanup-tag --yes
+          fi
+          gh release create "v$VERSION" MyPrompter.apk \
+            --target "$GITHUB_SHA" \
+            --title "MyPrompter v$VERSION" \
+            --notes "Descarga MyPrompter.apk desde el móvil Android y ábrela para instalarla."

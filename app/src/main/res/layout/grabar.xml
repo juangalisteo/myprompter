@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <FrameLayout
+        android:id="@+id/capaCamara"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/camara"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- El guion va arriba del todo, pegado al objetivo. -->
+        <FrameLayout
+            android:id="@+id/panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:background="@color/velo">
+
+            <ScrollView
+                android:id="@+id/ventana"
+                android:layout_width="match_parent"
+                android:layout_height="177dp"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <TextView
+                    android:id="@+id/guion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center_horizontal"
+                    android:lineSpacingMultiplier="1.15"
+                    android:paddingStart="36dp"
+                    android:paddingEnd="36dp"
+                    android:textColor="@color/texto"
+                    android:textSize="30sp" />
+            </ScrollView>
+
+            <!-- Marca de lectura: la línea que toca leer. -->
+            <View
+                android:id="@+id/marca"
+                android:layout_width="6dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="14dp"
+                android:background="@color/acento" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/cuenta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:fontFamily="sans-serif-medium"
+            android:shadowColor="#99000000"
+            android:shadowRadius="16"
+            android:textColor="@color/texto"
+            android:textSize="120sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingBottom="36dp">
+
+            <TextView
+                android:id="@+id/reloj"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:background="@color/velo"
+                android:fontFeatureSettings="tnum"
+                android:paddingStart="12dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="4dp"
+                android:textColor="@color/texto"
+                android:textSize="18sp" />
+
+            <ImageButton
+                android:id="@+id/boton"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:background="@drawable/boton_grabar"
+                android:contentDescription="@string/grabar_descripcion" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/capaRevision"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/black"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <VideoView
+                android:id="@+id/video"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/fondo"
+            android:paddingStart="16dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <TextView android:id="@+id/repetir" style="@style/Boton"
+                android:layout_width="0dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/repetir" />
+
+            <TextView android:id="@+id/guardar" style="@style/Boton.Principal"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/guardar_video" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
