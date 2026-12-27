@@ -234,7 +234,7 @@ class GrabarActivity : ComponentActivity() {
     }
 
     /**
-     * Cuenta atrás: 3, 2, 1, GO. La cámara empieza a grabar en el 2 y el texto arranca
+     * Cuenta atrás: 3, 2, 1, GO! La cámara empieza a grabar en el 2 y el texto arranca
      * en el GO, así el vídeo tiene unos dos segundos de aire al principio.
      */
     private fun contar() {
@@ -250,7 +250,7 @@ class GrabarActivity : ComponentActivity() {
     private fun terminarCuenta() {
         espera.postDelayed({ mostrarCuenta("1") }, 1000)
         espera.postDelayed({
-            mostrarCuenta("GO", R.color.acento)
+            mostrarCuenta("GO!", R.color.acento)
             // Escondido mientras se lee, para no cortar la toma sin querer.
             volver.visibility = View.INVISIBLE
             inicio = SystemClock.elapsedRealtime()

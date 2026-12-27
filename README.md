@@ -42,7 +42,7 @@
 | **Reloj con color** | El tiempo que llevas, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
 | **Aviso de ritmo** | Si el guion es demasiado largo para el tiempo elegido, te avisa y te recomienda una duración. |
 | **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. |
-| **Grabación** | Vertical, con la cámara frontal y hasta Full HD. Cuenta atrás 3, 2, 1, GO: empieza a grabar en el 2 para dejar aire al principio del vídeo. |
+| **Grabación** | Vertical, con la cámara frontal y hasta Full HD. Cuenta atrás 3, 2, 1, GO!: empieza a grabar en el 2 para dejar aire al principio del vídeo. |
 | **Revisión** | Ves la toma y decides: **Repetir** o **Guardar** en la galería. |
 
 ## Requisitos
@@ -62,7 +62,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 
 1. **01 · Guion**: pulsa **Nuevo guion** y escribe o pega el texto.
 2. **02 · Duración**: elige el tiempo. Debajo verás si el texto cabe.
-3. **03 · Grabar**: pulsa el botón redondo. En el GO, lee la línea que señala la marca roja.
+3. **03 · Grabar**: pulsa el botón redondo. En el GO!, lee la línea que señala la marca roja.
 4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
 5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`.
 

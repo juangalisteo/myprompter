@@ -6,8 +6,8 @@ Cambios importantes, de la versión más nueva a la más antigua. Versiones seg�
 
 ### Cambiado
 
-- Cuenta atrás **3, 2, 1, GO**. La cámara empieza a grabar en el 2 y el texto arranca en el GO, así el vídeo tiene unos dos segundos de aire al principio.
-- Si paras antes del GO, la toma se descarta y vuelves a empezar.
+- Cuenta atrás **3, 2, 1, GO!**. La cámara empieza a grabar en el 2 y el texto arranca en el GO!, así el vídeo tiene unos dos segundos de aire al principio.
+- Si paras antes del GO!, la toma se descarta y vuelves a empezar.
 
 ## [1.1.0] · 2026-12-27
 
