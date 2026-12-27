@@ -14,7 +14,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <!-- El guion va arriba del todo, pegado al objetivo. -->
+        <!-- El guion va arriba, donde empieza la imagen. -->
         <FrameLayout
             android:id="@+id/panel"
             android:layout_width="match_parent"
@@ -25,7 +25,7 @@
             <ScrollView
                 android:id="@+id/ventana"
                 android:layout_width="match_parent"
-                android:layout_height="177dp"
+                android:layout_height="139dp"
                 android:overScrollMode="never"
                 android:scrollbars="none">
 

@@ -2,6 +2,12 @@
 
 Cambios importantes, de la versión más nueva a la más antigua. Versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.0.2] · 2026-12-27
+
+### Cambiado
+
+- Al grabar, el guion empieza justo donde empieza la imagen, sin pisar la franja negra de arriba, y se ven 3 líneas.
+
 ## [1.0.1] · 2026-12-27
 
 ### Cambiado

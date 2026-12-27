@@ -14,7 +14,6 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.Choreographer
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
@@ -50,7 +49,7 @@ import java.util.concurrent.Executors
 class GrabarActivity : ComponentActivity() {
 
     private companion object {
-        const val LINEAS_VISIBLES = 4
+        const val LINEAS_VISIBLES = 3
     }
 
     private enum class Estado { ESPERA, CUENTA, GRABANDO, CERRANDO, REVISION, GUARDANDO }
@@ -308,10 +307,10 @@ class GrabarActivity : ComponentActivity() {
 
     // --- Texto ---
 
-    /** Coloca la primera línea junto a la marca y deja sitio a la cámara del móvil. */
+    /** Coloca la primera línea junto a la marca de lectura. */
     private fun prepararTexto() {
         val densidad = resources.displayMetrics.density
-        val margen = (16 * densidad).toInt()
+        val margen = (12 * densidad).toInt()
         texto.text = guion.texto
         texto.setPadding(texto.paddingLeft, margen, texto.paddingRight, margen)
 
@@ -321,21 +320,34 @@ class GrabarActivity : ComponentActivity() {
             medidas.topMargin = margen
             medidas.height = texto.lineHeight
             marca.layoutParams = medidas
-            // Solo se ven 4 líneas, para que el texto no tape la cara.
+            // Solo se ven 3 líneas, para que el texto no tape la cara.
             val ventana = findViewById<View>(R.id.ventana)
             ventana.layoutParams = ventana.layoutParams.apply {
-                height = margen + texto.lineHeight * LINEAS_VISIBLES
+                height = margen + texto.lineHeight * LINEAS_VISIBLES + margen / 2
             }
         }
         // El guion se mueve solo: que un toque no lo desplace.
         findViewById<View>(R.id.ventana).setOnTouchListener { _, _ -> true }
 
-        val panel = findViewById<ViewGroup>(R.id.panel)
-        panel.setOnApplyWindowInsetsListener { vista, bordes ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                vista.setPadding(0, bordes.displayCutout?.safeInsetTop ?: 0, 0, 0)
+        colocarPanel()
+    }
+
+    /** El panel empieza donde empieza la imagen, sin pisar la franja negra de arriba. */
+    private fun colocarPanel() {
+        val panel = findViewById<View>(R.id.panel)
+        camara.addOnLayoutChangeListener { _, izquierda, arriba, derecha, abajo, _, _, _, _ ->
+            val franja = (abajo - arriba - (derecha - izquierda) * 16 / 9) / 2
+            val objetivo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                window.decorView.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0
+            } else {
+                0
             }
-            bordes
+            val sitio = maxOf(franja, objetivo)
+            val medidas = panel.layoutParams as FrameLayout.LayoutParams
+            if (medidas.topMargin != sitio) {
+                medidas.topMargin = sitio
+                panel.post { panel.layoutParams = medidas }
+            }
         }
     }
 
