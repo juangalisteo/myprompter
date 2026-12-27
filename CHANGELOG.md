@@ -2,6 +2,12 @@
 
 Cambios importantes, de la versión más nueva a la más antigua. Versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.0.1] · 2026-12-27
+
+### Cambiado
+
+- El título del vídeo se escribe en su propio recuadro, con el borde en rojo coral, para que se vea dónde va.
+
 ## [1.0.0] · 2026-12-27
 
 Primera versión.

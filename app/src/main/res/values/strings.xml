@@ -10,7 +10,7 @@
     <string name="cancelar">Cancelar</string>
     <string name="aceptar">Aceptar</string>
     <string name="borrar_pregunta">¿Borrar este guion? No se puede recuperar.</string>
-    <string name="titulo">Título</string>
+    <string name="titulo">Título del vídeo</string>
     <string name="texto_guion">Escribe o pega aquí el guion</string>
     <string name="duracion">Duración</string>
     <string name="otra">Otra</string>
