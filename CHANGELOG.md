@@ -2,23 +2,19 @@
 
 Cambios importantes, de la versión más nueva a la más antigua. Versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
-## [1.4.0] · 2026-12-27
+## [1.3.0] · 2026-12-27
 
 ### Añadido
 
 - Icono para pegar dentro del recuadro del guion: mete de un toque el texto copiado. Se ve mientras el recuadro está vacío.
-
-### Cambiado
-
-- Con la lista vacía pone solo «Aún no tienes guiones».
-
-## [1.3.0] · 2026-12-27
+- Guion de prueba de un minuto, que viene con la app.
 
 ### Cambiado
 
 - El texto sube siempre a la misma velocidad, unas 150 palabras por minuto. Antes, un guion corto iba más lento para llenar el tiempo elegido.
 - El tiempo elegido ya no cambia la velocidad: sirve para el punto verde o rojo del reloj.
 - Al escribir, la app dice cuánto dura el guion y avisa si se pasa del tiempo.
+- Con la lista vacía pone solo «Aún no tienes guiones».
 
 ## [1.2.2] · 2026-12-27
 

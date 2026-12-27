@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versi%C3%B3n-1.4.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.4.0">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-1.3.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.3.0">
   <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 o posterior">
   <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
   <img src="https://img.shields.io/badge/licencia-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="Licencia GPL-3.0">
@@ -38,6 +38,7 @@
 | | |
 |---|---|
 | **Tus guiones** | Dos listas: **Por grabar** y **Hechos**. Al guardar un vídeo, su guion pasa solo a Hechos. |
+| **Guion de prueba** | La app trae uno de un minuto para empezar a probarla. |
 | **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
 | **Velocidad constante** | El texto sube siempre igual, a unas 150 palabras por minuto, sea corto o largo. |
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
@@ -124,7 +125,7 @@ Fondo oscuro y un solo color de señal, el rojo coral. Sigue la misma idea que m
 
 ## Próximamente
 
-- [ ] Grabación en horizontal, con el texto pegado al lado de la cámara
+- [ ] Grabación en horizontal, con el texto pegado al lado de la cámara (v2.0.0)
 - [ ] Tamaño de letra, velocidad y pausa
 - [ ] Cámara trasera
 - [ ] Envío del vídeo al ordenador por wifi
@@ -143,4 +144,4 @@ Puedes usar, estudiar, compartir y modificar MyPrompter. Si repartes una versió
 
 Copyright © 2026 Juan Bautista Galisteo Marqués.
 
-<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués</sub></p>
+<p align="center"><sub>MyPrompter v1.3.0 · Juan Bautista Galisteo Marqués</sub></p>

@@ -6,8 +6,8 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 /** Guarda los guiones en una base de datos SQLite dentro del móvil. */
-class BaseDatos private constructor(context: Context) :
-    SQLiteOpenHelper(context, "guiones.db", null, 1) {
+class BaseDatos private constructor(private val context: Context) :
+    SQLiteOpenHelper(context, "guiones.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -19,9 +19,25 @@ class BaseDatos private constructor(context: Context) :
                 hecho INTEGER NOT NULL DEFAULT 0
             )"""
         )
+        meterGuionPrueba(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, antigua: Int, nueva: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, antigua: Int, nueva: Int) {
+        if (antigua < 2) meterGuionPrueba(db)
+    }
+
+    /** Un guion de un minuto, para probar la app recién instalada. */
+    private fun meterGuionPrueba(db: SQLiteDatabase) {
+        val texto = context.resources.openRawResource(R.raw.guion_prueba)
+            .bufferedReader().use { it.readText().trim() }
+        val valores = ContentValues().apply {
+            put("titulo", context.getString(R.string.guion_prueba))
+            put("texto", texto)
+            put("segundos", 60)
+            put("hecho", 0)
+        }
+        db.insertOrThrow("guiones", null, valores)
+    }
 
     fun listar(): List<Guion> = consultar(null, null)
 

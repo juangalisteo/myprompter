@@ -12,6 +12,7 @@
     <string name="borrar_pregunta">¿Borrar este guion? No se puede recuperar.</string>
     <string name="titulo">Nombre para guardar</string>
     <string name="texto_guion">Escribe o pega aquí el guion</string>
+    <string name="guion_prueba">Guion de prueba</string>
     <string name="pegar">Pegar el guion copiado</string>
     <string name="nada_copiado">No tienes ningún texto copiado.</string>
     <string name="duracion">Duración</string>
