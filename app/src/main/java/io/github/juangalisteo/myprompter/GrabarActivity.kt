@@ -90,6 +90,7 @@ class GrabarActivity : ComponentActivity() {
 
     /** La revisión estaba en marcha al salir de la app: hay que reanudarla al volver. */
     private var reanudarVideo = false
+    private var posicionVideo = 0
 
     private val espera = Handler(Looper.getMainLooper())
     private val disco = Executors.newSingleThreadExecutor()
@@ -142,9 +143,10 @@ class GrabarActivity : ComponentActivity() {
         // Si se dieron los permisos desde los ajustes del móvil, seguimos.
         if (::guion.isInitialized && proveedor == null && tienePermisos()) prepararCamara()
         // Al volver de segundo plano, la revisión sigue donde estaba.
-        if (estado == Estado.REVISION && reanudarVideo) {
+        if (estado == Estado.REVISION) {
+            video.seekTo(posicionVideo)
+            if (reanudarVideo) video.start()
             reanudarVideo = false
-            video.start()
         }
     }
 
@@ -169,13 +171,19 @@ class GrabarActivity : ComponentActivity() {
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
     }
 
+    override fun onPause() {
+        super.onPause()
+        // Fuera de la app no debe seguir sonando la revisión. Se hace aquí y no en onStop()
+        // porque, al llegar allí, Android ya ha cerrado el reproductor.
+        if (estado == Estado.REVISION) {
+            reanudarVideo = reanudarVideo || video.isPlaying
+            video.pause()
+            posicionVideo = video.currentPosition
+        }
+    }
+
     override fun onStop() {
         super.onStop()
-        // Fuera de la app no debe seguir sonando la revisión.
-        if (estado == Estado.REVISION && video.isPlaying) {
-            video.pause()
-            reanudarVideo = true
-        }
         // Una llamada o salir de la app: se corta la toma, pero no se pierde.
         if (estado == Estado.CUENTA) volverAEspera()
         if (estado == Estado.GRABANDO) parar()
@@ -490,6 +498,7 @@ class GrabarActivity : ComponentActivity() {
             true
         }
         reanudarVideo = false
+        posicionVideo = 0
         video.setVideoURI(Uri.fromFile(archivo))
         // Si la toma se cierra estando ya en segundo plano, no se reproduce hasta volver.
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
