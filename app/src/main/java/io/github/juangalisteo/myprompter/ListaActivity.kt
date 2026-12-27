@@ -121,8 +121,6 @@ class ListaActivity : ComponentActivity() {
             val fila = reciclada ?: layoutInflater.inflate(diseno, padre, false)
             val guion = guiones[cual][posicion]
             fila.findViewById<TextView>(R.id.titulo).text = guion.titulo
-            fila.findViewById<TextView>(R.id.detalle).text =
-                "${textoDuracion(guion.segundos)} · ${contarPalabras(guion.texto)} palabras"
             val tarjeta = fila.findViewById<View>(R.id.tarjeta)
             tarjeta.setOnClickListener { abrir(EditarActivity::class.java, guion.id) }
             tarjeta.setOnLongClickListener {

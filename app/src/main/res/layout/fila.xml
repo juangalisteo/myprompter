@@ -30,14 +30,6 @@
                 android:maxLines="2"
                 android:textColor="@color/texto"
                 android:textSize="17sp" />
-
-            <TextView
-                android:id="@+id/detalle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/suave"
-                android:textSize="14sp" />
         </LinearLayout>
 
         <TextView android:id="@+id/grabar" style="@style/Boton"
