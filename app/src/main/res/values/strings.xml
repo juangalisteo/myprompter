@@ -25,6 +25,8 @@
     <string name="pegar">Pegar el guion copiado</string>
     <string name="nada_copiado">No tienes ningún texto copiado.</string>
     <string name="duracion">Duración</string>
+    <string name="velocidad">Velocidad</string>
+    <string name="velocidad_valor">Velocidad: %1$d palabras/min</string>
     <string name="otra">Otra duración</string>
     <string name="sin_limite">Sin límite</string>
     <string name="listo">Guardar</string>

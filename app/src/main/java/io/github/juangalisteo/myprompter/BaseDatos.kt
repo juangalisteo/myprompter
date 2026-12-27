@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper
 
 /** Guarda los guiones en una base de datos SQLite dentro del móvil. */
 class BaseDatos private constructor(private val context: Context) :
-    SQLiteOpenHelper(context, "guiones.db", null, 3) {
+    SQLiteOpenHelper(context, "guiones.db", null, 4) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -16,7 +16,8 @@ class BaseDatos private constructor(private val context: Context) :
                 titulo TEXT NOT NULL,
                 texto TEXT NOT NULL,
                 segundos INTEGER NOT NULL,
-                hecho INTEGER NOT NULL DEFAULT 0
+                hecho INTEGER NOT NULL DEFAULT 0,
+                palabras_minuto INTEGER NOT NULL DEFAULT 150
             )"""
         )
     }
@@ -26,6 +27,11 @@ class BaseDatos private constructor(private val context: Context) :
         if (antigua == 2) {
             val nombre = ContentValues().apply { put("titulo", nombreEjemplo()) }
             db.update("guiones", nombre, "titulo = ?", arrayOf("Guion de prueba"))
+        }
+        if (antigua < 4) {
+            db.execSQL(
+                "ALTER TABLE guiones ADD COLUMN palabras_minuto INTEGER NOT NULL DEFAULT 150"
+            )
         }
     }
 
@@ -62,6 +68,7 @@ class BaseDatos private constructor(private val context: Context) :
         put("texto", guion.texto)
         put("segundos", guion.segundos)
         put("hecho", if (guion.hecho) 1 else 0)
+        put("palabras_minuto", guion.palabrasPorMinuto)
     }
 
     fun borrar(id: Long) {
@@ -69,7 +76,7 @@ class BaseDatos private constructor(private val context: Context) :
     }
 
     private fun consultar(filtro: String?, datos: Array<String>?): List<Guion> {
-        val columnas = arrayOf("id", "titulo", "texto", "segundos", "hecho")
+        val columnas = arrayOf("id", "titulo", "texto", "segundos", "hecho", "palabras_minuto")
         val lista = mutableListOf<Guion>()
         readableDatabase.query("guiones", columnas, filtro, datos, null, null, "id DESC").use { c ->
             while (c.moveToNext()) {
@@ -79,6 +86,7 @@ class BaseDatos private constructor(private val context: Context) :
                     texto = c.getString(2),
                     segundos = c.getInt(3),
                     hecho = c.getInt(4) == 1,
+                    palabrasPorMinuto = c.getInt(5),
                 )
             }
         }
