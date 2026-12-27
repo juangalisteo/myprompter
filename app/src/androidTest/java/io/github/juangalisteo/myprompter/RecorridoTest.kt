@@ -169,14 +169,15 @@ class RecorridoTest {
         Thread.sleep(7000)
         foto("13_grabando")
         assertNotNull(movil.findObject(By.res(app.packageName, "reloj")))
-        assertFalse("El reloj no corre", ver("reloj").text == "0:00")
+        val marcado = ver("reloj").text.split(":").let { it[0].toInt() * 60 + it[1].toInt() }
+        assertTrue("El reloj no corre", marcado > 0)
         assertFalse("Volver debería estar escondido", movil.hasObject(By.res(app.packageName, "volver")))
         ver("boton").click()
 
         val guardar = ver("guardar", 20000)
         Thread.sleep(1500)
         foto("14_revision")
-        comprobarToma()
+        comprobarToma(marcado)
         guardar.click()
         ver("nuevo", 20000)
         hay(texto(R.string.guardado))
@@ -198,8 +199,8 @@ class RecorridoTest {
         ver("nuevo")
     }
 
-    /** La toma tiene imagen y sonido. */
-    private fun comprobarToma() {
+    /** La toma tiene imagen y sonido, y dura al menos lo que marcaba el reloj. */
+    private fun comprobarToma(marcado: Int) {
         val toma = File(app.noBackupFilesDir, "tomas").listFiles()!!.single()
         val lector = MediaExtractor().apply { setDataSource(toma.path) }
         val pistas = (0 until lector.trackCount).map { lector.getTrackFormat(it) }
@@ -209,7 +210,8 @@ class RecorridoTest {
         assertTrue("Falta el sonido: $tipos", tipos.any { it.startsWith("audio/") })
         val duracion = pistas.first { it.getString(MediaFormat.KEY_MIME)!!.startsWith("video/") }
             .getLong(MediaFormat.KEY_DURATION) / 1_000_000.0
-        assertTrue("Dura $duracion s", duracion in 3.0..15.0)
+        // Se para un poco después de leer el reloj, y el móvil virtual puede ir lento.
+        assertTrue("Dura $duracion s y el reloj marcaba $marcado", duracion in marcado - 1.0..marcado + 30.0)
     }
 
     private fun comprobarGaleria() {
