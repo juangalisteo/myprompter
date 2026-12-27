@@ -31,7 +31,7 @@ jobs:
         # Se reintenta por si falla la descarga de alguna librería.
         run: |
           for intento in 1 2 3; do
-            gradle :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace && exit 0
+            gradle :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace && exit 0
             sleep 45
           done
           exit 1

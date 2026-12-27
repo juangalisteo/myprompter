@@ -116,7 +116,7 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 | **Cámara y micrófono** | Grabar el vídeo |
 | **Almacenamiento** | Guardar en la galería. Solo se pide en Android 9 o anterior |
 
-MyPrompter no usa internet ni pide cuenta: los guiones y los vídeos se quedan en el móvil. El icono de pegar solo lee el texto copiado cuando lo tocas.
+MyPrompter no usa internet ni pide cuenta: los guiones y los vídeos se quedan en el móvil. Tampoco entran en la copia de seguridad de Android, así que no pasan solos a un móvil nuevo. El icono de pegar solo lee el texto copiado cuando lo tocas.
 
 ## Estructura del proyecto
 
@@ -141,7 +141,8 @@ MYPROMPTER
 │       │   │   ├── Guion.kt            Datos y cálculo del tiempo
 │       │   │   └── Velocidad.kt        Velocidades del texto
 │       │   └── res/              Pantallas, colores, textos e iconos
-│       └── androidTest/          Pruebas automáticas
+│       ├── test/                 Pruebas de los cálculos
+│       └── androidTest/          Pruebas en el móvil virtual
 ├── docs/                         Banner y capturas
 ├── firma/                        Firma de pruebas de la APK
 ├── README.md / README.es.md     Este documento (inglés / español)
@@ -162,7 +163,7 @@ MYPROMPTER
 
 ## Compilar y probar
 
-Cada cambio en `main` pasa primero por un móvil virtual con Android 10 y pantalla de 1080 × 2340. Si algo falla, la APK no se publica. Las pruebas recorren la app entera:
+Cada cambio en `main` pasa primero por un móvil virtual con Android 10 y pantalla de 1080 × 2340. Si algo falla, la APK no se publica. Las propuestas (*pull requests*) también se prueban. Las pruebas recorren la app entera:
 
 - Escribir, pegar, vaciar, deshacer y guardar un guion.
 - Los menús al mantener pulsado, también con la lista llena, y el cambio de pestaña deslizando.

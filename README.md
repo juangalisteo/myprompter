@@ -119,7 +119,7 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 | **Camera and microphone** | Recording the video |
 | **Storage** | Saving to the gallery. Only requested on Android 9 or earlier |
 
-MyPrompter does not use the Internet or ask for an account: scripts and videos stay on your phone. The paste icon only reads the copied text when you tap it.
+MyPrompter does not use the Internet or ask for an account: scripts and videos stay on your phone. They are not part of the Android backup either, so they do not move to a new phone on their own. The paste icon only reads the copied text when you tap it.
 
 ## Project structure
 
@@ -144,7 +144,8 @@ MYPROMPTER
 │       │   │   ├── Guion.kt            Data and time calculation
 │       │   │   └── Velocidad.kt        Text speeds
 │       │   └── res/              Screens, colours, texts and icons
-│       └── androidTest/          Automated tests
+│       ├── test/                 Calculation tests
+│       └── androidTest/          Tests on the virtual phone
 ├── docs/                         Banners and screenshots
 ├── firma/                        Test signature for the APK
 ├── README.md / README.es.md     This document (English / Spanish)
@@ -165,7 +166,7 @@ MYPROMPTER
 
 ## Build and test
 
-Every change to `main` first goes through a virtual phone with Android 10 and a 1080 × 2340 screen. If anything fails, the APK is not published. The tests cover the whole app:
+Every change to `main` first goes through a virtual phone with Android 10 and a 1080 × 2340 screen. If anything fails, the APK is not published. Pull requests are tested too. The tests cover the whole app:
 
 - Writing, pasting, clearing, undoing and saving a script.
 - The press-and-hold menus, also with a full list, and switching tabs by swiping.

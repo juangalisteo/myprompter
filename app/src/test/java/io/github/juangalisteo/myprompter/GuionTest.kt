@@ -35,19 +35,21 @@ class GuionTest {
 
     @Test
     fun segundosLecturaRedondeaDeCincoEnCinco() {
-        assertEquals(5, segundosLectura(0))
-        assertEquals(5, segundosLectura(1))
-        assertEquals(60, segundosLectura(150))
-        assertEquals(120, segundosLectura(300))
-        assertEquals(30, segundosLectura(76))
+        assertEquals(5, segundosLectura(0, Velocidad.NORMAL))
+        assertEquals(5, segundosLectura(1, Velocidad.NORMAL))
+        assertEquals(60, segundosLectura(150, Velocidad.NORMAL))
+        assertEquals(120, segundosLectura(300, Velocidad.NORMAL))
+        assertEquals(30, segundosLectura(76, Velocidad.NORMAL))
+        assertEquals(80, segundosLectura(150, Velocidad.LENTA))
+        assertEquals(120, segundosLectura(150, Velocidad.MUY_LENTA))
     }
 
     @Test
     fun consejoTiempoAvisaSoloSiSePasaConMargen() {
-        assertTrue(consejoTiempo(0, 60).contains("Escribe el guion"))
-        assertEquals("1 palabra. Dura 5 s, más o menos.", consejoTiempo(1, 60))
-        assertFalse(consejoTiempo(150, 60).contains("te pasarás"))
-        assertTrue(consejoTiempo(300, 60).contains("te pasarás de 1 min."))
-        assertFalse(consejoTiempo(300, SIN_LIMITE).contains("te pasarás"))
+        assertTrue(consejoTiempo(0, 60, Velocidad.NORMAL).contains("Escribe el guion"))
+        assertEquals("1 palabra. Dura 5 s, más o menos.", consejoTiempo(1, 60, Velocidad.NORMAL))
+        assertFalse(consejoTiempo(150, 60, Velocidad.NORMAL).contains("te pasarás"))
+        assertTrue(consejoTiempo(300, 60, Velocidad.NORMAL).contains("te pasarás de 1 min."))
+        assertFalse(consejoTiempo(300, SIN_LIMITE, Velocidad.NORMAL).contains("te pasarás"))
     }
 }

@@ -26,6 +26,8 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 - Hechos muestra el logo cuando está vacío.
 - Volver y borrar son iconos redondos, como en la pantalla de grabar. La papelera deja el guion en blanco sin salir de la pantalla.
 - En un guion de Hechos, abajo quedan solo **Guardar** y **Volver a grabar**. Para devolverlo a Por grabar, mantenlo pulsado en la lista.
+- Los guiones ya no se suben a la copia de seguridad de Android: se quedan en el móvil ([#2](https://github.com/juangalisteo/myprompter/pull/2), @juanmacasado).
+- Las propuestas se prueban antes de aceptarlas y hay pruebas de los cálculos ([#3](https://github.com/juangalisteo/myprompter/pull/3) y [#5](https://github.com/juangalisteo/myprompter/pull/5), @juanmacasado).
 - Al guardar sin texto, la app avisa en vez de salir.
 - Tarjetas más pequeñas, con el nombre del guion y un botón redondo de grabar, en las dos pestañas.
 - El guion de ejemplo ya no aparece solo al instalar la app.

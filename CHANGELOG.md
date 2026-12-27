@@ -26,6 +26,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - The Hechos tab shows the logo when it is empty.
 - Back and delete are round icons, as on the recording screen. The bin clears the script without leaving the screen.
 - In a script from Hechos, only **Guardar** (save) and **Volver a grabar** (record again) are left at the bottom. To move it back to Por grabar, press and hold it in the list.
+- Scripts are no longer included in the Android backup: they stay on the phone ([#2](https://github.com/juangalisteo/myprompter/pull/2), @juanmacasado).
+- Pull requests are tested before they are accepted, and there are tests for the calculations ([#3](https://github.com/juangalisteo/myprompter/pull/3) and [#5](https://github.com/juangalisteo/myprompter/pull/5), @juanmacasado).
 - Saving with no text shows a notice instead of leaving the screen.
 - Smaller cards, with the script name and a round record button, in both tabs.
 - The sample script no longer appears on its own after installing the app.
