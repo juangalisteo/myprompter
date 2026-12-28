@@ -69,13 +69,31 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Vídeo nuevo, con los primeros guiones asomando. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/barra_pestanas"
+        android:padding="4dp">
+
+        <TextView android:id="@+id/pestanaPendientes" style="@style/Pestana" />
+
+        <TextView android:id="@+id/pestanaHechos" style="@style/Pestana" />
+    </LinearLayout>
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/paginas"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Vídeo nuevo, abajo para llegar con el pulgar, con los primeros guiones asomando. -->
     <FrameLayout
         android:id="@+id/nuevo"
         android:layout_width="match_parent"
-        android:layout_height="128dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
+        android:layout_height="100dp"
+        android:layout_margin="16dp"
         android:background="@drawable/portada"
         android:clickable="true"
         android:contentDescription="@string/nuevo"
@@ -85,7 +103,7 @@
             android:id="@+id/hoja1"
             style="@style/HojaInclinada"
             android:layout_gravity="top|end"
-            android:layout_marginTop="36dp"
+            android:layout_marginTop="26dp"
             android:layout_marginEnd="86dp"
             android:rotation="-8" />
 
@@ -93,7 +111,7 @@
             android:id="@+id/hoja2"
             style="@style/HojaInclinada"
             android:layout_gravity="top|end"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="16dp"
             android:layout_marginEnd="22dp"
             android:rotation="7" />
 
@@ -122,24 +140,4 @@
                 android:textSize="25dp" />
         </LinearLayout>
     </FrameLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="18dp"
-        android:layout_marginEnd="16dp"
-        android:background="@drawable/barra_pestanas"
-        android:padding="4dp">
-
-        <TextView android:id="@+id/pestanaPendientes" style="@style/Pestana" />
-
-        <TextView android:id="@+id/pestanaHechos" style="@style/Pestana" />
-    </LinearLayout>
-
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/paginas"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
 </LinearLayout>
