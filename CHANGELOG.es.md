@@ -17,7 +17,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 - Al deslizar una tarjeta a la izquierda aparece la papelera; si se desliza hasta más de la mitad, se elimina.
 - Pruebas automáticas en un móvil virtual antes de publicar cada APK.
 - En la cuenta atrás, el 1 da un destello rojo cuando la cámara empieza a grabar, un tercio de segundo después de salir. El texto arranca un segundo y medio más tarde.
-- Botón de velocidad en la pantalla de grabar: **1×**, **0,75×** y **1,25×**. Se recuerda, y el tiempo que dura el guion se calcula con ella.
+- Botón de velocidad en la pantalla de grabar: **1×**, **1,25×** y **0,75×**. Se recuerda, y el tiempo que dura el guion se calcula con ella.
 - Aviso con **Deshacer** al eliminar un guion o su texto, en vez de preguntar cada vez.
 
 ### Cambiado

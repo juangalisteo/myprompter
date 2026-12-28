@@ -176,7 +176,7 @@ class RecorridoTest {
         movil.wait(Until.findObject(By.res(app.packageName, "boton").enabled(true)), 20000)
         Thread.sleep(1500)
         foto("11_antes_de_grabar")
-        for (paso in listOf("0,75×", "1,25×", "1×", "0,75×", "1,25×")) {
+        for (paso in listOf("1,25×", "0,75×", "1×", "1,25×")) {
             ver("velocidad").click()
             hay(paso)
             if (paso == "0,75×") foto("11_velocidad_075")

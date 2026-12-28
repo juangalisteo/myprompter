@@ -418,10 +418,11 @@ class GrabarActivity : ComponentActivity() {
 
     // --- Texto ---
 
-    /** En rojo cuando no es la normal, para verlo de un vistazo. */
+    /** Borde verde si va rápido y rojo si va lento, para verlo de un vistazo. */
     private fun pintarVelocidad() {
         botonVelocidad.text = velocidad.etiqueta
-        botonVelocidad.isSelected = velocidad != Velocidad.NORMAL
+        botonVelocidad.isActivated = velocidad == Velocidad.RAPIDA
+        botonVelocidad.isSelected = velocidad == Velocidad.LENTA
         botonVelocidad.contentDescription =
             getString(R.string.velocidad_descripcion, getString(velocidad.nombre))
     }
