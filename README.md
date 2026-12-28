@@ -66,9 +66,9 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 | **Speed** | The text scrolls at a constant pace, about 150 words per minute. The **1×** button on the recording screen makes it slower (red border, about 112 words) or faster (green border, about 169). Your choice is remembered. |
 | **Horizontal** | Turn the phone sideways on the recording screen to read the script in full screen, with no camera and no recording. Upright, the camera is back. |
 | **With your PC** | A Windows program with the same teleprompter. Scripts you save on the PC show up on the phone, and an icon sends the videos to the PC over Wi-Fi. |
-| **Length** | Worked out from how long the text is, and shown on each script card. |
+| **Time** | One minute by default. Change it with the red clock, to the right of the name: when it is reached, the dot turns red. The card shows how long the text takes. |
 | **Time warning** | While you write you can see how long the script lasts, and you are warned if it is over the chosen time. It takes the current speed into account. |
-| **Colour-coded timer** | The current length of the video, with a dot: green if you are on time, red if you have gone over and grey if there is no limit. |
+| **Colour-coded timer** | The current length of the video, with a dot: green if you are on time, red once the script's time is reached and grey when paused. |
 | **Countdown** | 3, 2, 1. Recording starts during the 1, which flashes red to let you know, and leaves a short lead-in. |
 | **Pause** | The button on the right pauses the video, the text and the timer together; press it again to carry on. It all ends up in a single video. |
 | **Recording** | Vertical, with the front camera, sound and up to Full HD. |
@@ -95,9 +95,9 @@ To update, install the new APK over the old one: your scripts are kept.
 ## How to use it
 
 1. **01 · Script**: press **Vídeo** (video), give it a name and write the text, or tap the paste icon if you have already copied it.
-2. **02 · Length**: nothing to set. The corner of the text shows how long it lasts, and it adjusts itself.
+2. **02 · Time**: one minute unless you say otherwise. To change it, tap the red clock and type another: 1, 3 and 0 make 1:30.
 3. **03 · Record**: choose the speed with the button on the left and press the round button. After 3, 2, 1, read the line next to the red mark.
-4. Press the button again to stop. If you go over the time, the timer's dot turns red, but the recording does not stop on its own.
+4. Press the button again to stop. When the time is reached, the timer's dot turns red, but the recording does not stop on its own.
 5. **04 · Save**: watch the take and save it, or repeat it. Videos go to `Movies/MyPrompter`, named with the script name, date and time.
 
 In both tabs, tap a script's name to **edit** it or the round button to go straight to **recording** it. To delete one, swipe its card to the left.

@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper
 
 /** Guarda los guiones en una base de datos SQLite dentro del móvil. */
 class BaseDatos private constructor(private val context: Context) :
-    SQLiteOpenHelper(context, "guiones.db", null, 5) {
+    SQLiteOpenHelper(context, "guiones.db", null, 6) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -56,6 +56,8 @@ class BaseDatos private constructor(private val context: Context) :
             db.execSQL("ALTER TABLE guiones ADD COLUMN creado INTEGER NOT NULL DEFAULT 0")
             db.execSQL("UPDATE guiones SET creado = id, tocado = $SIN_SABER")
         }
+        // El tiempo se pone a mano: todos empiezan en un minuto.
+        if (antigua < 6) db.execSQL("UPDATE guiones SET segundos = $MINUTO")
     }
 
     private fun nombreEjemplo() = context.getString(R.string.guion_ejemplo)
@@ -88,7 +90,9 @@ class BaseDatos private constructor(private val context: Context) :
         valores.remove("archivo")
         valores.remove("huella")
         valores.remove("creado")
-        if (antes.titulo != guion.titulo || antes.texto != guion.texto) {
+        if (antes.titulo != guion.titulo || antes.texto != guion.texto ||
+            antes.segundos != guion.segundos
+        ) {
             valores.put("tocado", CAMBIADO)
         } else {
             valores.remove("tocado")
@@ -168,7 +172,7 @@ class BaseDatos private constructor(private val context: Context) :
                 // Se ha eliminado aquí mientras subía: se eliminará también allí.
                 recordarEliminado(quedo.archivo, quedo.huella)
             } else {
-                val igual = ahora.titulo == guion.titulo && ahora.texto == guion.texto
+                val igual = sigueIgual(guion)
                 cambia = igual && ahora.titulo != quedo.titulo
                 val valores = ContentValues().apply {
                     put("archivo", quedo.archivo)
@@ -200,6 +204,7 @@ class BaseDatos private constructor(private val context: Context) :
                         Guion(
                             titulo = nuevo.titulo, texto = nuevo.texto, hecho = nuevo.hecho,
                             archivo = nuevo.archivo, huella = nuevo.huella, creado = nuevo.creado,
+                            segundos = nuevo.segundos,
                         )
                     )
                     true
@@ -217,7 +222,6 @@ class BaseDatos private constructor(private val context: Context) :
                     val valores = ContentValues().apply {
                         put("titulo", paso.nuevo.titulo)
                         put("texto", paso.nuevo.texto)
-                        put("segundos", tiempoParaTexto(paso.nuevo.texto))
                     }
                     db.update("guiones", valores, "id = ?", arrayOf(paso.guion.id.toString()))
                     apuntar(paso.guion.id, paso.nuevo)
@@ -239,12 +243,15 @@ class BaseDatos private constructor(private val context: Context) :
     }
 
     private fun sigueIgual(guion: Guion): Boolean =
-        buscar(guion.id)?.let { it.titulo == guion.titulo && it.texto == guion.texto } ?: false
+        buscar(guion.id)?.let {
+            it.titulo == guion.titulo && it.texto == guion.texto && it.segundos == guion.segundos
+        } ?: false
 
     /** Queda igual que en el PC. */
     private fun apuntar(id: Long, nuevo: GuionPc) {
         val valores = ContentValues().apply {
             put("titulo", nuevo.titulo)
+            put("segundos", nuevo.segundos)
             put("archivo", nuevo.archivo)
             put("huella", nuevo.huella)
             put("tocado", LIMPIO)
@@ -254,7 +261,7 @@ class BaseDatos private constructor(private val context: Context) :
     }
 
     private fun consultar(filtro: String?, datos: Array<String>?): List<Guion> {
-        val columnas = arrayOf("id", "titulo", "texto", "hecho", "archivo", "huella", "tocado", "creado")
+        val columnas = arrayOf("id", "titulo", "texto", "hecho", "archivo", "huella", "tocado", "creado", "segundos")
         val lista = mutableListOf<Guion>()
         readableDatabase.query("guiones", columnas, filtro, datos, null, null, "creado, id").use { c ->
             while (c.moveToNext()) {
@@ -267,6 +274,7 @@ class BaseDatos private constructor(private val context: Context) :
                     huella = c.getString(5),
                     tocado = c.getInt(6),
                     creado = c.getLong(7),
+                    segundos = c.getInt(8),
                 )
             }
         }

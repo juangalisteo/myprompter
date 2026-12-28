@@ -24,7 +24,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
-- La duración ya no se elige: se calcula sola con el texto.
+- El tiempo se pone con el reloj, a la derecha del nombre, en el móvil y en el PC: al llegar, el punto verde pasa a rojo. De fábrica, un minuto.
 - La lista va del guion más antiguo al más nuevo, con **#MyPrompter** el primero.
 - El botón principal se llama **Vídeo**.
 - El menú de un guion queda en editar, copiar texto y eliminar.

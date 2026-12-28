@@ -52,6 +52,11 @@ with sync_playwright() as pw:
     assert p.is_disabled("#ed-guardar")
     p.fill("#ed-titulo", "¿Qué ha dicho?")
     p.fill("#ed-texto", "Mañana por la **noche**\nveremos One Piece.")
+    assert p.input_value("#ed-tiempo") == "1:00"
+    p.click("#ed-reloj svg")
+    p.keyboard.type("130")
+    assert p.input_value("#ed-tiempo") == "1:30"
+    p.keyboard.press("Enter")
     foto("2_editor")
     p.click("#ed-guardar")
     p.locator(".pie b", has_text="¿Qué ha dicho").wait_for()
@@ -60,6 +65,7 @@ with sync_playwright() as pw:
     # Cambiarlo: no se pierden las marcas y avisa si se sale sin guardar.
     assert p.locator(".guiones .pie b").all_inner_texts() == ["#MyPrompter", "¿Qué ha dicho"]
     p.locator(".guiones .tapa").nth(1).click()
+    assert p.input_value("#ed-tiempo") == "1:30"
     assert "**noche**" in p.input_value("#ed-texto")
     p.fill("#ed-texto", "La conciencia no se busca fuera: se despierta dentro. Cuando observas tus pensamientos sin pelearte con ellos, descubres que tú no eres el ruido, sino quien lo escucha.")
     p.keyboard.press("Escape")

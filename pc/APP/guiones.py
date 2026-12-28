@@ -71,9 +71,13 @@ def creado(datos):
     return min(getattr(datos, "st_birthtime", datos.st_mtime), datos.st_mtime)
 
 
-def resumir(texto):
-    """Una huella corta del texto, para saber si ha cambiado."""
-    return hashlib.sha256(texto.encode()).hexdigest()[:16]
+MINUTO = 60  # El tiempo de un guion mientras no se ponga otro.
+
+
+def resumir(texto, segundos=MINUTO):
+    """Una huella corta del texto y su tiempo, para saber si algo ha cambiado."""
+    entero = texto if segundos == MINUTO else f"{texto}\0{segundos}"
+    return hashlib.sha256(entero.encode()).hexdigest()[:16]
 
 
 def listar(carpeta, completa=False):

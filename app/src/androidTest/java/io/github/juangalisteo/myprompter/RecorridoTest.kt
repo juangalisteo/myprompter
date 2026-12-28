@@ -96,13 +96,13 @@ class RecorridoTest {
         android.database.sqlite.SQLiteDatabase.create(null).use { db ->
             db.execSQL("CREATE TABLE guiones (id INTEGER PRIMARY KEY AUTOINCREMENT, titulo TEXT NOT NULL, texto TEXT NOT NULL, segundos INTEGER NOT NULL, hecho INTEGER NOT NULL DEFAULT 0, archivo TEXT, huella TEXT)")
             db.execSQL("CREATE TABLE eliminados (archivo TEXT PRIMARY KEY, huella TEXT NOT NULL)")
-            db.execSQL("INSERT INTO guiones (titulo, texto, segundos, hecho, archivo, huella) VALUES ('Uno', 'Hola', 60, 1, 'uno.md', 'h')")
+            db.execSQL("INSERT INTO guiones (titulo, texto, segundos, hecho, archivo, huella) VALUES ('Uno', 'Hola', 120, 1, 'uno.md', 'h')")
             db.execSQL("INSERT INTO eliminados VALUES ('dos.md', 'x')")
-            BaseDatos.de(app).onUpgrade(db, 4, 5)
-            db.rawQuery("SELECT titulo, texto, hecho, archivo, huella, tocado, creado FROM guiones", null).use { c ->
+            BaseDatos.de(app).onUpgrade(db, 4, 6)
+            db.rawQuery("SELECT titulo, texto, hecho, archivo, huella, tocado, creado, segundos FROM guiones", null).use { c ->
                 assertEquals(1, c.count)
                 c.moveToFirst()
-                assertEquals(listOf("Uno", "Hola", "1", "uno.md", "h", "2", "1"), (0..6).map { c.getString(it) })
+                assertEquals(listOf("Uno", "Hola", "1", "uno.md", "h", "2", "1", "60"), (0..7).map { c.getString(it) })
             }
             db.rawQuery("SELECT archivo, huella, cuando FROM eliminados", null).use { c ->
                 c.moveToFirst()
@@ -193,9 +193,26 @@ class RecorridoTest {
         ver("titulo").click()
         ver("listo")
         assertEquals("Lo que dura", "1:00", ver("ritmo").text)
+        // El tiempo: un minuto de fábrica, y se cambia al tocar el reloj.
+        assertEquals("1:00", ver("tiempo").text)
         foto("18_editor")
+        ver("reloj").click()
+        Thread.sleep(1500)
+        for (n in listOf(1, 3, 0)) movil.pressKeyCode(android.view.KeyEvent.KEYCODE_0 + n)
+        Thread.sleep(500)
+        assertEquals("1:30", ver("tiempo").text)
+        foto("18_tiempo")
+        movil.pressEnter()
+        Thread.sleep(800)
+        ver("titulo").text = "Un nombre muy largo que no cabe entero al lado del tiempo"
+        ver("texto").click()
+        Thread.sleep(1200)
+        foto("18_nombre_largo")
+        movil.pressBack()
+        Thread.sleep(800)
         ver("volver").click()
         ver("nuevo")
+        assertEquals(90, BaseDatos.de(app).listar().single().segundos)
 
         // Deslizar a «Hechos» y volver.
         movil.swipe(900, 1300, 150, 1300, 20)
@@ -420,7 +437,7 @@ class RecorridoTest {
 
         // Lo que se cambia aquí, cambia en el PC; lo que se elimina en el PC, se elimina aquí.
         val nuevo = lista.first { it.titulo == "Nuevo de ahora" }
-        BaseDatos.de(app).guardar(nuevo.copy(titulo = "¿Cambiado: aquí?", texto = "Cambiado en el móvil."))
+        BaseDatos.de(app).guardar(nuevo.copy(segundos = 90, titulo = "¿Cambiado: aquí?", texto = "Cambiado en el móvil."))
         Thread.sleep(25000)
         val subido = BaseDatos.de(app).listar().first { it.titulo == "Desde el móvil" }
         assertEquals("Desde el móvil.md", subido.archivo)

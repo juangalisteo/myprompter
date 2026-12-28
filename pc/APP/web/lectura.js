@@ -65,8 +65,6 @@ function resaltar(texto, cuantas = Infinity) {
 
 const contarPalabras = texto => texto.split(/\s+/).filter(p => /[\p{L}\p{N}]/u.test(p)).length;
 const segundosDe = texto => contarPalabras(texto) * 60 / POR_MINUTO;
-/** El tiempo del guion: 1, 2 o 5 minutos, el primero en el que quepa. */
-const limiteDe = texto => [60, 120, 300].find(fijo => segundosDe(texto) <= fijo) || 0;
 const reloj = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** A pantalla completa y sin grabar. Cuenta y sube como el móvil. */
@@ -81,7 +79,7 @@ class Teleprompter {
     this.fase = "parado";
     this.avance = this.segundos = this.pasado = 0;
     this.palabras = Math.max(1, contarPalabras(guion.texto));
-    this.limite = limiteDe(guion.texto);
+    this.limite = guion.segundos || 60;
     this.caja = document.getElementById("lector");
     this.rollo = document.getElementById("rollo");
     this.teclas = e => {
@@ -213,7 +211,7 @@ class Teleprompter {
 
     const caja = document.getElementById("reloj"), hora = reloj(this.segundos);
     if (caja.lastElementChild.textContent !== hora) caja.lastElementChild.textContent = hora;
-    caja.className = !this.limite ? "" : Math.floor(this.segundos) > this.limite ? "pasado" : "bien";
+    caja.className = Math.floor(this.segundos) >= this.limite ? "pasado" : "bien";
 
     const boton = document.getElementById("rapidez"), cual = ["", "lento", "rapido"][this.velocidad];
     if (boton.className !== cual || !boton.firstChild) {

@@ -243,13 +243,14 @@ function sacar(v) {
 // --- Escribir ---
 
 async function editar(archivo) {
-  let datos = { titulo: "", texto: "" };
+  let datos = { titulo: "", texto: "", segundos: 60 };
   try {
     if (archivo) datos = await pedir("/guion?archivo=" + encodeURIComponent(archivo));
   } catch { return avisar("No se ha podido abrir"); }
   abierto = { archivo, ...datos };
   el("ed-titulo").value = datos.titulo;
   el("ed-texto").value = datos.texto;
+  el("ed-tiempo").value = reloj(datos.segundos);
   el("ed-eliminar").hidden = !archivo;
   el("editor").hidden = false;
   el("ed-texto").scrollTop = 0;
@@ -257,7 +258,11 @@ async function editar(archivo) {
   el("ed-texto").setSelectionRange(0, 0);
   repasar();
 }
-const cambiado = () => el("ed-titulo").value !== abierto.titulo || el("ed-texto").value !== abierto.texto;
+// El tiempo se escribe como en un microondas: 1, 3 y 0 son 1:30.
+const cifras = escrito => escrito.replace(/\D/g, "").replace(/^0+/, "").slice(-4).padStart(3, "0");
+const leerTiempo = escrito => Number(cifras(escrito).slice(0, -2)) * 60 + Number(cifras(escrito).slice(-2));
+const segundos = () => leerTiempo(el("ed-tiempo").value) || abierto.segundos;
+const cambiado = () => segundos() !== abierto.segundos || el("ed-titulo").value !== abierto.titulo || el("ed-texto").value !== abierto.texto;
 function repasar() {
   const texto = el("ed-texto").value;
   el("ed-dura").textContent = texto.trim() ? reloj(Math.ceil(segundosDe(texto))) : "";
@@ -265,13 +270,13 @@ function repasar() {
   el("ed-leer").disabled = !texto.trim();
 }
 async function guardar() {
-  const titulo = el("ed-titulo").value, texto = el("ed-texto").value;
+  const titulo = el("ed-titulo").value, texto = el("ed-texto").value, tiempo = segundos();
   try {
-    const { archivo, titulo: queda } = await pedir("/guion", { archivo: abierto.archivo, titulo, texto });
+    const { archivo, titulo: queda } = await pedir("/guion", { archivo: abierto.archivo, titulo, texto, segundos: tiempo });
     if (!abierto.archivo) cual = "grabar";
     // El título es el nombre del archivo: sale ya sin los signos que Windows no admite.
     if (el("ed-titulo").value === titulo) el("ed-titulo").value = queda;
-    abierto = { archivo, titulo: queda, texto };
+    abierto = { archivo, titulo: queda, texto, segundos: tiempo };
     el("ed-eliminar").hidden = false;
     repasar();
     return true;
@@ -289,6 +294,15 @@ function volverDelEditor() {
 }
 el("ed-titulo").oninput = el("ed-texto").oninput = repasar;
 el("ed-titulo").onkeydown = e => { if (e.key === "Enter") el("ed-texto").focus(); };
+el("ed-tiempo").onfocus = e => e.target.select();
+el("ed-tiempo").onmouseup = e => e.preventDefault(); // Que al soltar no se quite lo seleccionado.
+el("ed-tiempo").oninput = e => {
+  const c = cifras(e.target.value);
+  e.target.value = `${c.slice(0, -2)}:${c.slice(-2)}`;
+  repasar();
+};
+el("ed-tiempo").onblur = e => { if (abierto) e.target.value = reloj(segundos()); };
+el("ed-tiempo").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
 el("ed-volver").onclick = volverDelEditor;
 el("ed-eliminar").onclick = async () => { if (await eliminarGuion(abierto.archivo)) cerrarEditor(); };
 el("ed-guardar").onclick = async () => { if (await guardar()) cerrarEditor(); };

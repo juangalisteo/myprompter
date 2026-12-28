@@ -24,7 +24,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- You no longer choose a length: it is worked out from the text.
+- The time is set with the clock, to the right of the name, on the phone and the PC: when it is reached, the green dot turns red. One minute by default.
 - Scripts go from oldest to newest, with **#MyPrompter** first.
 - The main button is now called **Vídeo** (video).
 - The menu of a script is now just edit, copy text and delete.

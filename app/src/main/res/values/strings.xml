@@ -18,6 +18,7 @@
     <string name="codigo_mal">Ese no es. Mira el código en el PC</string>
     <string name="cancelar">Cancelar</string>
     <string name="aceptar">Aceptar</string>
+    <string name="tiempo">Tiempo del guion</string>
     <string name="titulo">Nombre para guardar</string>
     <string name="texto_guion">Escribe o pega aquí el guion</string>
     <string name="guion_ejemplo">#MyPrompter</string>

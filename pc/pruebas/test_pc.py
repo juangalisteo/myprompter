@@ -177,6 +177,31 @@ class LaVentana(unittest.TestCase):
         self.assertEqual(dos, dict(archivo="Dos.md", titulo="Dos"))
         self.assertEqual([(g["archivo"], g["hecho"]) for g in self.pc.lista()], [("Dos.md", True)])
 
+    def test_el_tiempo(self):
+        ver = lambda: [(g["archivo"], g["segundos"]) for g in self.pc.lista()]
+        self.mandar("/guion", titulo="Uno", texto="Hola")
+        self.assertEqual(ver(), [("Uno.md", 60)])
+        huella = self.pc.lista()[0]["huella"]
+        self.mandar("/guion", archivo="Uno.md", titulo="Dos", texto="Hola", segundos=90)
+        self.assertEqual(ver(), [("Dos.md", 90)])
+        self.assertNotEqual(self.pc.lista()[0]["huella"], huella)  # Así se entera el móvil.
+        self.assertEqual(json.loads(self.pedir("GET", "/guion?archivo=Dos.md")[1])["segundos"], 90)
+        # Aunque se cambie el texto o el nombre desde Windows, y al deshacer.
+        ruta = self.pc.carpeta_guiones / "Dos.md"
+        ruta.write_text("Adiós", "utf-8")
+        self.assertEqual(ver(), [("Dos.md", 90)])
+        ruta.rename(ruta.with_name("Tres.md"))
+        self.assertEqual(ver(), [("Tres.md", 90)])
+        cual = self.mandar("/eliminar", archivo="Tres.md")[1]["cual"]
+        self.assertEqual(self.pc.ajustes.leer("tiempos"), {})
+        self.mandar("/deshacer", cual=cual)
+        self.assertEqual(ver(), [("Tres.md", 90)])
+        for malo in (0, -5, 6000, "90", True, None):
+            self.mandar("/guion", archivo="Tres.md", titulo="Tres", texto="Adiós", segundos=malo)
+        self.assertEqual(ver(), [("Tres.md", 90)])
+        self.mandar("/guion", archivo="Tres.md", titulo="Tres", texto="Adiós", segundos=60)
+        self.assertEqual((ver(), self.pc.ajustes.leer("tiempos")), ([("Tres.md", 60)], {}))
+
     def test_deshacer_no_pisa_otro_guion(self):
         ruta = self.pc.carpeta_guiones / "uno.md"
         ruta.write_text("Viejo", "utf-8")
@@ -271,11 +296,12 @@ class ConElMovil(unittest.TestCase):
         self.assertEqual(mandar("/guion", None, titulo="a", texto="b")[0], 401)
         self.assertEqual(mandar("/eliminar", None, archivo="a.md", huella="")[0], 401)
         # Uno nuevo.
-        codigo, uno = mandar("/guion", titulo="¿Qué tal?", texto="Hola\n\nadiós", hecho=True)
+        codigo, uno = mandar("/guion", titulo="¿Qué tal?", texto="Hola\n\nadiós", hecho=True, segundos=150)
         self.assertEqual((codigo, uno["archivo"], uno["titulo"]), (200, "¿Qué tal.md", "¿Qué tal"))
         en_lista = self.pedir("GET", "/guiones", llave=llave)[1][0]
         self.assertEqual((en_lista["titulo"], en_lista["texto"], en_lista["huella"], en_lista["hecho"]),
                          ("¿Qué tal", "Hola\n\nadiós", uno["huella"], True))
+        self.assertEqual(en_lista["segundos"], 150)
         # Cambiado: cambia el nombre del archivo, sigue hecho y lo que sigue igual no pierde sus marcas.
         (carpeta / "marcas.md").write_text("# Uno\n\nHola **ya**\n", "utf-8")
         self.pc.poner_hechos({"marcas.md": True})

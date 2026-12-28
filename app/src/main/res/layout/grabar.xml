@@ -75,7 +75,7 @@
             android:layout_marginEnd="18dp"
             android:gravity="center_vertical">
 
-            <!-- Verde: a tiempo. Rojo: te has pasado. Gris: sin límite o en pausa. -->
+            <!-- Verde: a tiempo. Rojo: ha llegado a su tiempo. Gris: en pausa. -->
             <View
                 android:id="@+id/punto"
                 android:layout_width="8dp"

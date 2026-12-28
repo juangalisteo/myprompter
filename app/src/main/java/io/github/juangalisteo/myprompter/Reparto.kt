@@ -76,7 +76,8 @@ fun repartir(
             continue
         }
         vistos += alli.archivo
-        val iguales = guion.titulo == alli.titulo && guion.texto == alli.texto
+        val iguales = guion.titulo == alli.titulo && guion.texto == alli.texto &&
+            guion.segundos == alli.segundos
         val alDia = guion.archivo == alli.archivo && guion.huella == alli.huella &&
             guion.tocado == LIMPIO && guion.creado == alli.creado
         when {

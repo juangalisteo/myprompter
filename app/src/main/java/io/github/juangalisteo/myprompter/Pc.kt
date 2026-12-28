@@ -24,6 +24,7 @@ import javax.crypto.spec.SecretKeySpec
 data class GuionPc(
     val archivo: String, val titulo: String, val texto: String, val huella: String,
     val hecho: Boolean = false, val creado: Long = 0,
+    val segundos: Int = MINUTO,
 )
 
 /** El PC ya no reconoce la llave: hay que volver a unirlos con el código. */
@@ -180,6 +181,7 @@ class Pc(contexto: Context) {
                 uno.getString("archivo"), uno.getString("titulo"),
                 uno.getString("texto"), uno.getString("huella"),
                 uno.optBoolean("hecho"), (uno.optDouble("creado", 0.0) * 1000).toLong(),
+                uno.optInt("segundos", MINUTO),
             )
         }.also { alDia = (0 until lista.length()).all { i -> lista.getJSONObject(i).has("hecho") } }
     }
@@ -190,13 +192,13 @@ class Pc(contexto: Context) {
      */
     fun guardar(guion: Guion): GuionPc? {
         val datos = JSONObject().put("titulo", guion.titulo).put("texto", guion.texto)
-            .put("hecho", guion.hecho)
+            .put("hecho", guion.hecho).put("segundos", guion.segundos)
         guion.archivo?.let { datos.put("archivo", it).put("huella", guion.huella) }
         val respuesta = mandar("/guion", datos) ?: return null
         val archivo = respuesta.getString("archivo")
         return GuionPc(
             archivo, respuesta.optString("titulo", guion.titulo), guion.texto,
-            respuesta.getString("huella"),
+            respuesta.getString("huella"), segundos = guion.segundos,
         )
     }
 

@@ -32,12 +32,18 @@ class GuionTest {
     }
 
     @Test
-    fun elTiempoDeUnGuionEsElPrimeroEnElQueCabe() {
-        fun palabras(cuantas: Int) = List(cuantas) { "hola" }.joinToString(" ")
-        assertEquals(60, tiempoParaTexto(palabras(150)))
-        assertEquals(120, tiempoParaTexto(palabras(151)))
-        assertEquals(300, tiempoParaTexto(palabras(750)))
-        assertEquals(SIN_LIMITE, tiempoParaTexto(palabras(751)))
+    fun elTiempoSeEscribeComoEnUnMicroondas() {
+        assertEquals(listOf("0:01", "0:13", "1:30", "13:05"), listOf("1", "0:013", "0:130", "1:305").map { tiempoEscrito(it) })
+        assertEquals(listOf(60, 90, 90, 0, 0, 5999), listOf("1:00", "1:30", "0:90", "", "0:00", "99:59").map { leerTiempo(it) })
+    }
+
+    @Test
+    fun elPuntoPasaARojoAlLlegarASuTiempo() {
+        val normal = Guion(texto = "hola ".repeat(400))
+        assertEquals(R.color.tiempo_bien, colorTiempo(normal, 59))
+        assertEquals(R.color.tiempo_pasado, colorTiempo(normal, 60))
+        assertEquals(R.color.tiempo_bien, colorTiempo(normal.copy(segundos = 90), 89))
+        assertEquals(R.color.tiempo_pasado, colorTiempo(normal.copy(segundos = 90), 90))
     }
 
     @Test
@@ -93,6 +99,5 @@ class GuionTest {
         assertEquals(0, segundosGuion("  "))
         assertEquals(1, segundosGuion("Hola."))
         assertEquals(60, segundosGuion("hola ".repeat(150)))
-        assertEquals(120, Guion(texto = "hola ".repeat(151)).segundos)
     }
 }

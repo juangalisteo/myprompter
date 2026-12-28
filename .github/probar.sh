@@ -48,6 +48,7 @@ for video in "$PC"/VIDEOS/*; do
 done
 # Y el guion grabado en el móvil sale como hecho en el PC.
 grep -A3 '"hechos"' "$PC/ajustes.json" | grep -q 'ahora.md' || { echo "El PC no sabe lo que está hecho"; exit 1; }
+grep -A9 '"tiempos"' "$PC/ajustes.json" | grep -q '90' || { echo "El PC no sabe el tiempo"; exit 1; }
 # En la carpeta tiene que haber lo mismo que en el móvil.
 ls "$PC/GUIONES"
 test "$(ls "$PC/GUIONES" | wc -l)" = 2 && test -f "$PC/GUIONES/¿Qué ha dicho ahora.md" || { echo "La carpeta no está igual que el móvil"; exit 1; }

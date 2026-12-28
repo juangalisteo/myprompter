@@ -170,18 +170,27 @@ class Conexion:
     # --- Guiones: lo que se hace en el móvil, también aquí ---
 
     def lista(self):
-        hechos = set(self.ajustes.leer("hechos", []))
-        campos = ("archivo", "titulo", "texto", "huella", "creado")
-        return [{**{c: g[c] for c in campos}, "hecho": g["archivo"] in hechos}
-                for g in guiones.listar(self.carpeta_guiones, completa=True)]
+        campos = ("archivo", "titulo", "texto", "huella", "creado", "hecho", "segundos")
+        return [{c: g[c] for c in campos} for g in self.todos(completa=True)]
+
+    def todos(self, completa=False):
+        """Los guiones de la carpeta, con lo que se recuerda de cada uno: si está hecho y su tiempo."""
+        with self.escribir:
+            lista = guiones.listar(self.carpeta_guiones, completa)
+            hechos = set(self.ajustes.leer("hechos", []))
+            tiempos = self._cuadrar_tiempos(lista)
+            for g in lista:
+                g["hecho"] = g["archivo"] in hechos
+                g["segundos"] = tiempos.get(g["archivo"], [guiones.MINUTO])[0]
+                g["huella"] = guiones.resumir(g["texto"], g["segundos"])
+            return lista
 
     def _hallar(self, archivo):
         return next((r for r in self.carpeta_guiones.glob("*")
                      if r.name == archivo and r.suffix.lower() == ".md"), None)
 
-    @staticmethod
-    def _huella(ruta):
-        return guiones.resumir(guiones.separar(ruta)[1])
+    def _huella(self, ruta):
+        return guiones.resumir(guiones.separar(ruta)[1], self.tiempo(ruta.name))
 
     def guardar_guion(self, datos):
         """Uno nuevo, o uno cambiado. Si aquí también ha cambiado, no lo pisa: responde 409."""
@@ -197,22 +206,66 @@ class Conexion:
                     return 409, None
                 ruta = ruta.with_name(guiones.cambiar(ruta, titulo, texto))
                 self._renombrado(archivo, ruta.name)
+                self._poner_tiempo(ruta, datos.get("segundos"))
             else:
                 ruta = self.carpeta_guiones / guiones.guardar(self.carpeta_guiones, "", titulo, texto)
                 self.poner_hechos({ruta.name: datos.get("hecho") is True})
+                self._poner_tiempo(ruta, datos.get("segundos") or guiones.MINUTO)
             return 200, dict(archivo=ruta.name, titulo=ruta.stem, huella=self._huella(ruta))
 
-    def escribir_guion(self, archivo, titulo, texto):
+    def escribir_guion(self, archivo, titulo, texto, segundos):
         """Desde la ventana de aquí. Si lo han borrado mientras se escribía, es uno nuevo."""
         with self.escribir:
             nuevo = guiones.guardar(self.carpeta_guiones, archivo if self._hallar(archivo) else "", titulo, texto)
             self._renombrado(archivo, nuevo)
+            self._poner_tiempo(self.carpeta_guiones / nuevo, segundos)
             return nuevo
 
     def _renombrado(self, antes, ahora):
-        """Si estaba hecho, sigue hecho con su nombre nuevo."""
-        if antes and antes != ahora and antes in self.ajustes.leer("hechos", []):
+        """Si estaba hecho o tenía su tiempo, los conserva con el nombre nuevo."""
+        if not antes or antes == ahora:
+            return
+        if antes in self.ajustes.leer("hechos", []):
             self.poner_hechos({antes: False, ahora: True})
+        tiempos = dict(self.ajustes.leer("tiempos", {}))
+        if antes in tiempos:
+            tiempos[ahora] = tiempos.pop(antes)
+            self.ajustes.poner("tiempos", tiempos)
+
+    # El tiempo de cada guion, si no es un minuto. Va con la huella de su texto, para
+    # reconocerlo si le cambian el nombre al archivo desde Windows.
+
+    def tiempo(self, archivo):
+        return self.ajustes.leer("tiempos", {}).get(archivo, [guiones.MINUTO])[0]
+
+    def _poner_tiempo(self, ruta, segundos):
+        if type(segundos) is not int or not 0 < segundos < 6000:
+            return  # Sin tiempo: se queda el que tenía.
+        antes = self.ajustes.leer("tiempos", {})
+        tiempos = {a: t for a, t in antes.items() if a != ruta.name}
+        if segundos != guiones.MINUTO:
+            tiempos[ruta.name] = [segundos, guiones.resumir(guiones.separar(ruta)[1])]
+        if tiempos != antes:
+            self.ajustes.poner("tiempos", tiempos)
+
+    def poner_tiempo(self, ruta, segundos):
+        with self.escribir:
+            self._poner_tiempo(ruta, segundos)
+
+    def olvidar_tiempo(self, archivo):
+        self.ajustes.poner("tiempos", {a: t for a, t in self.ajustes.leer("tiempos", {}).items() if a != archivo})
+
+    def _cuadrar_tiempos(self, lista):
+        antes = self.ajustes.leer("tiempos", {})
+        textos = {g["archivo"]: g["huella"] for g in lista}
+        tiempos = {a: [t[0], textos.get(a, t[1])] for a, t in antes.items()}
+        for archivo in [a for a in tiempos if a not in textos]:
+            nuevo = next((a for a, h in textos.items() if h == tiempos[archivo][1] and a not in tiempos), None)
+            if nuevo:
+                tiempos[nuevo] = tiempos.pop(archivo)
+        if tiempos != antes:
+            self.ajustes.poner("tiempos", tiempos)
+        return tiempos
 
     def quitar_encabezados(self):
         """Una sola vez: el título ya no va dentro del archivo, es su nombre."""
@@ -232,6 +285,7 @@ class Conexion:
                     return 409
                 guiones.a_la_papelera(ruta)
                 self.poner_hechos({ruta.name: False})
+                self.olvidar_tiempo(ruta.name)
             return 200
 
     # --- Hechos ---

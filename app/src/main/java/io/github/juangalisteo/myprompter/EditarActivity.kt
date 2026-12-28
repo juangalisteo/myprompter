@@ -3,10 +3,12 @@ package io.github.juangalisteo.myprompter
 import android.annotation.SuppressLint
 import android.content.ClipboardManager
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -17,6 +19,9 @@ class EditarActivity : ComponentActivity() {
     private val datos by lazy { BaseDatos.de(this) }
     private val titulo by lazy { findViewById<EditText>(R.id.titulo) }
     private val texto by lazy { findViewById<EditText>(R.id.texto) }
+
+    private val tiempo by lazy { findViewById<EditText>(R.id.tiempo) }
+    private val tituloCortado by lazy { findViewById<TextView>(R.id.tituloCortado) }
 
     private var guion = Guion()
 
@@ -29,7 +34,10 @@ class EditarActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             titulo.setText(guion.titulo)
             texto.setText(guion.texto)
+            tiempo.setText(textoReloj(guion.segundos))
         }
+        prepararNombre()
+        prepararTiempo()
 
         prepararMenuTexto()
         texto.addTextChangedListener(object : TextWatcher {
@@ -73,7 +81,56 @@ class EditarActivity : ComponentActivity() {
             titulo = titulo.text.toString().trim()
                 .ifEmpty { cuerpo.lineSequence().first().take(40) },
             texto = cuerpo,
+            segundos = segundos(),
         )
+    }
+
+    /** Lo que marca el reloj. Si se deja en blanco o a cero, el que tenía. */
+    private fun segundos(): Int =
+        leerTiempo(tiempo.text.toString()).takeIf { it > 0 } ?: guion.segundos
+
+    private fun prepararTiempo() {
+        tiempo.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun afterTextChanged(s: Editable) {
+                val bien = tiempoEscrito(s.toString())
+                if (s.toString() == bien) return
+                s.replace(0, s.length, bien)
+                tiempo.setSelection(tiempo.length())
+            }
+        })
+        tiempo.setOnFocusChangeListener { _, dentro ->
+            if (!dentro) tiempo.setText(textoReloj(segundos()))
+        }
+        tiempo.setOnEditorActionListener { _, _, _ ->
+            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(tiempo.windowToken, 0)
+            tiempo.clearFocus()
+            true
+        }
+        findViewById<View>(R.id.reloj).setOnClickListener {
+            tiempo.requestFocus()
+            tiempo.selectAll()
+            getSystemService(InputMethodManager::class.java).showSoftInput(tiempo, 0)
+        }
+    }
+
+    /** Un nombre largo se corta con «…» antes del tiempo, menos mientras se escribe. */
+    private fun prepararNombre() {
+        titulo.setOnFocusChangeListener { _, _ -> cortarNombre() }
+        titulo.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun afterTextChanged(s: Editable?) = cortarNombre()
+        })
+        cortarNombre()
+    }
+
+    private fun cortarNombre() {
+        val cortado = !titulo.hasFocus()
+        tituloCortado.text = titulo.text.toString()
+        tituloCortado.visibility = if (cortado) View.VISIBLE else View.GONE
+        titulo.setTextColor(if (cortado) Color.TRANSPARENT else getColor(R.color.texto))
     }
 
     private fun guardar() {

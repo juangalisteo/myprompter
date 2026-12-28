@@ -23,6 +23,7 @@
   <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
   <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
   <symbol id="i-guardar" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></symbol>
 </svg>
 
 <div class="app" id="app">
@@ -45,7 +46,10 @@
     <button class="boton" id="ed-leer"><svg><use href="#i-play"/></svg>Leer</button>
   </header>
   <div class="papel">
-    <input id="ed-titulo" placeholder="Título" maxlength="120" autocomplete="off">
+    <div class="nombre">
+      <input id="ed-titulo" placeholder="Título" maxlength="120" autocomplete="off">
+      <label id="ed-reloj" title="Tiempo: al llegar, el punto verde pasa a rojo"><input id="ed-tiempo" inputmode="numeric" autocomplete="off" aria-label="Tiempo"><svg><use href="#i-reloj"/></svg></label>
+    </div>
     <div class="escribir">
       <textarea id="ed-texto" placeholder="Escribe o pega aquí el guion"></textarea>
       <small id="ed-dura"></small>

@@ -105,7 +105,11 @@ main > .titular:first-child { margin-top: 6px; }
 #ed-volver { margin-right: auto; }
 #editor header { display: flex; align-items: center; gap: 10px; padding: 16px 20px; }
 .papel { flex: 1; display: flex; flex-direction: column; width: min(760px, 100% - 48px); margin: 0 auto; padding-top: 3vh; }
-#ed-titulo { font-size: 30px; font-weight: 600; letter-spacing: -.025em; user-select: text; }
+.nombre { display: flex; align-items: center; gap: 20px; }
+#ed-reloj { display: flex; align-items: center; gap: 9px; margin-right: 18px; color: var(--acento); cursor: pointer; }
+#ed-reloj svg { width: 24px; height: 24px; }
+#ed-tiempo { width: 56px; padding: 4px 0; color: inherit; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; user-select: text; }
+#ed-titulo { flex: 1; min-width: 0; text-overflow: ellipsis; font-size: 30px; font-weight: 600; letter-spacing: -.025em; user-select: text; }
 .escribir { position: relative; flex: 1; min-height: 0; margin: 18px 0 32px; overflow: hidden; border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--pelo); }
 .escribir::before { content: ""; position: absolute; left: 18px; top: 27px; width: 4px; height: 21px; background: var(--acento); }
 #ed-texto { display: block; width: 100%; height: 100%; padding: 22px 26px 40px 38px; resize: none; font: 18px/1.65 Lectura; color: #d9d9de; user-select: text; }

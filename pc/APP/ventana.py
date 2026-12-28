@@ -114,9 +114,7 @@ class Ventana:
                     videos.append(dict(archivo=ruta.name, fecha=grabado(ruta.name) or datos.st_mtime, bytes=datos.st_size))
             except OSError:
                 pass
-        hechos = set(self.ajustes.leer("hechos", []))
-        lista = [dict(g, hecho=g["archivo"] in hechos) for g in guiones.listar(c.carpeta_guiones)]
-        return dict(movil=movil, codigo=c.codigo, velocidad=self.ajustes.leer("velocidad", 0), guiones=lista, videos=sorted(videos, key=lambda v: v["fecha"]))
+        return dict(movil=movil, codigo=c.codigo, velocidad=self.ajustes.leer("velocidad", 0), guiones=c.todos(), videos=sorted(videos, key=lambda v: v["fecha"]))
 
     # --- Eliminar, con vuelta atrás ---
 
@@ -124,11 +122,13 @@ class Ventana:
         """Lo manda a la papelera de Windows. Un guion se puede además deshacer desde la ventana."""
         es_guion = ruta.suffix.lower() == ".md"
         hechos = self.ajustes.leer("hechos", [])
-        copia = (ruta, ruta.read_bytes(), ruta.stat().st_mtime, ruta.name in hechos) if es_guion else None
+        copia = (ruta, ruta.read_bytes(), ruta.stat().st_mtime, ruta.name in hechos,
+                 self.conexion.tiempo(ruta.name)) if es_guion else None
         guiones.a_la_papelera(ruta)
         if not es_guion:
             return {}
         self.conexion.poner_hechos({ruta.name: False})
+        self.conexion.olvidar_tiempo(ruta.name)
         with self.cerrojo:
             self.vez += 1
             self.eliminado = (self.vez, copia)
@@ -138,13 +138,14 @@ class Ventana:
         with self.cerrojo:
             if not self.eliminado or self.eliminado[0] != cual:
                 return False
-            ruta, contenido, fecha, hecho = self.eliminado[1]
+            ruta, contenido, fecha, hecho, segundos = self.eliminado[1]
             self.eliminado = None
         if ruta.exists():
             return False  # Entretanto se ha guardado otro con ese nombre.
         ruta.write_bytes(contenido)
         os.utime(ruta, (fecha, fecha))
         self.conexion.poner_hechos({ruta.name: hecho})
+        self.conexion.poner_tiempo(ruta, segundos)
         return True
 
     def tocar_movil(self):
@@ -215,7 +216,7 @@ class Pagina(BaseHTTPRequestHandler):
             if not hallado:
                 return self.responder(404)
             titulo, texto = guiones.separar(hallado) if "limpio" in datos else guiones.leer(hallado)
-            self.responder(200, dict(titulo=titulo, texto=texto))
+            self.responder(200, dict(titulo=titulo, texto=texto, segundos=self.ventana.conexion.tiempo(hallado.name)))
         elif ruta.startswith("/video/"):
             self.video(ruta.removeprefix("/video/"))
         else:
@@ -287,7 +288,7 @@ class Pagina(BaseHTTPRequestHandler):
                 archivo, titulo, texto = (str(datos.get(c) or "") for c in ("archivo", "titulo", "texto"))
                 if not texto.strip():
                     return self.responder(400)
-                nuevo = conexion.escribir_guion(archivo, titulo, texto)
+                nuevo = conexion.escribir_guion(archivo, titulo, texto, datos.get("segundos"))
                 self.responder(200, dict(archivo=nuevo, titulo=nuevo[:-3]))
             elif self.path == "/soltar":
                 nombre = str(datos.get("nombre", ""))

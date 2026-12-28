@@ -1,7 +1,7 @@
 package io.github.juangalisteo.myprompter
 
-/** El tiempo de un guion de más de 5 minutos: no tiene. */
-const val SIN_LIMITE = 0
+/** El tiempo de un guion mientras no se ponga otro. */
+const val MINUTO = 60
 
 /** Un guion de la lista. */
 data class Guion(
@@ -16,16 +16,25 @@ data class Guion(
     val tocado: Int = LIMPIO,
     /** Cuándo se creó, en milisegundos: da el orden de la lista. */
     val creado: Long = 0,
-) {
-    /** El tiempo del guion, según lo largo que es su texto. */
-    val segundos: Int get() = tiempoParaTexto(texto)
-}
+    /** Su tiempo: al llegar, el punto verde pasa a rojo. */
+    val segundos: Int = MINUTO,
+)
 
 fun contarPalabras(texto: String): Int =
     texto.split(Regex("\\s+")).count { palabra -> palabra.any { it.isLetterOrDigit() } }
 
 /** 75 -> «1:15». */
 fun textoReloj(segundos: Int): String = "%d:%02d".format(segundos / 60, segundos % 60)
+
+/** El tiempo se escribe como en un microondas: 1, 3 y 0 son 1:30. Igual que en el PC. */
+fun tiempoEscrito(escrito: String): String {
+    val cifras = escrito.filter { it in '0'..'9' }.trimStart('0').takeLast(4).padStart(3, '0')
+    return cifras.dropLast(2) + ":" + cifras.takeLast(2)
+}
+
+/** «1:30» -> 90. */
+fun leerTiempo(escrito: String): Int =
+    tiempoEscrito(escrito).split(":").let { it[0].toInt() * 60 + it[1].toInt() }
 
 /**
  * El título como nombre de archivo de Windows, que es como sale en el PC.
@@ -35,10 +44,9 @@ fun nombreValido(titulo: String): String =
     titulo.replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1f]"), " ").trim().replace(Regex("\\s+"), " ")
         .take(80).trim(' ', '.')
 
-/** El punto del reloj. Verde: a tiempo. Rojo: te has pasado. Gris: sin límite. */
+/** El punto del reloj. Verde: a tiempo. Rojo: ha llegado a su tiempo. */
 fun colorTiempo(guion: Guion, segundos: Int): Int = when {
-    guion.segundos == SIN_LIMITE -> R.color.tiempo_libre
-    segundos > guion.segundos -> R.color.tiempo_pasado
+    segundos >= guion.segundos -> R.color.tiempo_pasado
     else -> R.color.tiempo_bien
 }
 
@@ -122,12 +130,6 @@ private fun partir(palabras: List<String>, ancho: Float, medir: (String) -> Floa
         i = corte[i]
     }
     return lineas
-}
-
-/** El tiempo de un guion: 1, 2 o 5 minutos, el primero en el que quepa. */
-fun tiempoParaTexto(texto: String): Int {
-    val segundos = contarPalabras(texto) * 60f / PALABRAS_POR_MINUTO
-    return listOf(60, 120, 300).firstOrNull { segundos <= it } ?: SIN_LIMITE
 }
 
 /** Lo que sube el texto para leer 150 palabras por minuto, sean largas o cortas las líneas. */

@@ -71,6 +71,14 @@ class RepartoTest {
     }
 
     @Test
+    fun elTiempoTambienPasaAlOtro() {
+        val mio = aqui(1, "a", tocado = CAMBIADO).copy(segundos = 90)
+        assertEquals(listOf(Paso.Cambiar(mio, "a.md", "a")), ver(listOf(mio), listOf(alli("a"))))
+        val suyo = alli("a").copy(segundos = 90, huella = "h-a-90")
+        assertEquals(listOf(Paso.PonerAlDia(aqui(1, "a"), suyo)), ver(listOf(aqui(1, "a")), listOf(suyo)))
+    }
+
+    @Test
     fun elNombreDelArchivoEsElTitulo() {
         // Allí le han cambiado el nombre y aquí el texto: valen los dos cambios.
         val texto = aqui(1, "a", "cambiado", CAMBIADO, "h-a")

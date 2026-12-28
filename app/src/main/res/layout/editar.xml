@@ -33,8 +33,7 @@
             android:src="@drawable/ic_papelera" />
     </FrameLayout>
 
-    <EditText
-        android:id="@+id/titulo"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
@@ -42,18 +41,80 @@
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="12dp"
         android:background="@drawable/recuadro_titulo"
-        android:fontFamily="@font/geist_semi"
-        android:hint="@string/titulo"
-        android:imeOptions="actionNext"
-        android:importantForAutofill="no"
-        android:inputType="textCapSentences"
-        android:paddingStart="16dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="12dp"
-        android:textColor="@color/texto"
-        android:textColorHint="@color/suave"
-        android:textSize="22sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <EditText
+                android:id="@+id/titulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@null"
+                android:fontFamily="@font/geist_semi"
+                android:hint="@string/titulo"
+                android:imeOptions="actionNext"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences"
+                android:nextFocusForward="@id/texto"
+                android:paddingStart="16dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="12dp"
+                android:textColor="@color/texto"
+                android:textColorHint="@color/suave"
+                android:textSize="22sp" />
+
+            <!-- El mismo nombre, cortado con «…» si no cabe. Al tocarlo se escribe en el de debajo. -->
+            <TextView
+                android:id="@+id/tituloCortado"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:ellipsize="end"
+                android:fontFamily="@font/geist_semi"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="no"
+                android:paddingStart="16dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="12dp"
+                android:singleLine="true"
+                android:textColor="@color/texto"
+                android:textSize="22sp" />
+        </FrameLayout>
+
+        <!-- El tiempo del guion: al llegar, el punto verde pasa a rojo. -->
+        <EditText
+            android:id="@+id/tiempo"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="@null"
+            android:contentDescription="@string/tiempo"
+            android:fontFamily="@font/geist_semi"
+            android:gravity="center_vertical|end"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="time"
+            android:minWidth="48dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="0dp"
+            android:selectAllOnFocus="true"
+            android:textColor="@color/acento"
+            android:textSize="17sp" />
+
+        <ImageButton
+            android:id="@+id/reloj"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="2dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/tiempo"
+            android:scaleType="center"
+            android:src="@drawable/ic_reloj" />
+    </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
