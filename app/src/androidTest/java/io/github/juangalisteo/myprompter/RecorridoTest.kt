@@ -215,8 +215,17 @@ class RecorridoTest {
         assertEquals("2", ver("minutosEscritos").text)
         for (n in listOf(2, 0)) movil.pressKeyCode(android.view.KeyEvent.KEYCODE_0 + n)
         foto("18_tiempo_escrito")
-        movil.pressEnter()
-        ver("segundosEscritos")
+        // El botón de siguiente del teclado, varias veces: siempre pasa a los segundos.
+        repeat(3) { vez ->
+            movil.pressEnter()
+            foto("18_tiempo_siguiente$vez")
+            ver("segundosEscritos")
+            if (vez < 2) {
+                movil.click(ver("minutos").visibleBounds.centerX(), ver("minutos").visibleBounds.centerY())
+                Thread.sleep(600)
+                ver("minutosEscritos")
+            }
+        }
         Thread.sleep(500)
         for (n in listOf(9, 0)) movil.pressKeyCode(android.view.KeyEvent.KEYCODE_0 + n)
         ver("aceptar").click()

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -23,6 +24,7 @@ class EditarActivity : ComponentActivity() {
     private companion object {
         /** De la ventana del tiempo, en dp. */
         const val ANCHO_TIEMPO = 208 + 48
+        const val REBOTE_MS = 300L
     }
 
     private val datos by lazy { BaseDatos.de(this) }
@@ -143,7 +145,9 @@ class EditarActivity : ComponentActivity() {
 
     /** Al tocar el número del centro de la [rueda], se escribe en [cuadro] con el teclado. */
     private fun dejarEscribir(rueda: Rueda, cuadro: EditText, alAcabar: (View) -> Unit) {
+        var abierto = 0L
         rueda.alTocarElCentro = {
+            abierto = SystemClock.elapsedRealtime()
             cuadro.setText(rueda.valor.toString())
             cuadro.visibility = View.VISIBLE
             rueda.visibility = View.INVISIBLE
@@ -160,8 +164,11 @@ class EditarActivity : ComponentActivity() {
         }
         cuadro.setOnFocusChangeListener { _, dentro -> if (!dentro) dejar() }
         cuadro.setOnEditorActionListener { _, _, _ ->
-            alAcabar(cuadro)
-            dejar()
+            // El mismo toque que pasa de los minutos a los segundos no cuenta también para estos.
+            if (SystemClock.elapsedRealtime() - abierto > REBOTE_MS) {
+                alAcabar(cuadro)
+                dejar()
+            }
             true
         }
     }
