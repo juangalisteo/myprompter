@@ -461,15 +461,12 @@ class GrabarActivity : ComponentActivity() {
         colocarPanel()
     }
 
-    /** La raya del final: debajo de la última línea y tan ancha como ella. */
+    /** La raya del final: debajo de la última línea y siempre igual de larga. */
     private fun colocarRaya(margen: Int, densidad: Float) {
         val lineas = texto.layout ?: return
         val ultima = lineas.lineCount - 1
         val base = lineas.getLineBaseline(ultima) + texto.paint.descent()
-        sitioRaya = margen + base + 8 * densidad
-        raya.layoutParams = raya.layoutParams.apply {
-            width = lineas.getLineWidth(ultima).coerceAtLeast(96 * densidad).toInt()
-        }
+        sitioRaya = margen + base + 22 * densidad
         moverTexto(texto.translationY)
     }
 
