@@ -71,7 +71,7 @@ function rejilla(clase, lista, ficha, nada) {
 function resaltar(texto, cuantas) {
   const trozos = [];
   for (const frase of texto.match(/[^.!?…]+[.!?…]*\s*/g) || [texto]) {
-    const palabras = frase.match(/\p{L}{7,}/gu) || [];
+    const palabras = frase.replace(/\S+/, "").match(/\p{L}{7,}/gu) || [];
     const elegida = cuantas > 0 && palabras.reduce((a, b) => b.length > a.length ? b : a, "");
     if (!elegida) { trozos.push(frase); continue; }
     const donde = frase.indexOf(elegida);
