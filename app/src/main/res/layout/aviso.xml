@@ -19,8 +19,9 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:accessibilityLiveRegion="polite"
+        android:fontFamily="@font/geist"
         android:textColor="@color/texto"
-        android:textSize="16sp" />
+        android:textSize="14.5sp" />
 
     <TextView
         android:id="@+id/avisoBoton"
@@ -33,5 +34,5 @@
         android:paddingEnd="14dp"
         android:text="@string/deshacer"
         android:textColor="@color/acento"
-        android:textSize="16sp" />
+        android:textSize="14.5sp" />
 </LinearLayout>

@@ -4,19 +4,19 @@
         <selector>
             <item android:state_activated="true">
                 <shape android:shape="oval">
-                    <solid android:color="#3A3F46" />
+                    <solid android:color="@color/linea" />
                     <stroke android:width="2dp" android:color="@color/tiempo_bien" />
                 </shape>
             </item>
             <item android:state_selected="true">
                 <shape android:shape="oval">
-                    <solid android:color="#3A3F46" />
+                    <solid android:color="@color/linea" />
                     <stroke android:width="2dp" android:color="@color/acento" />
                 </shape>
             </item>
             <item>
                 <shape android:shape="oval">
-                    <solid android:color="#3A3F46" />
+                    <solid android:color="@color/linea" />
                 </shape>
             </item>
         </selector>

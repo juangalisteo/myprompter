@@ -66,17 +66,29 @@
             android:id="@+id/texto"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/tarjeta"
+            android:background="@drawable/ficha"
+            android:fontFamily="sans-serif-medium"
             android:gravity="top|start"
             android:hint="@string/texto_guion"
             android:importantForAutofill="no"
             android:inputType="textMultiLine|textCapSentences"
-            android:lineSpacingMultiplier="1.2"
-            android:padding="16dp"
+            android:lineSpacingMultiplier="1.25"
+            android:paddingStart="26dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp"
             android:scrollbars="vertical"
             android:textColor="@color/texto"
             android:textColorHint="@color/suave"
             android:textSize="18sp" />
+
+        <!-- La marca roja, como en las tarjetas y al leer. -->
+        <View
+            android:layout_width="3dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="13dp"
+            android:layout_marginTop="19dp"
+            android:background="@color/acento" />
 
         <!-- Solo se ve con el recuadro vacío, para no tapar el texto. -->
         <ImageButton
@@ -99,16 +111,19 @@
         android:paddingTop="12dp"
         android:paddingBottom="6dp"
         android:text="@string/duracion"
+        android:fontFamily="@font/geist"
         android:textColor="@color/suave"
-        android:textSize="14sp" />
+        android:textSize="13sp" />
 
     <LinearLayout
         android:id="@+id/duraciones"
         android:baselineAligned="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="16dp"
-        android:paddingEnd="10dp" />
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/barra_pestanas"
+        android:padding="4dp" />
 
     <TextView
         android:id="@+id/ritmo"
@@ -118,8 +133,9 @@
         android:paddingStart="20dp"
         android:paddingTop="8dp"
         android:paddingEnd="20dp"
+        android:fontFamily="@font/geist"
         android:textColor="@color/suave"
-        android:textSize="14sp" />
+        android:textSize="13sp" />
 
     <LinearLayout
         android:layout_width="match_parent"

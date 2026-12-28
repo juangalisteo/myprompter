@@ -187,13 +187,11 @@ class EditarActivity : ComponentActivity() {
 
     private fun crearOpciones() {
         val fila = findViewById<LinearLayout>(R.id.duraciones)
-        val hueco = (6 * resources.displayMetrics.density).toInt()
         // Las duraciones fijas, después el reloj (otra) y por último «Sin límite», que es más ancha.
         for (i in 0..fijas.size + 1) {
             val ancho = if (i > fijas.size) 1.45f else 1f
-            val opcion = TextView(ContextThemeWrapper(this, R.style.Opcion), null, 0, R.style.Opcion)
+            val opcion = TextView(ContextThemeWrapper(this, R.style.Pestana), null, 0, R.style.Pestana)
             val medidas = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, ancho)
-            medidas.marginEnd = hueco
             fila.addView(opcion, medidas)
             opciones += opcion
             opcion.setOnClickListener {

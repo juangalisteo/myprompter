@@ -156,6 +156,11 @@ class RecorridoTest {
         ver("titulo").click()
         ver("listo")
         foto("18_editor")
+        movil.findObject(By.desc(texto(R.string.otra))).click()
+        hay(texto(R.string.cancelar).uppercase())
+        foto("18_otra_duracion")
+        hay(texto(R.string.cancelar).uppercase()).click()
+        ver("listo")
         ver("volver").click()
         ver("nuevo")
 
