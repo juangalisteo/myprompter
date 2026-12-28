@@ -104,11 +104,21 @@ class Conexion:
             pass
 
         Respuesta.conexion = conexion
-        self.web = Servidor(("", self.puerto), Respuesta)
+        # Con un puerto al azar, en las pruebas, el mismo número puede no valer para los dos.
+        for quedan in reversed(range(1 if self.puerto else 20)):
+            self.web = Servidor(("", self.puerto), Respuesta)
+            self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            try:
+                self.udp.bind(("", self.web.server_address[1]))
+                break
+            except OSError:
+                self.udp.close()
+                self.web.server_close()
+                self.udp = self.web = None
+                if not quedan:
+                    raise
         self.puerto = self.web.server_address[1]
         threading.Thread(target=self.web.serve_forever, daemon=True).start()
-        self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.udp.bind(("", self.puerto))
         threading.Thread(target=self._escuchar, daemon=True).start()
 
     def parar(self):
