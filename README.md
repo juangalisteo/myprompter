@@ -93,7 +93,7 @@ To update, install the new APK over the old one: your scripts are kept.
 
 ## How to use it
 
-1. **01 · Script**: press **Nuevo vídeo** (new video), give it a name and write the text, or tap the paste icon if you have already copied it.
+1. **01 · Script**: press **Vídeo** (video), give it a name and write the text, or tap the paste icon if you have already copied it.
 2. **02 · Length**: choose the time. Below it you can see how long the text lasts.
 3. **03 · Record**: choose the speed with the button on the left and press the round button. After 3, 2, 1, read the line next to the red mark.
 4. Press the button again to stop. If you go over the time, the timer's dot turns red, but the recording does not stop on its own.

@@ -90,7 +90,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 
 ## Cómo se usa
 
-1. **01 · Guion**: pulsa **Nuevo vídeo**, ponle un nombre y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
+1. **01 · Guion**: pulsa **Vídeo**, ponle un nombre y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
 2. **02 · Duración**: elige el tiempo. Debajo verás cuánto dura el texto.
 3. **03 · Grabar**: elige la velocidad con el botón de la izquierda y pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
 4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.

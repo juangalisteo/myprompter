@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MyPrompter</string>
-    <string name="nuevo">Nuevo vídeo</string>
+    <string name="nuevo">Vídeo</string>
     <string name="devuelto">Guion en «Por grabar»</string>
     <string name="grabar">Grabar</string>
     <string name="vacio">Aún no tienes guiones</string>
