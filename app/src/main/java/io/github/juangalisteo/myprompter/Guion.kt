@@ -39,6 +39,10 @@ fun segundosLectura(palabras: Int, velocidad: Velocidad): Int {
     return ((segundos + 2) / 5 * 5).coerceAtLeast(5)
 }
 
+/** Lo que sube el texto para leer 150 palabras por minuto, sean largas o cortas las líneas. */
+fun lineasPorSegundo(lineas: Int, palabras: Int): Float =
+    lineas * PALABRAS_POR_MINUTO / 60f / palabras
+
 /** Dice cuánto dura el guion y avisa si se pasa del tiempo elegido. */
 fun consejoTiempo(palabras: Int, segundos: Int, velocidad: Velocidad): String {
     if (palabras == 0) return "Escribe el guion y te diré cuánto dura."

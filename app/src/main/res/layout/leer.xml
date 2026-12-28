@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El teleprompter en horizontal: el texto a la izquierda y los botones junto al pulgar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/capa"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:id="@+id/panel"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/ventana"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <TextView
+                android:id="@+id/guion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center_horizontal"
+                android:lineSpacingMultiplier="1.25"
+                android:paddingStart="40dp"
+                android:paddingTop="28dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="28dp"
+                android:textColor="@color/texto"
+                android:textSize="44sp" />
+        </ScrollView>
+
+        <!-- Raya del final: sube con el texto, debajo de la última línea. -->
+        <View
+            android:id="@+id/raya"
+            android:layout_width="244dp"
+            android:layout_height="12dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginStart="24dp"
+            android:background="@drawable/raya" />
+
+        <!-- Marca de lectura: la línea que toca leer. -->
+        <View
+            android:id="@+id/marca"
+            android:layout_width="6dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="14dp"
+            android:background="@color/acento" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:layout_width="108dp"
+        android:layout_height="match_parent">
+
+        <TextView
+            android:id="@+id/velocidad"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="center"
+            android:background="@drawable/boton_velocidad"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="1×"
+            android:textColor="@color/texto"
+            android:textSize="16dp"
+            android:translationY="-107dp" />
+
+        <ImageButton
+            android:id="@+id/boton"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_gravity="center"
+            android:background="@drawable/boton_grabar"
+            android:contentDescription="@string/empezar_texto" />
+
+        <ImageButton
+            android:id="@+id/volver"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="center"
+            android:background="@drawable/boton_velocidad"
+            android:contentDescription="@string/volver"
+            android:scaleType="center"
+            android:src="@drawable/ic_volver"
+            android:translationY="107dp" />
+    </FrameLayout>
+</LinearLayout>

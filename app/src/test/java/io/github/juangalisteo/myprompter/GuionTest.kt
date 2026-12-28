@@ -45,6 +45,24 @@ class GuionTest {
     }
 
     @Test
+    fun lineasPorSegundoLeeCientoCincuentaPalabrasPorMinuto() {
+        // 150 palabras en 60 líneas: una línea por segundo.
+        assertEquals(1f, lineasPorSegundo(60, 150), 0.001f)
+        assertEquals(0.5f, lineasPorSegundo(30, 150), 0.001f)
+    }
+
+    @Test
+    fun giroSoloCuentaSiEstaClaro() {
+        assertEquals(true, estaTumbado(90))
+        assertEquals(true, estaTumbado(270))
+        assertEquals(false, estaTumbado(0))
+        assertEquals(false, estaTumbado(350))
+        assertEquals(null, estaTumbado(45))
+        assertEquals(null, estaTumbado(180))
+        assertEquals(null, estaTumbado(-1))
+    }
+
+    @Test
     fun consejoTiempoAvisaSoloSiSePasaConMargen() {
         assertTrue(consejoTiempo(0, 60, Velocidad.NORMAL).contains("Escribe el guion"))
         assertEquals("1 palabra. Dura 5 s, más o menos.", consejoTiempo(1, 60, Velocidad.NORMAL))

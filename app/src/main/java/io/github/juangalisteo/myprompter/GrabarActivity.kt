@@ -15,7 +15,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.Choreographer
-import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -110,6 +109,13 @@ class GrabarActivity : ComponentActivity() {
             if (tienePermisos()) prepararCamara() else avisarPermisos()
         }
 
+    /** Al tumbar el móvil se pasa al teleprompter en horizontal, sin cámara. */
+    private val leer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        // Se ha salido con el botón de volver, no poniendo el móvil de pie.
+        if (it.resultCode == RESULT_OK) finish()
+    }
+    private lateinit var giro: Giro
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val encontrado = BaseDatos.de(this).buscar(intent.getLongExtra("id", 0))
@@ -140,11 +146,11 @@ class GrabarActivity : ComponentActivity() {
         boton.setOnClickListener { pulsarBoton() }
         volver.setOnClickListener { atras() }
         velocidad = Velocidad.leer(this)
-        pintarVelocidad()
+        velocidad.pintar(botonVelocidad)
         botonVelocidad.setOnClickListener {
             velocidad = velocidad.siguiente()
             Velocidad.guardar(this, velocidad)
-            pintarVelocidad()
+            velocidad.pintar(botonVelocidad)
         }
         findViewById<View>(R.id.repetir).setOnClickListener { preguntarDescartar { repetir() } }
         findViewById<View>(R.id.guardar).setOnClickListener { guardarToma() }
@@ -152,11 +158,26 @@ class GrabarActivity : ComponentActivity() {
             override fun handleOnBackPressed() = atras()
         })
 
+        giro = Giro(this) { tumbado -> alGirar(tumbado) }
         if (tienePermisos()) prepararCamara() else pedirPermisos.launch(permisos())
+    }
+
+    private fun alGirar(tumbado: Boolean) {
+        // Con la cuenta atrás, la toma o la revisión en marcha, girar no hace nada.
+        if (!tumbado || estado != Estado.ESPERA) return
+        leer.launch(Intent(this, LeerActivity::class.java).putExtra("id", guion.id))
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
     }
 
     override fun onResume() {
         super.onResume()
+        if (::giro.isInitialized) {
+            giro.escuchar()
+            // Pudo cambiarse en horizontal.
+            velocidad = Velocidad.leer(this)
+            velocidad.pintar(botonVelocidad)
+        }
         // Si se dieron los permisos desde los ajustes del móvil, seguimos.
         if (::guion.isInitialized && proveedor == null && tienePermisos()) prepararCamara()
         // Al volver de segundo plano, la revisión sigue donde estaba.
@@ -190,6 +211,7 @@ class GrabarActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        if (::giro.isInitialized) giro.dejar()
         // Fuera de la app no debe seguir sonando la revisión. Se hace aquí y no en onStop()
         // porque, al llegar allí, Android ya ha cerrado el reproductor.
         if (estado == Estado.REVISION) {
@@ -422,17 +444,6 @@ class GrabarActivity : ComponentActivity() {
     }
 
     // --- Texto ---
-
-    /** 1× si es la normal; si no, un velocímetro: borde verde si va rápido y rojo si va lento. */
-    private fun pintarVelocidad() {
-        botonVelocidad.text = if (velocidad.icono == null) "1×" else ""
-        botonVelocidad.foreground = velocidad.icono?.let { getDrawable(it) }
-        botonVelocidad.foregroundGravity = Gravity.CENTER
-        botonVelocidad.isActivated = velocidad == Velocidad.RAPIDA
-        botonVelocidad.isSelected = velocidad == Velocidad.LENTA
-        botonVelocidad.contentDescription =
-            getString(R.string.velocidad_descripcion, getString(velocidad.nombre))
-    }
 
     /** Coloca la primera línea junto a la marca de lectura. */
     private fun prepararTexto() {

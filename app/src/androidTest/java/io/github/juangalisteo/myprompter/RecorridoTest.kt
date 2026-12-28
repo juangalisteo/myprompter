@@ -259,6 +259,87 @@ class RecorridoTest {
     }
 
     @Test
+    fun c_horizontal() {
+        ver("logo").click()
+        ver("grabar").click()
+        ver("boton")
+        movil.wait(Until.findObject(By.res(app.packageName, "boton").enabled(true)), 20000)
+        // El giro de la pantalla está bloqueado: tiene que funcionar igual.
+        movil.freezeRotation()
+        girar("tumbado")
+        assertTrue("No se pone en horizontal", esperarPantalla("LeerActivity"))
+        Thread.sleep(1500)
+        foto("25_horizontal")
+        ver("velocidad").click()
+        ver("velocidad").click()
+        ver("velocidad").click()
+
+        // En marcha: el texto sube, y ponerlo de pie no lo corta.
+        ver("boton").click()
+        Thread.sleep(5000)
+        val subido = subida()
+        assertTrue("El texto no sube", subido > 0)
+        foto("25_horizontal_leyendo")
+        assertFalse(movil.hasObject(By.res(app.packageName, "volver")))
+        girar("depie")
+        Thread.sleep(2000)
+        assertTrue("Se ha cortado la lectura", esperarPantalla("LeerActivity"))
+        girar("tumbado")
+        Thread.sleep(1500)
+
+        // Parado se queda donde estaba, y al ponerlo en marcha sigue.
+        ver("boton").click()
+        Thread.sleep(500)
+        val parado = subida()
+        Thread.sleep(1500)
+        assertEquals("El texto no se para", parado, subida(), 0.5f)
+        ver("boton").click()
+        Thread.sleep(1500)
+        assertTrue("El texto no sigue", subida() > parado)
+        ver("boton").click()
+
+        // De pie vuelve la cámara; tumbado otra vez, y con volver se sale a la lista.
+        girar("depie")
+        assertTrue("No vuelve a la cámara", esperarPantalla("GrabarActivity"))
+        Thread.sleep(2500)
+        foto("26_de_pie")
+        girar("tumbado")
+        assertTrue(esperarPantalla("LeerActivity"))
+        ver("volver").click()
+        ver("nuevo")
+        girar("depie")
+    }
+
+    /** Lo hace «probar.sh» desde fuera, con el sensor del móvil virtual. */
+    private fun girar(como: String) {
+        android.util.Log.i("Girar", como)
+        Thread.sleep(800)
+    }
+
+    private fun esperarPantalla(nombre: String): Boolean {
+        repeat(50) {
+            var actual: String? = null
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                actual = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED).firstOrNull()?.javaClass?.simpleName
+            }
+            if (actual == nombre) return true
+            Thread.sleep(200)
+        }
+        return false
+    }
+
+    private fun subida(): Float {
+        var cuanto = 0f
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            cuanto = -ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED).first()
+                .findViewById<TextView>(R.id.guion).translationY
+        }
+        return cuanto
+    }
+
+    @Test
     fun d_listaLlenaPorGrabar() = listaLlena(hechos = false)
 
     @Test

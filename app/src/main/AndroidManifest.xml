@@ -39,5 +39,12 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:theme="@style/Tema.Grabar" />
+
+        <activity
+            android:name=".LeerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Tema.Grabar" />
     </application>
 </manifest>

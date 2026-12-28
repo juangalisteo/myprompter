@@ -59,4 +59,5 @@ jobs:
           gh release create "v$VERSION" MyPrompter.apk \
             --target "$GITHUB_SHA" \
             --title "MyPrompter v$VERSION" \
-            --notes "$NOTAS"
+            --notes "$NOTAS" \
+            $(case "$VERSION" in *-*) echo --prerelease ;; esac)
