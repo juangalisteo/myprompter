@@ -6,7 +6,6 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -19,6 +18,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.MediaController
 import android.widget.TextView
 import android.widget.Toast
@@ -71,7 +71,7 @@ class GrabarActivity : ComponentActivity() {
     private val raya by lazy { findViewById<View>(R.id.raya) }
     private val cuenta by lazy { findViewById<TextView>(R.id.cuenta) }
     private val reloj by lazy { findViewById<TextView>(R.id.reloj) }
-    private val punto by lazy { findViewById<View>(R.id.punto) }
+    private val punto by lazy { findViewById<ImageView>(R.id.punto) }
     private val volver by lazy { findViewById<View>(R.id.volver) }
     private val botonVelocidad by lazy { findViewById<TextView>(R.id.velocidad) }
     private val pausa by lazy { findViewById<ImageButton>(R.id.pausa) }
@@ -146,7 +146,6 @@ class GrabarActivity : ComponentActivity() {
         camara.scaleType = PreviewView.ScaleType.FIT_CENTER
         prepararTexto()
         pintarReloj(0)
-        punto.latir()
 
         boton.isEnabled = false
         boton.setOnClickListener { pulsarBoton() }
@@ -582,8 +581,7 @@ class GrabarActivity : ComponentActivity() {
         if (relojPintado == nuevo) return
         relojPintado = nuevo
         reloj.text = textoReloj(segundos)
-        punto.backgroundTintList =
-            ColorStateList.valueOf(getColor(colorTiempo(guion, segundos, nuevo.second)))
+        punto.pintarPunto(colorTiempo(guion, segundos, nuevo.second))
     }
 
     private fun ponerBoton(parar: Boolean) {

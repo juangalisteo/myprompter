@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/bola_roja">
+    android:drawable="@drawable/bola_guion">
     <target
-        android:name="bola"
-        android:animation="@animator/latido" />
+        android:name="circulo"
+        android:animation="@animator/circulo_guion" />
 </animated-vector>

@@ -27,8 +27,11 @@ nav button { display: flex; align-items: center; gap: 11px; height: 36px; paddin
 nav button:hover { color: var(--texto); background: var(--panel); }
 nav button[aria-current] { color: #fff; background: var(--control); }
 nav .abajo { margin-top: auto; }
-.punto { width: 8px; height: 8px; margin: 0 5px; border-radius: 50%; background: #8e8e93; animation: latido .9s cubic-bezier(.4, 0, .2, 1) infinite alternate; }
-@keyframes latido { from { transform: scale(1.2); } to { transform: scale(.72); } }
+.punto { position: relative; width: 8px; height: 8px; margin: 0 5px; border-radius: 50%; background: #8e8e93; }
+/* El punto, quieto; por detrás sale un círculo gris, más claro si el punto es gris. */
+.punto::before, #reloj i::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: rgb(238 238 240 / .45); animation: circulo .9s cubic-bezier(.4, 0, .2, 1) infinite alternate; }
+#movil.si .punto::before, #movil.codigo .punto::before, #reloj.bien i::before, #reloj.pasado i::before { background: rgb(142 142 147 / .45); }
+@keyframes circulo { to { transform: scale(1.75); } }
 /* En la otra esquina, enfrente de «Carpeta». */
 #movil { position: fixed; right: 28px; bottom: 18px; z-index: 4; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 15px 0 10px; border-radius: 18px; background: var(--control); box-shadow: 0 6px 20px rgb(0 0 0 / .4); font-size: 13.5px; font-weight: 500; color: var(--suave); font-variant-numeric: tabular-nums; }
 #movil:hover { color: var(--texto); background: var(--encima); }
@@ -154,8 +157,8 @@ dialog::backdrop { background: rgb(5 5 6 / .82); backdrop-filter: blur(14px); }
 .velo.arriba { top: 0; height: calc(128 * var(--u)); background: linear-gradient(var(--panel) 70%, transparent); }
 .velo.abajo { bottom: 0; height: calc(150 * var(--u)); background: linear-gradient(transparent, var(--panel) 90%); }
 #marca { position: absolute; left: calc(56 * var(--u)); top: calc(141.7 * var(--u)); width: calc(14 * var(--u)); height: calc(79 * var(--u)); background: var(--acento); }
-#reloj { position: absolute; right: calc(52 * var(--u)); top: calc(26 * var(--u)); display: flex; align-items: center; justify-content: center; gap: calc(16 * var(--u)); width: calc(152 * var(--u)); height: calc(60 * var(--u)); border-radius: 99px; background: var(--encima); font-size: calc(36 * var(--u)); font-variant-numeric: tabular-nums; }
-#reloj i { animation: latido .9s cubic-bezier(.4, 0, .2, 1) infinite alternate; width: calc(21 * var(--u)); height: calc(21 * var(--u)); border-radius: 50%; background: #8e8e93; }
+#reloj { isolation: isolate; position: absolute; right: calc(52 * var(--u)); top: calc(26 * var(--u)); display: flex; align-items: center; justify-content: center; gap: calc(16 * var(--u)); width: calc(152 * var(--u)); height: calc(60 * var(--u)); border-radius: 99px; background: var(--encima); font-size: calc(36 * var(--u)); font-variant-numeric: tabular-nums; }
+#reloj i { position: relative; width: calc(21 * var(--u)); height: calc(21 * var(--u)); border-radius: 50%; background: #8e8e93; }
 #reloj.bien i { background: var(--verde); }
 #reloj.pasado i { background: var(--rojo); }
 #cuenta { position: absolute; left: 0; right: 0; top: 52%; translate: 0 -50%; text-align: center; font-size: calc(250 * var(--u)); line-height: 1; pointer-events: none; }

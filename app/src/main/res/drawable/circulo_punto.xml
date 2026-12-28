@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- La bola roja del botón de grabar de cada guion. -->
+<!-- El círculo que sale por detrás de un punto. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="14dp"
     android:height="14dp"
     android:viewportWidth="14"
     android:viewportHeight="14">
     <group
-        android:name="bola"
+        android:name="circulo"
         android:pivotX="7"
         android:pivotY="7">
         <path
-            android:fillColor="@color/acento"
-            android:pathData="M1.4,7a5.6,5.6 0,1 0,11.2 0a5.6,5.6 0,1 0,-11.2 0" />
+            android:fillAlpha="0.45"
+            android:fillColor="#FFFFFF"
+            android:pathData="M3,7a4,4 0,1 0,8 0a4,4 0,1 0,-8 0" />
     </group>
 </vector>

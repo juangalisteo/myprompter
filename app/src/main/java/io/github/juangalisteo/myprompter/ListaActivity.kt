@@ -3,6 +3,7 @@ package io.github.juangalisteo.myprompter
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.drawable.Animatable
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -85,17 +86,13 @@ class ListaActivity : ComponentActivity() {
     private fun pintarPc() {
         val estado = sincronizar.estado
         val pasando = estado == Sincronizar.Estado.PASANDO
-        val color = getColor(
-            when (estado) {
-                Sincronizar.Estado.APAGADO -> R.color.tiempo_libre
-                Sincronizar.Estado.CONECTADO -> R.color.tiempo_bien
-                Sincronizar.Estado.PASANDO -> R.color.acento
-            }
-        )
-        findViewById<View>(R.id.puntoPc).apply {
-            backgroundTintList = ColorStateList.valueOf(color)
-            latir()
+        val cual = when (estado) {
+            Sincronizar.Estado.APAGADO -> R.color.tiempo_libre
+            Sincronizar.Estado.CONECTADO -> R.color.tiempo_bien
+            Sincronizar.Estado.PASANDO -> R.color.acento
         }
+        val color = getColor(cual)
+        findViewById<ImageView>(R.id.puntoPc).pintarPunto(cual)
         findViewById<TextView>(R.id.textoPc).apply {
             // El color del punto ya dice si está; en palabras, solo para quien usa el lector.
             setText(if (pasando) R.string.pc_pasando else R.string.pc)
@@ -260,7 +257,7 @@ class ListaActivity : ComponentActivity() {
             }
             // El nombre lleva a editar; el botón redondo, directo a grabar.
             val grabar = fila.findViewById<ImageButton>(R.id.grabar)
-            grabar.latir()
+            (grabar.drawable as? Animatable)?.start()
             grabar.contentDescription =
                 getString(if (cual == HECHOS) R.string.volver_a_grabar else R.string.grabar)
             grabar.setOnClickListener { abrir(GrabarActivity::class.java, guion.id) }

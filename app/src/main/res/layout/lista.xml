@@ -32,12 +32,14 @@
             android:textSize="19sp" />
 
         <!-- El PC: verde si está conectado y gris si no. -->
-        <View
+        <ImageView
             android:id="@+id/puntoPc"
-            android:layout_width="10dp"
-            android:layout_height="10dp"
-            android:layout_marginEnd="5dp"
-            android:background="@drawable/bola_punto_late" />
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginEnd="3dp"
+            android:background="@drawable/circulo_punto_late"
+            android:importantForAccessibility="no"
+            android:src="@drawable/punto" />
 
         <TextView
             android:id="@+id/textoPc"

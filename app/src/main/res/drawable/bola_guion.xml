@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El botón de grabar de cada guion: solo se mueve el círculo de detrás. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <group
+        android:name="circulo"
+        android:pivotX="20"
+        android:pivotY="20">
+        <path
+            android:fillAlpha="0.45"
+            android:fillColor="@color/tiempo_libre"
+            android:pathData="M12,20a8,8 0,1 0,16 0a8,8 0,1 0,-16 0" />
+    </group>
+    <path
+        android:fillColor="@color/linea"
+        android:pathData="M12,20a8,8 0,1 0,16 0a8,8 0,1 0,-16 0" />
+    <path
+        android:pathData="M13,20a7,7 0,1 0,14 0a7,7 0,1 0,-14 0"
+        android:strokeWidth="2"
+        android:strokeColor="@color/texto" />
+    <path
+        android:fillColor="@color/acento"
+        android:pathData="M15,20a5,5 0,1 0,10 0a5,5 0,1 0,-10 0" />
+</vector>

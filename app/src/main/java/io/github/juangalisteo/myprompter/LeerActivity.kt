@@ -1,7 +1,6 @@
 package io.github.juangalisteo.myprompter
 
 import android.animation.ArgbEvaluator
-import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -12,6 +11,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -42,7 +42,7 @@ class LeerActivity : ComponentActivity() {
 
     private val cuenta by lazy { findViewById<TextView>(R.id.cuenta) }
     private val reloj by lazy { findViewById<TextView>(R.id.reloj) }
-    private val punto by lazy { findViewById<View>(R.id.punto) }
+    private val punto by lazy { findViewById<ImageView>(R.id.punto) }
 
     private val espera = Handler(Looper.getMainLooper())
     private lateinit var giro: Giro
@@ -123,7 +123,6 @@ class LeerActivity : ComponentActivity() {
             colocar()
         }
         pintar()
-        punto.latir()
         giro = Giro(this) { tumbado -> alGirar(tumbado) }
     }
 
@@ -284,8 +283,7 @@ class LeerActivity : ComponentActivity() {
         if (relojPintado == nuevo) return
         relojPintado = nuevo
         reloj.text = textoReloj(segundos)
-        punto.backgroundTintList =
-            ColorStateList.valueOf(getColor(colorTiempo(guion, segundos, nuevo.second)))
+        punto.pintarPunto(colorTiempo(guion, segundos, nuevo.second))
     }
 
     /** Corta las líneas por el sentido, en cuanto se sabe lo ancha que es la pantalla. */
