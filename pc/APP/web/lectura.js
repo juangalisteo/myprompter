@@ -45,13 +45,14 @@ function partir(palabras, mide, ancho) {
 function resaltar(texto, cuantas = Infinity) {
   const trozos = [];
   for (const frase of texto.match(/[^.!?…]+[.!?…]*|[.!?…]+/g) || []) {
-    const primera = frase.match(/^\s*\S+/)?.[0].length || 0; // La primera de la frase no cuenta.
-    const palabras = [...frase.slice(primera).matchAll(/\p{L}{7,}/gu)];
+    const palabras = [...frase.matchAll(/\p{L}+/gu)].filter(p => p[0].length >= 4 && !ENLACES.has(p[0].toLowerCase()));
     if (!palabras.length || cuantas-- <= 0) { trozos.push(frase); continue; }
-    const { 0: elegida, index } = palabras.reduce((a, b) => b[0].length > a[0].length ? b : a);
+    // La primera de la frase solo vale si no hay otra.
+    const primera = frase.search(/\p{L}/u), otras = palabras.filter(p => p.index !== primera);
+    const { 0: elegida, index } = otras.length ? otras.reduce((a, b) => b[0].length > a[0].length ? b : a) : palabras[0];
     const roja = document.createElement("em");
     roja.textContent = elegida;
-    trozos.push(frase.slice(0, primera + index), roja, frase.slice(primera + index + elegida.length));
+    trozos.push(frase.slice(0, index), roja, frase.slice(index + elegida.length));
   }
   return trozos;
 }

@@ -59,12 +59,12 @@ fun segundosGuion(texto: String): Int =
  */
 fun palabrasConPeso(texto: String, cuantas: Int = Int.MAX_VALUE): List<IntRange> =
     Regex("[^.!?…]+").findAll(texto).mapNotNull { frase ->
-        // La primera de la frase no cuenta.
-        val resto = frase.value.replaceFirst(Regex("^\\s*\\S+"), "")
-        Regex("\\p{L}{7,}").findAll(resto).maxByOrNull { it.value.length }?.let { palabra ->
-            val desde = frase.range.last + 1 - resto.length + palabra.range.first
-            desde until desde + palabra.value.length
-        }
+        val palabras = Regex("\\p{L}+").findAll(frase.value)
+            .filter { it.value.length >= 4 && it.value.lowercase() !in ENLACES }.toList()
+        // La primera de la frase solo vale si no hay otra.
+        val primera = frase.value.indexOfFirst { it.isLetter() }
+        (palabras.filter { it.range.first != primera }.maxByOrNull { it.value.length } ?: palabras.firstOrNull())
+            ?.let { frase.range.first + it.range.first..frase.range.first + it.range.last }
     }.take(cuantas).toList()
 
 /** Palabras que piden la siguiente: una línea no debe acabar en ellas. */

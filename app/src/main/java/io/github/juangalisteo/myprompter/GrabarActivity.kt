@@ -52,7 +52,7 @@ import java.util.concurrent.Executors
 class GrabarActivity : ComponentActivity() {
 
     private companion object {
-        const val LINEAS_VISIBLES = 3
+        const val LINEAS_VISIBLES = 4
 
         /** Velocidad normal del texto: unas 150 palabras por minuto. */
         const val LINEAS_POR_SEGUNDO = 1.2f
@@ -460,7 +460,7 @@ class GrabarActivity : ComponentActivity() {
             medidas.height = texto.lineHeight
             marca.layoutParams = medidas
             colocarRaya(margen, densidad)
-            // Solo se ven 3 líneas, para que el texto no tape la cara.
+            // Solo se ven 4 líneas, la última desvanecida, para que el texto no tape la cara.
             val ventana = findViewById<View>(R.id.ventana)
             ventana.layoutParams = ventana.layoutParams.apply {
                 height = margen + texto.lineHeight * LINEAS_VISIBLES + margen

@@ -45,7 +45,7 @@
             <!-- El texto se desvanece por abajo, como en las tarjetas. -->
             <View
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="84dp"
                 android:layout_gravity="bottom"
                 android:background="@drawable/desvanecer_panel" />
 

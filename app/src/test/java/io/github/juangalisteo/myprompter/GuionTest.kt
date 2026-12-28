@@ -83,8 +83,10 @@ class GuionTest {
         fun rojas(texto: String) = palabrasConPeso(texto, 2).map { texto.substring(it) }
         assertEquals(listOf("conciencia", "pensamientos"),
             rojas("La conciencia no se busca fuera. Cuando observas tus pensamientos, despiertas. Mira detenidamente."))
-        assertEquals(listOf("pregunta"), rojas("Vivimos un cambio de era.\nLa pregunta es otra."))
-        assertEquals(emptyList<String>(), rojas("Hola"))
+        assertEquals(listOf("cambio", "pregunta"), rojas("Vivimos un cambio de era.\nLa pregunta es otra."))
+        assertEquals(listOf("rojo"), rojas("Va en rojo."))
+        assertEquals(listOf("Hola"), rojas("Hola"))
+        assertEquals(emptyList<String>(), rojas("Es para que no."))
         assertEquals(emptyList<String>(), rojas(""))
         assertEquals(listOf(0, 1, 60), listOf(0, 1, 150).map { segundosGuion("hola ".repeat(it)) })
     }
