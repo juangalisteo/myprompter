@@ -417,7 +417,7 @@ class RecorridoTest {
             ver("pestanaHechos").click()
             Thread.sleep(900)
         }
-        hay("Vídeo 14")
+        hay("Vídeo 1")
         foto("20_llena_$letra")
 
         // El menú de la tarjeta de más abajo tiene que verse entero.
@@ -431,7 +431,7 @@ class RecorridoTest {
         Thread.sleep(500)
 
         // Deslizar un poco: se ve la papelera. Tocarla elimina, y se puede deshacer.
-        hay("Vídeo 14")
+        hay("Vídeo 1")
         val ficha = ver("deslizable").visibleBounds
         val alto = ficha.top + 150
         movil.swipe(ficha.right - 60, alto, ficha.right - 280, alto, 40)
@@ -441,7 +441,7 @@ class RecorridoTest {
         hay(texto(R.string.guion_eliminado))
         assertEquals(13, BaseDatos.de(app).listar().size)
         hay(texto(R.string.deshacer)).click()
-        hay("Vídeo 14")
+        hay("Vídeo 1")
         assertEquals(14, BaseDatos.de(app).listar().size)
 
         // Deslizar del todo: se elimina al soltar.
@@ -452,7 +452,7 @@ class RecorridoTest {
         // La lista sigue subiendo, y la pestaña no ha cambiado.
         repeat(4) { movil.swipe(300, 2000, 300, 1000, 20) }
         Thread.sleep(800)
-        hay("Vídeo 1")
+        hay("Vídeo 14")
         assertTrue(ver(if (hechos) "pestanaHechos" else "pestanaPendientes").isSelected)
     }
 

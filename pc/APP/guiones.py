@@ -48,20 +48,26 @@ def abrir(ruta):
     return datos.decode("utf-8", "replace")
 
 
+def creado(datos):
+    """Cuándo se creó, para que un guion no cambie de sitio al corregirlo."""
+    return min(getattr(datos, "st_birthtime", datos.st_mtime), datos.st_mtime)
+
+
 def listar(carpeta):
-    """Los guiones de la carpeta, el más reciente primero, como en el móvil."""
+    """Los guiones de la carpeta: MyPrompter.md primero y después por fecha, del más antiguo al más nuevo."""
     encontrados = []
     for ruta in Path(carpeta).glob("*"):
         try:
             if ruta.suffix.lower() != ".md" or not ruta.is_file():
                 continue
             titulo, texto = separar(abrir(ruta), ruta.stem)
-            fecha = ruta.stat().st_mtime
+            datos = ruta.stat()
         except OSError:
             continue  # Se está guardando o borrando ahora mismo.
         huella = hashlib.sha256(f"{titulo}\0{texto}".encode()).hexdigest()[:16]
-        encontrados.append(dict(archivo=ruta.name, titulo=titulo, texto=texto, huella=huella, fecha=fecha))
-    return sorted(encontrados, key=lambda g: (-g["fecha"], g["archivo"]))
+        encontrados.append(dict(archivo=ruta.name, titulo=titulo, texto=texto, huella=huella,
+                                fecha=datos.st_mtime, creado=creado(datos)))
+    return sorted(encontrados, key=lambda g: (g["archivo"] != "MyPrompter.md", g["creado"], g["archivo"]))
 
 
 def leer(ruta):
@@ -89,7 +95,5 @@ def guardar(carpeta, archivo, titulo, texto):
     texto = texto.replace("\r\n", "\n").strip()
     titulo = " ".join(titulo.split()) or " ".join(limpiar(texto).split()[:5])
     ruta = Path(carpeta) / archivo if archivo else nombre_libre(carpeta, titulo)
-    medias = ruta.with_name(ruta.name + ".nuevo")
-    medias.write_text(f"# {titulo}\n\n{texto}\n", "utf-8")
-    medias.replace(ruta)
+    ruta.write_text(f"# {titulo}\n\n{texto}\n", "utf-8")
     return ruta.name

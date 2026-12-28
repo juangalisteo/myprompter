@@ -52,7 +52,8 @@ class BaseDatos private constructor(private val context: Context) :
     fun textoEjemplo(): String = context.resources.openRawResource(R.raw.guion_ejemplo)
         .bufferedReader().use { it.readText().trim() }
 
-    fun listar(): List<Guion> = consultar(null, null)
+    /** Primero #MyPrompter y después los demás, del más antiguo al más nuevo. */
+    fun listar(): List<Guion> = consultar(null, null).sortedBy { it.titulo != nombreEjemplo() }
 
     fun buscar(id: Long): Guion? = consultar("id = ?", arrayOf(id.toString())).firstOrNull()
 
@@ -149,7 +150,7 @@ class BaseDatos private constructor(private val context: Context) :
     private fun consultar(filtro: String?, datos: Array<String>?): List<Guion> {
         val columnas = arrayOf("id", "titulo", "texto", "segundos", "hecho", "archivo", "huella")
         val lista = mutableListOf<Guion>()
-        readableDatabase.query("guiones", columnas, filtro, datos, null, null, "id DESC").use { c ->
+        readableDatabase.query("guiones", columnas, filtro, datos, null, null, "id").use { c ->
             while (c.moveToNext()) {
                 lista += Guion(
                     id = c.getLong(0),

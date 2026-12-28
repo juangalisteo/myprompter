@@ -57,7 +57,8 @@ with sync_playwright() as pw:
     nuevo = raiz / "GUIONES" / "¿Qué ha dicho.md"
     assert nuevo.read_text("utf-8") == "# ¿Qué ha dicho?\n\nMañana por la **noche**\nveremos One Piece.\n"
     # Cambiarlo: no se pierden las marcas y avisa si se sale sin guardar.
-    p.locator(".guiones .tapa").first.click()
+    assert p.locator(".guiones .pie b").all_inner_texts() == ["#MyPrompter", "¿Qué ha dicho?"]
+    p.locator(".guiones .tapa").nth(1).click()
     assert "**noche**" in p.input_value("#ed-texto")
     p.fill("#ed-texto", "La conciencia no se busca fuera: se despierta dentro. Cuando observas tus pensamientos sin pelearte con ellos, descubres que tú no eres el ruido, sino quien lo escucha.")
     p.keyboard.press("Escape")

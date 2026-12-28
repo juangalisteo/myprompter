@@ -104,7 +104,7 @@ class Ventana:
             except OSError:
                 pass
         return dict(movil=movil, codigo=c.codigo, velocidad=self.ajustes.leer("velocidad", 0),
-                    guiones=guiones.listar(c.carpeta_guiones), videos=sorted(videos, key=lambda v: -v["fecha"]))
+                    guiones=guiones.listar(c.carpeta_guiones), videos=sorted(videos, key=lambda v: v["fecha"]))
 
     def tocar_movil(self):
         """Enseña el código, para unir otro móvil, o lo quita."""
