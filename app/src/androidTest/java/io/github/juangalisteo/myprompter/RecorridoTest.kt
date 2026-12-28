@@ -414,7 +414,7 @@ class RecorridoTest {
 
     private fun listaLlena(hechos: Boolean) {
         val letra = if (hechos) "hechos" else "grabar"
-        for (n in 1..14) {
+        for (n in 1..30) {
             BaseDatos.de(app).guardar(Guion(titulo = "Vídeo $n", texto = "Texto $n", hecho = hechos))
         }
         abrirApp()
@@ -444,20 +444,28 @@ class RecorridoTest {
         foto("22_papelera_$letra")
         movil.click(ficha.right - 80, alto)
         hay(texto(R.string.guion_eliminado))
-        assertEquals(13, BaseDatos.de(app).listar().size)
+        assertEquals(29, BaseDatos.de(app).listar().size)
         hay(texto(R.string.deshacer)).click()
         hay("Vídeo 1")
-        assertEquals(14, BaseDatos.de(app).listar().size)
+        assertEquals(30, BaseDatos.de(app).listar().size)
 
         // Deslizar del todo: se elimina al soltar.
         movil.swipe(ficha.right - 15, alto, ficha.left + 15, alto, 40)
         hay(texto(R.string.guion_eliminado))
-        assertEquals(13, BaseDatos.de(app).listar().size)
+        assertEquals(29, BaseDatos.de(app).listar().size)
 
         // La lista sigue subiendo, y la pestaña no ha cambiado.
-        repeat(4) { movil.swipe(300, 2000, 300, 1000, 20) }
-        Thread.sleep(800)
-        hay("Vídeo 14")
+        repeat(9) { movil.swipe(300, 1700, 300, 700, 15) }
+        Thread.sleep(1200)
+        foto("23_abajo_$letra")
+        // El último se ve entero, por encima del botón «Vídeo».
+        val ultimo = hay("Vídeo 30").visibleBounds
+        assertTrue("«Vídeo» tapa el último guion", ultimo.bottom < ver("nuevo").visibleBounds.top)
+        assertFalse(movil.hasObject(By.text("Vídeo 2")))
+        // Y se vuelve arriba del todo.
+        repeat(9) { movil.swipe(300, 700, 300, 1700, 15) }
+        Thread.sleep(1200)
+        hay("Vídeo 2")
         assertTrue(ver(if (hechos) "pestanaHechos" else "pestanaPendientes").isSelected)
     }
 
