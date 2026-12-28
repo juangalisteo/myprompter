@@ -28,12 +28,14 @@ nav button:hover { color: var(--texto); background: var(--panel); }
 nav button[aria-current] { color: #fff; background: var(--control); }
 nav .abajo { margin-top: auto; }
 .punto { width: 8px; height: 8px; margin: 0 5px; border-radius: 50%; background: #8e8e93; }
-#movil { font-variant-numeric: tabular-nums; }
+/* En la otra esquina, enfrente de «Carpeta». */
+#movil { position: fixed; right: 28px; bottom: 18px; z-index: 4; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 15px 0 10px; border-radius: 18px; background: var(--control); box-shadow: 0 6px 20px rgb(0 0 0 / .4); font-size: 13.5px; font-weight: 500; color: var(--suave); font-variant-numeric: tabular-nums; }
+#movil:hover { color: var(--texto); background: var(--encima); }
 #movil.si .punto { background: var(--verde); }
 #movil.codigo { color: var(--texto); }
 #movil.codigo .punto { background: var(--acento); }
 
-main { overflow-y: auto; padding: 18px 28px 48px 16px; }
+main { overflow-y: auto; padding: 18px 28px 72px 16px; }
 main h2 { margin: 32px 0 14px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
 main > h2:first-child { margin-top: 10px; }
 .portada { position: relative; display: flex; align-items: center; gap: 22px; width: 100%; height: 188px; padding: 0 38px; overflow: hidden; border-radius: 20px; background: linear-gradient(180deg, #ff7f6c, #f95f4a); color: var(--tinta); text-align: left; }

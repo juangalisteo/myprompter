@@ -56,7 +56,7 @@ function pintar() {
     b.dataset.ver === ver ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
 
   el("carpeta").lastElementChild.textContent =
-    { guiones: "Carpeta de guiones", videos: "Carpeta de vídeos" }[ver] || "Carpeta";
+    { guiones: "Carpeta • Guiones", videos: "Carpeta • Vídeos" }[ver] || "Carpeta";
 
   // Solo se rehace si ha cambiado algo de lo que se ve.
   const ahora = JSON.stringify([ver, cual, estado.guiones, estado.videos, new Date().toDateString()]);

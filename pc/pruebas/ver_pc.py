@@ -125,7 +125,7 @@ with sync_playwright() as pw:
     p.click("[data-ver=videos]")
     abiertas = []
     modulo_ventana.abrir_carpeta = lambda cual: abiertas.append(cual.name)
-    for hoja, letras in (("videos", "Carpeta de vídeos"), ("guiones", "Carpeta de guiones"), ("inicio", "Carpeta")):
+    for hoja, letras in (("videos", "Carpeta • Vídeos"), ("guiones", "Carpeta • Guiones"), ("inicio", "Carpeta")):
         p.click(f"[data-ver={hoja}]")
         assert p.inner_text("#carpeta") == letras
         p.click("#carpeta")
