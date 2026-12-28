@@ -118,7 +118,8 @@ dialog::backdrop { background: rgb(5 5 6 / .82); backdrop-filter: blur(14px); }
 #rollo div { position: absolute; left: 0; right: 0; }
 #rollo .texto { top: calc(-13.4 * var(--u)); line-height: 1.5236; }
 #lector.contando .texto { opacity: .35; }
-.raya { display: flex; align-items: center; gap: calc(33 * var(--u)); }
+/* Centrada en el panel, aunque el texto vaya a la izquierda. */
+#rollo .raya { left: calc(-112 * var(--u)); display: flex; justify-content: center; align-items: center; gap: calc(33 * var(--u)); }
 .raya i { width: calc(229 * var(--u)); height: calc(13.2 * var(--u)); border-radius: 99px; background: var(--acento); }
 .raya i:nth-child(2) { width: calc(26.4 * var(--u)); height: calc(26.4 * var(--u)); }
 .velo { position: absolute; left: 0; right: 0; }
