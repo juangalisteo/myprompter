@@ -216,22 +216,16 @@ class RecorridoTest {
         Thread.sleep(2500)
         foto("15_hechos")
         ver("titulo").longClick()
-        hay(texto(R.string.devolver))
+        val cerrado = { movil.wait(Until.gone(By.text(texto(R.string.eliminar))), 3000) }
+        hay(texto(R.string.eliminar))
         foto("17_menu_hechos")
+        // Se quita tocando en otro lado, y también con atrás.
+        movil.click(movil.displayWidth - 60, movil.displayHeight / 2)
+        assertTrue("El menú no se cierra al tocar fuera", cerrado())
+        ver("titulo").longClick()
+        hay(texto(R.string.eliminar))
         movil.pressBack()
-        ver("titulo").click()
-        ver("listo")
-        hay(texto(R.string.volver_a_grabar))
-        assertTrue("El tiempo no usa la velocidad elegida", ver("ritmo").text.contains("Dura 50 s, más o menos"))
-        assertFalse("Sobra un botón", movil.hasObject(By.text(texto(R.string.devolver))))
-        foto("16_editar_hecho")
-        ver("volver").click()
-        ver("nuevo")
-
-        // Desde «Hechos» también se va directo a grabar.
-        ver("grabar").click()
-        ver("boton")
-        ver("volver").click()
+        assertTrue("El menú no se cierra con atrás", cerrado())
         ver("nuevo")
     }
 

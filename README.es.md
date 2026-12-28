@@ -70,7 +70,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | **Grabación** | Vertical, con la cámara frontal, sonido y hasta Full HD. |
 | **Revisión** | Ves la toma y decides: repetirla (flecha) o guardarla en la galería (disquete). |
 | **Pegar de un toque** | Un icono mete en el guion el texto que tengas copiado. |
-| **Menús al mantener pulsado** | En un guion: editar, copiar su texto, eliminarlo o devolverlo a Por grabar. En el texto: copiarlo entero, seleccionar un trozo o eliminarlo. |
+| **Menús al mantener pulsado** | En un guion: editar, copiar su texto o eliminarlo. En el texto: copiarlo entero, seleccionar un trozo o eliminarlo. |
 | **Deslizar para eliminar** | Desliza una tarjeta a la izquierda y aparece la papelera. Para cambiar de pestaña con el dedo, desliza por la zona libre. |
 | **Deshacer** | Al eliminar algo tienes unos segundos para recuperarlo. |
 | **Guion de ejemplo** | Con la lista vacía, toca el logo y se carga uno de un minuto para probar la app. |

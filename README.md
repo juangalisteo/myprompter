@@ -73,7 +73,7 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 | **Recording** | Vertical, with the front camera, sound and up to Full HD. |
 | **Review** | Watch the take and decide: repeat it (arrow) or save it to the gallery (floppy disk). |
 | **One-tap paste** | An icon adds the text you have copied to the script. |
-| **Press-and-hold menus** | On a script: edit it, copy its text, delete it or move it back to Por grabar. On the text: copy all of it, select a part or delete it. |
+| **Press-and-hold menus** | On a script: edit it, copy its text or delete it. On the text: copy all of it, select a part or delete it. |
 | **Swipe to delete** | Swipe a card to the left to reveal the bin. To switch tabs with your finger, swipe on the empty area. |
 | **Undo** | After deleting something you have a few seconds to get it back with **Deshacer** (undo). |
 | **Sample script** | When the list is empty, tap the logo to load a one-minute script and try the app. |

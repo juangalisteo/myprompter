@@ -23,6 +23,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - You no longer choose a length: it is worked out from the text.
 - Scripts go from oldest to newest, with **#MyPrompter** first.
 - The main button is now called **Vídeo** (video).
+- The menu of a script is now just edit, copy text and delete.
 
 ## [1.4.0] · 2026-12-27
 

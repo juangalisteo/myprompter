@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">MyPrompter</string>
     <string name="nuevo">Vídeo</string>
-    <string name="devuelto">Guion en «Por grabar»</string>
     <string name="grabar">Grabar</string>
     <string name="vacio">Aún no tienes guiones</string>
     <string name="volver">Volver</string>
@@ -36,7 +35,6 @@
     <string name="pegar">Pegar el guion copiado</string>
     <string name="nada_copiado">No tienes ningún texto copiado.</string>
     <string name="listo">Guardar</string>
-    <string name="devolver">Volver a «Por grabar»</string>
     <string name="volver_a_grabar">Volver a grabar</string>
     <string name="falta_texto_guardar">Escribe el texto del guion antes de guardar.</string>
     <string name="guion_vacio">Guion vacío</string>

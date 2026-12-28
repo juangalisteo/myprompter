@@ -22,7 +22,8 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
 - La duración ya no se elige: se calcula sola con el texto.
 - La lista va del guion más antiguo al más nuevo, con **#MyPrompter** el primero.
-- El botón principal se llama **Vídeo**.
+- El botón principal se llama **Vídeo** y sigue abajo, a mano del pulgar.
+- El menú de un guion queda en editar, copiar texto y eliminar.
 
 ## [1.4.0] · 27-12-2026
 

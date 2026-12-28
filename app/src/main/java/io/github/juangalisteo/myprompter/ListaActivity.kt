@@ -267,7 +267,7 @@ class ListaActivity : ComponentActivity() {
     // --- Acciones ---
 
     private fun menuGuion(tarjeta: View, guion: Guion) {
-        val opciones = mutableListOf(
+        val opciones = listOf(
             Opcion(R.string.editar, R.drawable.ic_editar) {
                 abrir(EditarActivity::class.java, guion.id)
             },
@@ -275,20 +275,8 @@ class ListaActivity : ComponentActivity() {
                 copiarTexto(guion.texto)
                 mostrarAviso(R.string.copiado)
             },
+            Opcion(R.string.eliminar, R.drawable.ic_papelera, peligro = true) { eliminar(guion) },
         )
-        if (guion.hecho) {
-            opciones += Opcion(R.string.devolver, R.drawable.ic_devolver) {
-                BaseDatos.de(this).guardar(guion.copy(hecho = false))
-                refrescar()
-                mostrarAviso(R.string.devuelto) {
-                    BaseDatos.de(this).guardar(guion)
-                    refrescar()
-                }
-            }
-        }
-        opciones += Opcion(R.string.eliminar, R.drawable.ic_papelera, peligro = true) {
-            eliminar(guion)
-        }
         mostrarMenu(tarjeta, opciones)
     }
 
