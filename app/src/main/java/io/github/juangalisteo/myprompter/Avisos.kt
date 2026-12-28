@@ -12,7 +12,7 @@ import android.graphics.Rect
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
@@ -126,12 +126,14 @@ fun Activity.preguntar(
         setText(si)
         setOnClickListener { ventana.dismiss(); alSi() }
     }
-    // Si hay algo que escribir, el teclado sale solo.
-    if (dentro != null) {
-        ventana.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-    }
     ventana.show()
-    dentro?.requestFocus()
+    // Si hay algo que escribir, el teclado sale solo en cuanto la ventana está lista.
+    dentro?.apply {
+        requestFocus()
+        viewTreeObserver.addOnWindowFocusChangeListener { lista ->
+            if (lista) post { getSystemService(InputMethodManager::class.java).showSoftInput(this, 0) }
+        }
+    }
     // El fondo de las ventanas deja 24 dp a cada lado.
     val ancho = (240 + 48) * resources.displayMetrics.density
     ventana.window?.setLayout(ancho.toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
