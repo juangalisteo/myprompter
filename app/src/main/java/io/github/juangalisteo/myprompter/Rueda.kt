@@ -27,9 +27,10 @@ class Rueda @JvmOverloads constructor(context: Context, atributos: AttributeSet?
         layoutManager = LinearLayoutManager(context)
         overScrollMode = OVER_SCROLL_NEVER
         clipToPadding = false
-        // Que no le quite el sitio al número que se está escribiendo.
+        // Ni ella ni sus números le quitan el turno al que se está escribiendo.
         isFocusable = false
         isFocusableInTouchMode = false
+        descendantFocusability = FOCUS_BLOCK_DESCENDANTS
         setPadding(0, alto, 0, alto)
         // Al soltar se queda siempre en un número entero.
         LinearSnapHelper().attachToRecyclerView(this)

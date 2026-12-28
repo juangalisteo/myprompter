@@ -223,7 +223,7 @@ class RecorridoTest {
             if (vez < 2) {
                 movil.click(ver("minutos").visibleBounds.centerX(), ver("minutos").visibleBounds.centerY())
                 Thread.sleep(600)
-                ver("minutosEscritos")
+                assertEquals("20", ver("minutosEscritos").text)
             }
         }
         Thread.sleep(500)
