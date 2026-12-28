@@ -41,6 +41,10 @@ jobs:
           # Sale la ventana, sin barras, y al cerrarla se cierra también el programa.
           python -c "import sys; sys.path.insert(0, 'pc/APP'); import ventana; h = ventana.ventanas_de_windows(); print('Ventanas:', h); sys.exit(len(h) != 1)"
           if ($LASTEXITCODE) { exit 1 }
+          # Una foto de la ventana de verdad, con su barra.
+          New-Item -ItemType Directory -Force salida | Out-Null
+          python -m pip install --quiet pillow
+          python -c "import sys, ctypes; ctypes.windll.user32.SetProcessDPIAware(); from PIL import ImageGrab; ImageGrab.grab().save('salida/0_windows.png')"
           python pc/pruebas/ver_carpeta.py
           if ($LASTEXITCODE) { exit 1 }
           Get-Process msedge | Stop-Process -Force -ErrorAction SilentlyContinue

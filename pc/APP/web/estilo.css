@@ -20,9 +20,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 
 .app { height: 100%; display: grid; grid-template-columns: 212px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 nav { display: flex; flex-direction: column; gap: 2px; padding: 18px 12px; }
-.marca { display: flex; align-items: center; gap: 10px; padding: 0 9px 18px; font-size: 15px; letter-spacing: -.015em; }
+.marca { display: flex; align-items: center; gap: 9px; padding: 0 11px 16px; color: #7d7d84; font-size: 14px; letter-spacing: -.01em; }
 .marca b { font-weight: 600; }
-.marca img { width: 26px; }
+.marca svg { stroke-width: 2.3; }
+.marca circle { fill: currentColor; stroke: none; }
 nav button { display: flex; align-items: center; gap: 11px; height: 36px; padding: 0 11px; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: var(--suave); }
 nav button:hover { color: var(--texto); background: var(--panel); }
 nav button[aria-current] { color: #fff; background: var(--control); }

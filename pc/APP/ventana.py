@@ -355,6 +355,10 @@ def traer_carpeta(nombre, antes):
             return
 
 
+# El título de la página, que no se ve: la barra de la ventana se queda limpia.
+SIN_TITULO = "\u200e"
+
+
 def buscar_ventanas(clase):
     """Las ventanas a la vista de esa clase, con su título."""
     import ctypes
@@ -379,7 +383,7 @@ def buscar_ventanas(clase):
 
 def ventanas_de_windows():
     """Las ventanas de MyPrompter que hay abiertas."""
-    return [cual for cual, titulo in buscar_ventanas("Chrome_WidgetWin_1") if titulo == "MyPrompter"]
+    return [cual for cual, titulo in buscar_ventanas("Chrome_WidgetWin_1") if titulo in ("MyPrompter", SIN_TITULO)]
 
 
 def poner_delante(cual):
@@ -414,7 +418,7 @@ def al_frente():
 
 
 def cuidar_icono():
-    """Edge agranda el icono pequeño de la página y sale borroso: aquí se le da el bueno."""
+    """El icono y el nombre de la barra de tareas: los de la página van vacíos."""
     if not WINDOWS:
         return
     try:
@@ -428,8 +432,10 @@ def cuidar_icono():
                                              ctypes.POINTER(ctypes.c_size_t)]
         iconos = [(cual, user.LoadImageW(None, str(APP / "myprompter.ico"), 1, lado, lado, 0x10))
                   for cual, lado in ((1, 48), (0, 24))]
+        nombre = ctypes.cast(ctypes.create_unicode_buffer("MyPrompter"), ctypes.c_void_p).value
         while True:
             for ventana in ventanas_de_windows():
+                user.SendMessageTimeoutW(ventana, 0x0C, 0, nombre, 2, 500, ctypes.byref(ctypes.c_size_t()))
                 for cual, icono in iconos:
                     ahora = ctypes.c_size_t()
                     user.SendMessageTimeoutW(ventana, 0x7F, cual, 0, 2, 500, ctypes.byref(ahora))
