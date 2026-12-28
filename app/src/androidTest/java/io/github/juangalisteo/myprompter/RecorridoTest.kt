@@ -211,7 +211,11 @@ class RecorridoTest {
         Thread.sleep(3000)
         foto("13_grabando")
         assertFalse("Velocidad debería estar escondida", movil.hasObject(By.res(app.packageName, "velocidad")))
-        assertNotNull(movil.findObject(By.res(app.packageName, "reloj")))
+        // El tiempo, arriba a la derecha y sin pisar el texto; el botón, a mano.
+        val sitioReloj = ver("reloj").visibleBounds
+        assertTrue("El tiempo no está arriba a la derecha", sitioReloj.left > movil.displayWidth * 2 / 3)
+        assertTrue("El tiempo pisa el texto", sitioReloj.bottom <= ver("ventana").visibleBounds.top)
+        assertTrue("El botón está muy abajo", ver("boton").visibleBounds.bottom < movil.displayHeight - 280)
         val marcado = ver("reloj").text.split(":").let { it[0].toInt() * 60 + it[1].toInt() }
         assertTrue("El reloj no corre", marcado > 0)
         assertFalse("Volver debería estar escondido", movil.hasObject(By.res(app.packageName, "volver")))

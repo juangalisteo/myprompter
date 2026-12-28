@@ -547,7 +547,8 @@ class GrabarActivity : ComponentActivity() {
     /** El panel llega hasta arriba, y el texto empieza justo debajo del objetivo de la cámara. */
     private fun colocarPanel() {
         val panel = findViewById<View>(R.id.panel)
-        val aire = (12 * resources.displayMetrics.density).toInt()
+        val tiempo = findViewById<View>(R.id.tiempo)
+        val aire = (26 * resources.displayMetrics.density).toInt()
         camara.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             val objetivo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 window.decorView.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0
@@ -555,7 +556,11 @@ class GrabarActivity : ComponentActivity() {
                 0
             }
             val sitio = maxOf(objetivo, aire)
-            if (panel.paddingTop != sitio) panel.post { panel.setPadding(0, sitio, 0, 0) }
+            if (panel.paddingTop != sitio) panel.post {
+                panel.setPadding(0, sitio, 0, 0)
+                // El tiempo cabe en esa franja, así que nunca pisa el texto.
+                tiempo.layoutParams = tiempo.layoutParams.apply { height = sitio }
+            }
         }
     }
 
