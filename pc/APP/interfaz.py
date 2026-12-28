@@ -4,6 +4,7 @@ Proyecto:  MyPrompter (https://github.com/juangalisteo/myprompter)
 Copyright (C) 2026 Juan Bautista Galisteo Marqués y juanmacasado. Licencia GPL-3.0 o posterior.
 """
 import hashlib
+import os
 import subprocess
 import sys
 import threading
@@ -60,11 +61,18 @@ def poner_en_el_escritorio():
         return
     try:
         dibujo = hashlib.md5((APP / "myprompter.ico").read_bytes()).hexdigest()[:6]
-        if not (APP / f"icono_{dibujo}.ico").exists():
-            subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                            str(APP / "crear_acceso_directo.ps1")], stdin=subprocess.DEVNULL,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           creationflags=subprocess.CREATE_NO_WINDOW, timeout=60)
+        icono = APP / f"icono_{dibujo}.ico"
+        if icono.exists():
+            return
+        # Sin esta variable, PowerShell busca sus piezas donde las tiene de fábrica.
+        entorno = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+        hecho = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                                str(APP / "crear_acceso_directo.ps1")], env=entorno, stdin=subprocess.DEVNULL,
+                               capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW, timeout=60)
+        if hecho.returncode:
+            icono.unlink(missing_ok=True)  # Se vuelve a probar la próxima vez.
+            with open(APP / "errores.log", "a", encoding="utf-8") as archivo:
+                archivo.write(time.strftime("%Y-%m-%d %H:%M:%S\n") + hecho.stderr.decode("utf-8", "replace") + "\n")
     except (OSError, subprocess.SubprocessError):
         pass  # Sin icono, el programa funciona igual.
 
