@@ -17,8 +17,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Swipe a card to the left to reveal the bin; swipe it more than halfway to delete it.
 - Automated tests on a virtual phone before each APK is published.
 - During the countdown, the 1 flashes red when the camera starts recording, a third of a second after it appears. The text starts a second and a half later.
-- Speed button on the recording screen: **1×**, slow (arrows down) and fast (arrows up). It is remembered, and the length of the script is worked out from it.
-- Red line below the last line of the script, to show that it has finished.
+- Speed button on the recording screen: **1×**, slow (red border) and fast (green border), with a speedometer. It is remembered, and the length of the script is worked out from it.
+- Red line with a dot in the middle, below the last line of the script, to show that it has finished.
 - Notice with **Deshacer** (undo) after deleting a script or its text, instead of asking every time.
 
 ### Changed

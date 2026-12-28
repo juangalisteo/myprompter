@@ -423,7 +423,7 @@ class GrabarActivity : ComponentActivity() {
 
     // --- Texto ---
 
-    /** 1× si es la normal; flechas arriba y borde verde si va rápido; abajo y rojo si va lento. */
+    /** 1× si es la normal; si no, un velocímetro: borde verde si va rápido y rojo si va lento. */
     private fun pintarVelocidad() {
         botonVelocidad.text = if (velocidad.icono == null) "1×" else ""
         botonVelocidad.foreground = velocidad.icono?.let { getDrawable(it) }
@@ -466,7 +466,7 @@ class GrabarActivity : ComponentActivity() {
         val lineas = texto.layout ?: return
         val ultima = lineas.lineCount - 1
         val base = lineas.getLineBaseline(ultima) + texto.paint.descent()
-        sitioRaya = margen + base + 22 * densidad
+        sitioRaya = margen + base + 19 * densidad
         moverTexto(texto.translationY)
     }
 

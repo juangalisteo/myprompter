@@ -250,7 +250,6 @@ class RecorridoTest {
             val raya = pantalla.findViewById<View>(R.id.raya)
             val marca = pantalla.findViewById<View>(R.id.marca)
             val panel = pantalla.findViewById<View>(R.id.panel)
-            assertEquals("Grosor de la raya", marca.width, raya.height)
             assertTrue("La raya no está debajo de la última línea", raya.y >= marca.y + marca.height * 0.8f)
             assertTrue("La raya no se ve", raya.y + raya.height < panel.height)
             assertEquals("Largo de la raya", 244f, raya.width / app.resources.displayMetrics.density, 1f)

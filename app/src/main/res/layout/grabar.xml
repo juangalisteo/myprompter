@@ -46,7 +46,7 @@
             <View
                 android:id="@+id/raya"
                 android:layout_width="244dp"
-                android:layout_height="6dp"
+                android:layout_height="12dp"
                 android:layout_gravity="top|center_horizontal"
                 android:background="@drawable/raya" />
 
