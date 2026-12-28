@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El punto del PC: el color se lo pone la lista. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="10dp"
+    android:height="10dp"
+    android:viewportWidth="10"
+    android:viewportHeight="10">
+    <group
+        android:name="bola"
+        android:pivotX="5"
+        android:pivotY="5">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M0.2,5a4.8,4.8 0,1 0,9.6 0a4.8,4.8 0,1 0,-9.6 0" />
+    </group>
+</vector>

@@ -34,10 +34,10 @@
         <!-- El PC: verde si está conectado y gris si no. -->
         <View
             android:id="@+id/puntoPc"
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/punto" />
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginEnd="5dp"
+            android:background="@drawable/bola_pc_late" />
 
         <TextView
             android:id="@+id/textoPc"

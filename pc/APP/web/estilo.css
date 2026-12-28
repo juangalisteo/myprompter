@@ -27,7 +27,8 @@ nav button { display: flex; align-items: center; gap: 11px; height: 36px; paddin
 nav button:hover { color: var(--texto); background: var(--panel); }
 nav button[aria-current] { color: #fff; background: var(--control); }
 nav .abajo { margin-top: auto; }
-.punto { width: 8px; height: 8px; margin: 0 5px; border-radius: 50%; background: #8e8e93; }
+.punto { width: 8px; height: 8px; margin: 0 5px; border-radius: 50%; background: #8e8e93; animation: latido .9s cubic-bezier(.4, 0, .2, 1) infinite alternate; }
+@keyframes latido { from { transform: scale(1.2); } to { transform: scale(.72); } }
 /* En la otra esquina, enfrente de «Carpeta». */
 #movil { position: fixed; right: 28px; bottom: 18px; z-index: 4; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 15px 0 10px; border-radius: 18px; background: var(--control); box-shadow: 0 6px 20px rgb(0 0 0 / .4); font-size: 13.5px; font-weight: 500; color: var(--suave); font-variant-numeric: tabular-nums; }
 #movil:hover { color: var(--texto); background: var(--encima); }

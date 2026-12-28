@@ -20,6 +20,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - While recording, a small timer sits at the top right, by the camera, and the buttons are higher up.
 - Pause button while recording, above the stop button: it pauses only the text and carries on from there. The video and the timer keep going.
 - The teleprompter can be moved around the screen while recording: turn it on beforehand, on the script screen, with the four-arrow icon.
+- The red dot on each script and the PC dot pulse slowly.
 - Icons on the save and repeat buttons.
 - New main screen, matching the PC one: scripts as cards, with the start of the text and how long they take.
 
