@@ -318,6 +318,13 @@ class RecorridoTest {
         val guardar = ver("guardar", 20000)
         Thread.sleep(1500)
         foto("14_revision")
+        // Atrás pregunta antes de perder el vídeo; con «Cancelar» sigue ahí.
+        movil.pressBack()
+        hay(texto(R.string.descartar_pregunta))
+        Thread.sleep(500)
+        foto("16_descartar")
+        hay(texto(R.string.cancelar)).click()
+        ver("guardar")
         comprobarToma(marcado + 20, tope + 1.5)
         assertTrue("La barra del móvil tapa Guardar", guardar.visibleBounds.bottom < movil.displayHeight - 130)
         comprobarSegundoPlano()
@@ -443,6 +450,8 @@ class RecorridoTest {
         ver("codigo").text = "000000"
         hay(texto(R.string.aceptar)).click()
         hay(texto(R.string.codigo_mal), 10000)
+        Thread.sleep(800)
+        foto("30_codigo_mal")
         ver("codigo").text = "123456"
         hay(texto(R.string.aceptar)).click()
 

@@ -3,7 +3,6 @@ package io.github.juangalisteo.myprompter
 import android.Manifest
 import android.animation.ArgbEvaluator
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -21,7 +20,6 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.MediaController
 import android.widget.TextView
-import android.widget.Toast
 import android.widget.VideoView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -125,7 +123,7 @@ class GrabarActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val encontrado = BaseDatos.de(this).buscar(intent.getLongExtra("id", 0))
         if (encontrado == null || contarPalabras(encontrado.texto) == 0) {
-            Toast.makeText(this, R.string.falta_texto, Toast.LENGTH_SHORT).show()
+            ListaActivity.avisoPendiente = R.string.falta_texto
             finish()
             return
         }
@@ -258,15 +256,10 @@ class GrabarActivity : ComponentActivity() {
     }
 
     private fun avisarPermisos() {
-        AlertDialog.Builder(this)
-            .setMessage(R.string.permisos)
-            .setCancelable(false)
-            .setNegativeButton(R.string.volver) { _, _ -> finish() }
-            .setPositiveButton(R.string.abrir_ajustes) { _, _ ->
-                val app = Uri.fromParts("package", packageName, null)
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
-            }
-            .show()
+        preguntar(R.string.permisos, no = R.string.volver, si = R.string.abrir_ajustes, alNo = { finish() }) {
+            val app = Uri.fromParts("package", packageName, null)
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
+        }.setCancelable(false)
     }
 
     // --- Cámara ---
@@ -279,7 +272,7 @@ class GrabarActivity : ComponentActivity() {
                 proveedor = futuro.get()
                 encenderCamara()
             } catch (e: Exception) {
-                avisar(R.string.sin_camara)
+                mostrarAviso(R.string.sin_camara)
             }
         }, ContextCompat.getMainExecutor(this))
     }
@@ -309,7 +302,7 @@ class GrabarActivity : ComponentActivity() {
             boton.isEnabled = true
         } catch (e: Exception) {
             boton.isEnabled = false
-            avisar(R.string.sin_camara)
+            mostrarAviso(R.string.sin_camara)
         }
     }
 
@@ -433,7 +426,7 @@ class GrabarActivity : ComponentActivity() {
                 .withAudioEnabled()
                 .start(ContextCompat.getMainExecutor(this)) { alGrabar(it) }
         } catch (e: Exception) {
-            avisar(R.string.error_grabar)
+            mostrarAviso(R.string.error_grabar)
             volverAEspera()
         }
     }
@@ -449,7 +442,7 @@ class GrabarActivity : ComponentActivity() {
                     // Se paró antes de que arrancara el texto: no hay toma que revisar.
                     toma?.delete()
                     toma = null
-                    if (!cancelada) avisar(R.string.error_grabar)
+                    if (!cancelada) mostrarAviso(R.string.error_grabar)
                     volverAEspera()
                     return
                 }
@@ -462,7 +455,7 @@ class GrabarActivity : ComponentActivity() {
                 if (aprovechable && archivo != null && archivo.length() > 0) {
                     revisar(archivo)
                 } else {
-                    avisar(R.string.error_grabar)
+                    mostrarAviso(R.string.error_grabar)
                     volverAEspera()
                 }
             }
@@ -611,7 +604,7 @@ class GrabarActivity : ComponentActivity() {
         mandos.setAnchorView(video)
         video.setMediaController(mandos)
         video.setOnErrorListener { _, _, _ ->
-            avisar(R.string.error_grabar)
+            mostrarAviso(R.string.error_grabar)
             true
         }
         reanudarVideo = false
@@ -664,7 +657,7 @@ class GrabarActivity : ComponentActivity() {
                     estado = Estado.REVISION
                     botonGuardar.text = ""
                     botonGuardar.foreground = disquete
-                    avisar(R.string.error_guardar)
+                    mostrarAviso(R.string.error_guardar)
                 }
             }
         }
@@ -672,11 +665,7 @@ class GrabarActivity : ComponentActivity() {
 
     private fun preguntarDescartar(accion: () -> Unit) {
         if (estado != Estado.REVISION) return
-        AlertDialog.Builder(this)
-            .setMessage(R.string.descartar_pregunta)
-            .setNegativeButton(R.string.cancelar, null)
-            .setPositiveButton(R.string.descartar) { _, _ -> accion() }
-            .show()
+        preguntar(R.string.descartar_pregunta, no = R.string.cancelar, si = R.string.descartar, alSi = accion)
     }
 
     private fun atras() {
@@ -693,8 +682,4 @@ class GrabarActivity : ComponentActivity() {
     }
 
     private fun carpetaTomas() = File(noBackupFilesDir, "tomas").apply { mkdirs() }
-
-    private fun avisar(mensaje: Int) {
-        Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
-    }
 }

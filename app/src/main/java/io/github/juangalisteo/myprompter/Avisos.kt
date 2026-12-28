@@ -1,6 +1,7 @@
 package io.github.juangalisteo.myprompter
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -105,7 +106,30 @@ fun Activity.mostrarAviso(texto: Int, deshacer: (() -> Unit)? = null) {
     pantalla.addView(aviso)
     aviso.alpha = 0f
     aviso.animate().alpha(1f).duration = 150
-    aviso.postDelayed({ pantalla.removeView(aviso) }, if (deshacer == null) 2000L else 5000L)
+    aviso.postDelayed({ pantalla.removeView(aviso) }, if (deshacer == null && getString(texto).length < 40) 2000L else 5000L)
+}
+
+/** Ventana con una pregunta y dos botones. Con [dentro], algo más que rellenar entre medias. */
+fun Activity.preguntar(
+    pregunta: Int, no: Int, si: Int, dentro: View? = null, alNo: () -> Unit = {}, alSi: () -> Unit,
+): AlertDialog {
+    val caja = layoutInflater.inflate(R.layout.pregunta, null)
+    caja.findViewById<TextView>(R.id.pregunta).setText(pregunta)
+    dentro?.let { caja.findViewById<ViewGroup>(R.id.hueco).addView(it) }
+    val ventana = AlertDialog.Builder(this).setView(caja).create()
+    caja.findViewById<TextView>(R.id.no).apply {
+        setText(no)
+        setOnClickListener { ventana.dismiss(); alNo() }
+    }
+    caja.findViewById<TextView>(R.id.si).apply {
+        setText(si)
+        setOnClickListener { ventana.dismiss(); alSi() }
+    }
+    ventana.show()
+    // El fondo de las ventanas deja 24 dp a cada lado.
+    val ancho = (240 + 48) * resources.displayMetrics.density
+    ventana.window?.setLayout(ancho.toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+    return ventana
 }
 
 fun Context.copiarTexto(texto: String) {

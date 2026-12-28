@@ -18,6 +18,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
         android:accessibilityLiveRegion="polite"
         android:fontFamily="@font/geist"
         android:textColor="@color/texto"

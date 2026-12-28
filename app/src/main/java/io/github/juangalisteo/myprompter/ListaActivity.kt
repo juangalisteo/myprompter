@@ -1,6 +1,5 @@
 package io.github.juangalisteo.myprompter
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.drawable.Animatable
@@ -127,29 +126,31 @@ class ListaActivity : ComponentActivity() {
     /** Solo la primera vez: el código que sale en la ventana del PC. */
     private fun pedirCodigo(otraVez: Boolean) {
         if (isFinishing) return
+        val densidad = resources.displayMetrics.density
         val codigo = EditText(this).apply {
             id = R.id.codigo
             inputType = InputType.TYPE_CLASS_NUMBER
             filters = arrayOf(InputFilter.LengthFilter(6))
             gravity = Gravity.CENTER
-            textSize = 28f
+            textSize = 24f
             letterSpacing = .2f
+            typeface = resources.getFont(R.font.geist_semi)
+            setBackgroundResource(R.drawable.fondo_rueda)
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, (52 * densidad).toInt()
+            ).apply { bottomMargin = (14 * densidad).toInt() }
         }
-        val margen = (24 * resources.displayMetrics.density).toInt()
-        val hueco = FrameLayout(this).apply {
-            setPadding(margen, margen / 2, margen, 0)
-            addView(codigo)
+        val unir = { sincronizar.unir(codigo.text.toString()) { pedirCodigo(otraVez = true) } }
+        val ventana = preguntar(
+            if (otraVez) R.string.codigo_mal else R.string.codigo_pc,
+            no = R.string.cancelar, si = R.string.aceptar, dentro = codigo, alSi = unir,
+        )
+        codigo.setOnEditorActionListener { _, _, _ ->
+            ventana.dismiss()
+            unir()
+            true
         }
-        val ventana = AlertDialog.Builder(this)
-            .setTitle(if (otraVez) R.string.codigo_mal else R.string.codigo_pc)
-            .setView(hueco)
-            .setNegativeButton(R.string.cancelar, null)
-            .setPositiveButton(R.string.aceptar) { _, _ ->
-                sincronizar.unir(codigo.text.toString()) { pedirCodigo(otraVez = true) }
-            }
-            .create()
         ventana.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-        ventana.show()
         codigo.requestFocus()
     }
 

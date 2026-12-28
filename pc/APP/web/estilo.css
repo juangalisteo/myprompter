@@ -131,8 +131,8 @@ dialog::backdrop { background: rgb(5 5 6 / .82); backdrop-filter: blur(14px); }
 .rueda span { position: absolute; left: 0; right: 0; top: 46px; height: 46px; line-height: 46px; text-align: center; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rueda.escribe .centro { color: var(--acento); }
 #tiempo .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#dudas, #borrar { padding: 24px; width: 330px; border-radius: 18px; background: var(--panel); box-shadow: 0 0 0 1px var(--pelo); }
-#dudas p, #borrar p { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
+#dudas, #borrar { padding: 20px; width: 272px; border-radius: 20px; background: var(--panel); box-shadow: 0 0 0 1px var(--pelo); }
+#dudas p, #borrar p { margin: 6px 0 22px; text-align: center; font-size: 17px; font-weight: 600; }
 #dudas div, #borrar div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #soltar { position: fixed; inset: 12px; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 12px; border: 2px dashed var(--acento); border-radius: 22px; background: rgb(11 11 12 / .88); font-size: 20px; pointer-events: none; }
 #soltar svg { width: 34px; height: 34px; color: var(--acento); }
