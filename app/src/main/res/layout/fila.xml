@@ -50,6 +50,7 @@
                 android:importantForAccessibility="no"
                 android:includeFontPadding="false"
                 android:lineSpacingMultiplier="1.25"
+                android:maxLines="4"
                 android:paddingStart="18dp"
                 android:paddingTop="15dp"
                 android:paddingEnd="11dp"

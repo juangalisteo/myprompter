@@ -90,6 +90,22 @@ class RecorridoTest {
         return if (visto == texto(ayuda)) "" else visto
     }
 
+    /** La foto de la documentación, con guiones como los de verdad. */
+    @Test
+    fun a_escaparate() {
+        BaseDatos.de(app).cargarEjemplo()
+        for ((titulo, texto) in listOf(
+            "Era de Acuario" to "Vivimos un cambio de era. La pregunta no es cuándo empieza, sino qué vas a hacer tú con él.",
+            "¿Qué ha dicho?" to "La conciencia no se busca fuera: se despierta dentro. Cuando observas tus pensamientos sin pelearte con ellos, descubres que tú no eres el ruido.",
+            "Despertar" to "Despertar no es un destino. Es una decisión pequeña que se toma cada mañana, antes de mirar el móvil.",
+            "El silencio" to "El silencio no está vacío. Está lleno de respuestas que no sabías que estabas buscando.",
+            "Primado Negativo" to "Hay frases que se quedan contigo toda la vida. Esta es una de ellas, y hoy te cuento por qué.",
+        )) BaseDatos.de(app).guardar(Guion(titulo = titulo, texto = texto))
+        abrirApp()
+        assertEquals("#MyPrompter", ver("titulo").text)
+        foto("00_escaparate")
+    }
+
     @Test
     fun a_escribirGuardarYBorrar() {
         foto("01_sin_guiones")
