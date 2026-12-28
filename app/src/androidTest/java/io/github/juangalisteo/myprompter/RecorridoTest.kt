@@ -176,10 +176,11 @@ class RecorridoTest {
         movil.wait(Until.findObject(By.res(app.packageName, "boton").enabled(true)), 20000)
         Thread.sleep(1500)
         foto("11_antes_de_grabar")
-        for (paso in listOf("1,25×", "0,75×", "1×", "1,25×")) {
+        for (paso in listOf("rápida", "lenta", "normal", "rápida")) {
             ver("velocidad").click()
-            hay(paso)
-            if (paso == "0,75×") foto("11_velocidad_075")
+            assertNotNull("No está la velocidad $paso",
+                movil.wait(Until.findObject(By.desc("Velocidad del texto: $paso")), 5000))
+            if (paso == "lenta") foto("11_velocidad_075")
         }
         foto("11_velocidad_125")
         ver("boton").click()

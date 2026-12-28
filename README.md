@@ -62,7 +62,7 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 |---|---|
 | **Your scripts** | Two tabs, **Por grabar** (to record) and **Hechos** (done). Tap or swipe to switch. When you save a video, its script moves to Hechos, where you can edit it or record it again. |
 | **Text next to the camera** | 3 lines are shown at the top, near the lens, so your eyes stay on the camera and your face is not covered. They do not appear in the video. |
-| **Speed** | The text scrolls at a constant pace, about 150 words per minute. The **1×** button on the recording screen speeds it up to **1.25×** or slows it down to **0.75×**. Your choice is remembered. |
+| **Speed** | The text scrolls at a constant pace, about 150 words per minute. The **1×** button on the recording screen makes it a quarter faster (arrows up) or slower (arrows down). Your choice is remembered. |
 | **Length** | 1, 2 or 5 minutes, any time you like (clock icon) or **Sin límite** (no limit). |
 | **Time warning** | While you write you can see how long the script lasts, and you are warned if it is over the chosen time. It takes the current speed into account. |
 | **Colour-coded timer** | The current length of the video, with a dot: green if you are on time, red if you have gone over and grey if there is no limit. |

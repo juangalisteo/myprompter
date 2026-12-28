@@ -15,6 +15,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.Choreographer
+import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -418,9 +419,11 @@ class GrabarActivity : ComponentActivity() {
 
     // --- Texto ---
 
-    /** Borde verde si va rápido y rojo si va lento, para verlo de un vistazo. */
+    /** 1× si es la normal; flechas arriba y borde verde si va rápido; abajo y rojo si va lento. */
     private fun pintarVelocidad() {
-        botonVelocidad.text = velocidad.etiqueta
+        botonVelocidad.text = if (velocidad.icono == null) "1×" else ""
+        botonVelocidad.foreground = velocidad.icono?.let { getDrawable(it) }
+        botonVelocidad.foregroundGravity = Gravity.CENTER
         botonVelocidad.isActivated = velocidad == Velocidad.RAPIDA
         botonVelocidad.isSelected = velocidad == Velocidad.LENTA
         botonVelocidad.contentDescription =

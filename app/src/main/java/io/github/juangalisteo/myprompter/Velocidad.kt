@@ -3,10 +3,10 @@ package io.github.juangalisteo.myprompter
 import android.content.Context
 
 /** Velocidades del texto. La elegida vale para todos los guiones y se recuerda. */
-enum class Velocidad(val factor: Float, val etiqueta: String, val nombre: Int) {
-    NORMAL(1f, "1×", R.string.velocidad_normal),
-    RAPIDA(1.25f, "1,25×", R.string.velocidad_rapida),
-    LENTA(0.75f, "0,75×", R.string.velocidad_lenta);
+enum class Velocidad(val factor: Float, val icono: Int?, val nombre: Int) {
+    NORMAL(1f, null, R.string.velocidad_normal),
+    RAPIDA(1.25f, R.drawable.ic_rapido, R.string.velocidad_rapida),
+    LENTA(0.75f, R.drawable.ic_lento, R.string.velocidad_lenta);
 
     fun siguiente(): Velocidad = values()[(ordinal + 1) % values().size]
 
