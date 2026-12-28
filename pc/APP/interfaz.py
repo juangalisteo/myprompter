@@ -73,7 +73,8 @@ class Dibujos:
 
 
 class Ventana:
-    ANCHO, ALTO = 640, 560
+    ANCHO, ALTO = 560, 480
+    COLUMNA = 620          # En una ventana grande, el contenido se queda centrado con este ancho.
 
     def __init__(self, carpeta, puerto=PUERTO):
         self.raiz = tk.Tk()
@@ -111,7 +112,7 @@ class Ventana:
         x = (self.raiz.winfo_screenwidth() - ancho) // 2
         y = max(0, (self.raiz.winfo_screenheight() - alto) // 2 - self.px(20))
         self.raiz.geometry(f"{ancho}x{alto}+{x}+{y}")
-        self.raiz.minsize(self.px(480), self.px(400))
+        self.raiz.minsize(self.px(420), self.px(320))
         self.poner_icono()
         self.raiz.protocol("WM_DELETE_WINDOW", self.cerrar)
         self.raiz.deiconify()
@@ -193,39 +194,42 @@ class Ventana:
         self.pintado = ahora
         px, lienzo = self.px, self.lienzo
         lienzo.delete("all")
-        lienzo.create_image(px(24), px(24), image=self.dibujo(d.logo, escala=self.escala * 44 / 72), anchor="nw")
-        lienzo.create_text(px(82), px(46), text="MyPrompter", fill=d.TEXTO, font=self.fuente(26), anchor="w")
+        columna = min(ancho - px(40), px(self.COLUMNA))
+        izq = (ancho - columna) // 2
+        der, borde = izq + columna, px(20)
+        medio = borde + px(17)
+        lienzo.create_image(izq, borde, image=self.dibujo(d.logo, escala=self.escala * 34 / 72), anchor="nw")
+        lienzo.create_text(izq + px(46), medio, text="MyPrompter", fill=d.TEXTO, font=self.fuente(20), anchor="w")
 
-        color, texto = self.estado()
-        lienzo.create_image(ancho - px(24 + 22), px(46), tags="videos",
-                            image=self.dibujo(d.carpeta, escala=self.escala))
+        lienzo.create_image(der - px(17), medio, tags="videos",
+                            image=self.dibujo(d.carpeta, escala=self.escala * 34 / 44))
         lienzo.tag_bind("videos", "<Button-1>", lambda e: self.abrir_carpeta(self.conexion.carpeta_videos))
         self.mano(lienzo, "videos")
-        letras = lienzo.create_text(ancho - px(24 + 44 + 14), px(46), text=texto, fill=d.SUAVE,
-                                    font=self.fuente(15, fina=True), anchor="e", tags="estado")
-        izquierda = lienzo.bbox(letras)[0]
-        lienzo.create_image(izquierda - px(14), px(47), tags="estado",
-                            image=self.dibujo(d.punto, color, escala=self.escala * 10 / 12))
+        color, texto = self.estado()
+        letras = lienzo.create_text(der - px(46), medio, text=texto, fill=d.SUAVE,
+                                    font=self.fuente(13, fina=True), anchor="e", tags="estado")
+        lienzo.create_image(lienzo.bbox(letras)[0] - px(11), medio, tags="estado",
+                            image=self.dibujo(d.punto, color, escala=self.escala * 8 / 12))
         lienzo.tag_bind("estado", "<Button-1>", self.tocar_estado)
         self.mano(lienzo, "estado")
 
-        arriba, abajo = px(92), alto - px(24) - px(50)
-        self.dibujo.redondeado(lienzo, px(24), abajo, ancho - px(24), abajo + px(50), px(14), d.ACENTO, "carpeta")
-        lienzo.create_text(ancho // 2, abajo + px(25), text="Abrir la carpeta de guiones",
-                           fill=d.SOBRE_ACENTO, font=self.fuente(16), tags="carpeta")
+        arriba, abajo = borde + px(54), alto - borde - px(40)
+        self.dibujo.redondeado(lienzo, izq, abajo, der, abajo + px(40), px(12), d.ACENTO, "carpeta")
+        lienzo.create_text(ancho // 2, abajo + px(20), text="Abrir la carpeta de guiones",
+                           fill=d.SOBRE_ACENTO, font=self.fuente(14), tags="carpeta")
         lienzo.tag_bind("carpeta", "<Button-1>", lambda e: self.abrir_carpeta(self.conexion.carpeta_guiones))
         self.mano(lienzo, "carpeta")
 
         if self.guiones:
-            hueco = abajo - px(16) - arriba
-            self.lista.configure(width=ancho - px(48), height=hueco)
-            lienzo.create_window(px(24), arriba, window=self.lista, anchor="nw", width=ancho - px(48), height=hueco)
-            self.pintar_lista(ancho - px(48), hueco)
+            hueco = abajo - px(14) - arriba
+            self.lista.configure(width=columna, height=hueco)
+            lienzo.create_window(izq, arriba, window=self.lista, anchor="nw", width=columna, height=hueco)
+            self.pintar_lista(columna, hueco)
         else:
             centro = (arriba + abajo) // 2
-            lienzo.create_image(ancho // 2, centro - px(26), image=self.dibujo(d.logo, escala=self.escala * 72 / 72))
-            lienzo.create_text(ancho // 2, centro + px(38), text="Aún no tienes guiones",
-                               fill=d.SUAVE, font=self.fuente(16, fina=True))
+            lienzo.create_image(ancho // 2, centro - px(20), image=self.dibujo(d.logo, escala=self.escala * 56 / 72))
+            lienzo.create_text(ancho // 2, centro + px(32), text="Aún no tienes guiones",
+                               fill=d.SUAVE, font=self.fuente(14, fina=True))
 
     def mano(self, lienzo, cual):
         lienzo.tag_bind(cual, "<Enter>", lambda e: lienzo.configure(cursor="hand2"))
@@ -235,23 +239,23 @@ class Ventana:
         px, lista = self.px, self.lista
         donde = lista.canvasy(0)
         lista.delete("all")
-        letra = tkfont.Font(self.raiz, font=self.fuente(18))
+        letra = tkfont.Font(self.raiz, font=self.fuente(15))
         for i, guion in enumerate(self.guiones):
-            y = i * px(72)
-            self.dibujo.redondeado(lista, 0, y, ancho, y + px(62), px(14), d.TARJETA)
+            y = i * px(56)
+            self.dibujo.redondeado(lista, 0, y, ancho, y + px(48), px(12), d.TARJETA)
             titulo = guion["titulo"]
-            sitio = ancho - px(20 + 11 + 40 + 16)
+            sitio = ancho - px(16 + 8 + 32 + 12)
             if letra.measure(titulo) > sitio:
                 while titulo and letra.measure(titulo + "…") > sitio:
                     titulo = titulo[:-1]
                 titulo = titulo.rstrip() + "…"
-            lista.create_text(px(20), y + px(31), text=titulo, fill=d.TEXTO, font=letra, anchor="w")
+            lista.create_text(px(16), y + px(24), text=titulo, fill=d.TEXTO, font=letra, anchor="w")
             etiqueta = f"leer{i}"
-            lista.create_image(ancho - px(31), y + px(31), tags=etiqueta,
-                               image=self.dibujo(d.grabar_mini, escala=self.escala))
+            lista.create_image(ancho - px(24), y + px(24), tags=etiqueta,
+                               image=self.dibujo(d.grabar_mini, escala=self.escala * 32 / 40))
             lista.tag_bind(etiqueta, "<Button-1>", lambda e, g=guion: self.leer(g))
             self.mano(lista, etiqueta)
-        self.alto_lista = len(self.guiones) * px(72) - px(10)
+        self.alto_lista = len(self.guiones) * px(56) - px(8)
         lista.configure(scrollregion=(0, 0, ancho, max(self.alto_lista, hueco)))
         lista.yview_moveto(donde / max(self.alto_lista, hueco))
 
