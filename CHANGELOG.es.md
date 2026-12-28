@@ -12,7 +12,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
 - Teleprompter en horizontal en el móvil: al tumbarlo en la pantalla de grabar, el guion se lee a pantalla completa, sin cámara ni grabación. Al ponerlo de pie vuelve la cámara.
 - MyPrompter para PC: teleprompter en horizontal, a pantalla completa, con los guiones `.md` de una carpeta. Se pueden escribir en la propia ventana y ver los vídeos que llegan. Cada tarjeta tiene su menú: editar, copiar texto y eliminar, con vuelta atrás.
-- En el PC, un solo logo, pequeño y en gris.
+- En el PC, un solo logo, pequeño y en gris, con el punto en rojo.
 - **Hechos** también en el PC: un guion grabado en el móvil pasa solo.
 - El móvil y el PC se unen por wifi con un código. Los guiones son los mismos en los dos: lo que creas, cambias o eliminas en uno pasa al otro. El icono de sincronizar manda los vídeos al PC. Puedes unir varios móviles.
 - El título de un guion es el nombre de su archivo `.md`: si cambia uno, cambia el otro, en la carpeta, en el programa y en el móvil.
