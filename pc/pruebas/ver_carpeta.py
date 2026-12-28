@@ -22,7 +22,7 @@ def delante():
 
 
 for cual, nombre in (("videos", "VIDEOS"), ("guiones", "GUIONES"), ("videos", "VIDEOS")):  # La última ya está abierta.
-    print("Ventanas:", [titulo for _, titulo in ventana.buscar_ventanas("Chrome_WidgetWin_1")])
+    print("Ventanas:", [ascii(titulo) for _, titulo in ventana.buscar_ventanas("Chrome_WidgetWin_1")])
     programa = ventana.ventanas_de_windows()[0]
     assert ventana.poner_delante(programa), "No se ha podido poner delante el programa"
     assert delante() is None

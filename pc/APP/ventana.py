@@ -357,7 +357,6 @@ def traer_carpeta(nombre, antes):
 
 # El título de la página, que no se ve: la barra de la ventana se queda limpia.
 SIN_TITULO = "\u200e"
-MARCA = "MyPrompter.Ventana"
 
 
 def buscar_ventanas(clase):
@@ -383,14 +382,8 @@ def buscar_ventanas(clase):
 
 
 def ventanas_de_windows():
-    """Las ventanas de MyPrompter que hay abiertas: por su nombre o, si Edge se lo cambia, por su marca."""
-    import ctypes
-    from ctypes import wintypes as w
-
-    user = ctypes.WinDLL("user32")
-    user.GetPropW.argtypes, user.GetPropW.restype = [w.HWND, w.LPCWSTR], w.HANDLE
-    return [cual for cual, titulo in buscar_ventanas("Chrome_WidgetWin_1")
-            if titulo in ("MyPrompter", SIN_TITULO) or user.GetPropW(cual, MARCA)]
+    """Las ventanas de MyPrompter que hay abiertas."""
+    return [cual for cual, titulo in buscar_ventanas("Chrome_WidgetWin_1") if titulo in ("MyPrompter", SIN_TITULO)]
 
 
 def poner_delante(cual):
@@ -435,15 +428,14 @@ def cuidar_icono():
         user = ctypes.WinDLL("user32")
         user.LoadImageW.argtypes = [w.HINSTANCE, w.LPCWSTR, w.UINT, ctypes.c_int, ctypes.c_int, w.UINT]
         user.LoadImageW.restype = w.HANDLE
-        user.SetPropW.argtypes = [w.HWND, w.LPCWSTR, w.HANDLE]
         user.SendMessageTimeoutW.argtypes = [w.HWND, w.UINT, w.WPARAM, w.LPARAM, w.UINT, w.UINT,
                                              ctypes.POINTER(ctypes.c_size_t)]
         iconos = [(cual, user.LoadImageW(None, str(APP / "myprompter.ico"), 1, lado, lado, 0x10))
                   for cual, lado in ((1, 48), (0, 24))]
-        nombre = ctypes.cast(ctypes.create_unicode_buffer("MyPrompter"), ctypes.c_void_p).value
+        texto = ctypes.create_unicode_buffer("MyPrompter")  # Hay que guardarlo: Windows lo lee de aquí.
+        nombre = ctypes.addressof(texto)
         while True:
             for ventana in ventanas_de_windows():
-                user.SetPropW(ventana, MARCA, 1)
                 user.SendMessageTimeoutW(ventana, 0x0C, 0, nombre, 2, 500, ctypes.byref(ctypes.c_size_t()))
                 for cual, icono in iconos:
                     ahora = ctypes.c_size_t()
