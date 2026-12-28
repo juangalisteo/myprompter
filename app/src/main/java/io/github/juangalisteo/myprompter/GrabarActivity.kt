@@ -450,7 +450,7 @@ class GrabarActivity : ComponentActivity() {
         val densidad = resources.displayMetrics.density
         val margen = (6 * densidad).toInt()
         // Sin renglones vacíos al final, para que la raya quede junto a la última frase.
-        texto.text = guion.texto.trimEnd()
+        texto.text = conRojas(guion.texto.trimEnd())
         texto.setPadding(texto.paddingLeft, margen, texto.paddingRight, margen)
 
         val marca = findViewById<View>(R.id.marca)
@@ -487,22 +487,18 @@ class GrabarActivity : ComponentActivity() {
         raya.translationY = sitioRaya + altura
     }
 
-    /** El panel empieza donde empieza la imagen, sin pisar la franja negra de arriba. */
+    /** El panel llega hasta arriba, y el texto empieza justo debajo del objetivo de la cámara. */
     private fun colocarPanel() {
         val panel = findViewById<View>(R.id.panel)
-        camara.addOnLayoutChangeListener { _, izquierda, arriba, derecha, abajo, _, _, _, _ ->
-            val franja = (abajo - arriba - (derecha - izquierda) * 16 / 9) / 2
+        val aire = (12 * resources.displayMetrics.density).toInt()
+        camara.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             val objetivo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 window.decorView.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0
             } else {
                 0
             }
-            val sitio = maxOf(franja, objetivo)
-            val medidas = panel.layoutParams as FrameLayout.LayoutParams
-            if (medidas.topMargin != sitio) {
-                medidas.topMargin = sitio
-                panel.post { panel.layoutParams = medidas }
-            }
+            val sitio = maxOf(objetivo, aire)
+            if (panel.paddingTop != sitio) panel.post { panel.setPadding(0, sitio, 0, 0) }
         }
     }
 

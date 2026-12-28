@@ -54,17 +54,17 @@ fun segundosGuion(texto: String): Int =
     (contarPalabras(texto) * 60 + PALABRAS_POR_MINUTO - 1) / PALABRAS_POR_MINUTO
 
 /**
- * Dónde está la palabra de más peso de cada frase, para ponerla en rojo en las tarjetas.
+ * Dónde está la palabra de más peso de cada frase, para ponerla en rojo.
  * El guion no cambia. Igual que en el PC (pc/APP/web/ventana.js).
  */
-fun palabrasConPeso(texto: String, cuantas: Int): List<IntRange> =
+fun palabrasConPeso(texto: String, cuantas: Int = Int.MAX_VALUE): List<IntRange> =
     Regex("[^.!?…]+").findAll(texto).mapNotNull { frase ->
-        Regex("\\p{L}{7,}").findAll(frase.value.trimStart().substringAfter(' ', ""))
-            .maxByOrNull { it.value.length }?.let { palabra ->
-                val resto = frase.value.trimStart().substringAfter(' ', "")
-                val desde = frase.range.last + 1 - resto.length + palabra.range.first
-                desde until desde + palabra.value.length
-            }
+        // La primera de la frase no cuenta.
+        val resto = frase.value.replaceFirst(Regex("^\\s*\\S+"), "")
+        Regex("\\p{L}{7,}").findAll(resto).maxByOrNull { it.value.length }?.let { palabra ->
+            val desde = frase.range.last + 1 - resto.length + palabra.range.first
+            desde until desde + palabra.value.length
+        }
     }.take(cuantas).toList()
 
 /** Palabras que piden la siguiente: una línea no debe acabar en ellas. */

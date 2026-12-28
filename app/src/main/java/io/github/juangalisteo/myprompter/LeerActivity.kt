@@ -272,7 +272,7 @@ class LeerActivity : ComponentActivity() {
         if (ancho <= 0 || ancho == anchoPartido) return
         anchoPartido = ancho
         val lineas = repartir(guion.texto.trim(), ancho - 2f) { texto.paint.measureText(it) }
-        texto.post { texto.text = lineas.joinToString("\n") }
+        texto.post { texto.text = conRojas(lineas.joinToString("\n")) }
     }
 
     /** La marca, a la altura de la primera línea; la raya, debajo de la última. */

@@ -67,20 +67,6 @@ function rejilla(clase, lista, ficha, nada) {
   return lista.length ? pieza("div", `rejilla ${clase}`, ...lista.map(ficha)) : pieza("p", "nada", nada);
 }
 
-/** En las tarjetas, la palabra de más peso de cada frase va en rojo. El guion no cambia. */
-function resaltar(texto, cuantas) {
-  const trozos = [];
-  for (const frase of texto.match(/[^.!?…]+[.!?…]*\s*/g) || [texto]) {
-    const palabras = frase.replace(/\S+/, "").match(/\p{L}{7,}/gu) || [];
-    const elegida = cuantas > 0 && palabras.reduce((a, b) => b.length > a.length ? b : a, "");
-    if (!elegida) { trozos.push(frase); continue; }
-    const donde = frase.indexOf(elegida);
-    trozos.push(frase.slice(0, donde), pieza("em", "", elegida), frase.slice(donde + elegida.length));
-    cuantas--;
-  }
-  return trozos;
-}
-
 function portada() {
   const frases = estado.guiones.filter(g => g.texto).slice(0, 3).map(g => g.texto);
   while (frases.length && frases.length < 3) frases.push(frases[0]);

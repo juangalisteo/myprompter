@@ -41,6 +41,21 @@ function partir(palabras, mide, ancho) {
   return lineas;
 }
 
+/** El texto, con la palabra de más peso de cada frase en rojo. El guion no cambia. */
+function resaltar(texto, cuantas = Infinity) {
+  const trozos = [];
+  for (const frase of texto.match(/[^.!?…]+[.!?…]*|[.!?…]+/g) || []) {
+    const primera = frase.match(/^\s*\S+/)?.[0].length || 0; // La primera de la frase no cuenta.
+    const palabras = [...frase.slice(primera).matchAll(/\p{L}{7,}/gu)];
+    if (!palabras.length || cuantas-- <= 0) { trozos.push(frase); continue; }
+    const { 0: elegida, index } = palabras.reduce((a, b) => b[0].length > a[0].length ? b : a);
+    const roja = document.createElement("em");
+    roja.textContent = elegida;
+    trozos.push(frase.slice(0, primera + index), roja, frase.slice(primera + index + elegida.length));
+  }
+  return trozos;
+}
+
 const contarPalabras = texto => texto.split(/\s+/).filter(p => /[\p{L}\p{N}]/u.test(p)).length;
 const segundosDe = texto => contarPalabras(texto) * 60 / POR_MINUTO;
 /** El tiempo del guion: 1, 2 o 5 minutos, el primero en el que quepa. */
@@ -91,12 +106,11 @@ class Teleprompter {
     this.lineas = repartir(this.guion.texto, t => lienzo.measureText(t).width, innerWidth - 192 * u);
     this.paso = letra * 1.172 * 1.3;
     this.tope = (this.lineas.length - 1) * this.paso;
-    this.rollo.replaceChildren(...this.lineas.map((linea, i) => {
-      const div = document.createElement("div");
-      div.textContent = linea;
-      div.style.top = i * this.paso + "px";
-      return div;
-    }));
+    // Las rojas se buscan en el texto entero, porque una frase ocupa varias líneas.
+    const texto = document.createElement("div");
+    texto.append(...resaltar(this.lineas.join("\n")));
+    texto.className = "texto";
+    this.rollo.replaceChildren(texto);
     const raya = document.createElement("div");
     raya.className = "raya";
     raya.innerHTML = "<i></i><i></i><i></i>";

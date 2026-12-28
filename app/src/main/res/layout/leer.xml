@@ -11,7 +11,9 @@
         android:id="@+id/panel"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1">
+        android:layout_marginBottom="14dp"
+        android:layout_weight="1"
+        android:background="@drawable/panel_lectura">
 
         <ScrollView
             android:id="@+id/ventana"
@@ -34,6 +36,13 @@
                 android:textColor="@color/texto"
                 android:textSize="44sp" />
         </ScrollView>
+
+        <!-- El texto se desvanece por abajo, como en las tarjetas. -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/desvanecer_panel" />
 
         <!-- Raya del final: sube con el texto, debajo de la última línea. -->
         <View

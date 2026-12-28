@@ -6,9 +6,6 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -175,16 +172,7 @@ class ListaActivity : ComponentActivity() {
     }
 
     /** Cómo empieza un guion, con alguna palabra en rojo. */
-    private fun principio(texto: String): CharSequence {
-        val trozo = SpannableString(texto.take(220))
-        for (palabra in palabrasConPeso(trozo.toString(), 2)) {
-            trozo.setSpan(
-                ForegroundColorSpan(getColor(R.color.acento)),
-                palabra.first, palabra.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-        }
-        return trozo
-    }
+    private fun principio(texto: String) = conRojas(texto.take(220), 2)
 
     private fun pestana(cual: Int): TextView =
         findViewById(if (cual == HECHOS) R.id.pestanaHechos else R.id.pestanaPendientes)

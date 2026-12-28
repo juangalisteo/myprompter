@@ -14,13 +14,13 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <!-- El guion va arriba, donde empieza la imagen. -->
+        <!-- El guion va arriba del todo, pegado al objetivo de la cámara. -->
         <FrameLayout
             android:id="@+id/panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="top"
-            android:background="@color/velo">
+            android:background="@drawable/panel_lectura">
 
             <ScrollView
                 android:id="@+id/ventana"
@@ -41,6 +41,13 @@
                     android:textColor="@color/texto"
                     android:textSize="30sp" />
             </ScrollView>
+
+            <!-- El texto se desvanece por abajo, como en las tarjetas. -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_gravity="bottom"
+                android:background="@drawable/desvanecer_panel" />
 
             <!-- Raya del final: sube con el texto, debajo de la última línea. -->
             <View
