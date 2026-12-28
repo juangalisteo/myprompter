@@ -261,7 +261,7 @@ class LeerActivity : ComponentActivity() {
         // El texto se atenúa para que se vea bien el número.
         texto.alpha = if (contando) .35f else 1f
 
-        boton.pintarMarcha(enMarcha)
+        boton.setBackgroundResource(if (enMarcha) R.drawable.boton_parar else R.drawable.boton_grabar)
         boton.contentDescription =
             getString(if (enMarcha) R.string.parar_texto else R.string.empezar_texto)
         // Mientras se lee, solo queda el botón de parar.
