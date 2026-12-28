@@ -2,6 +2,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
+    <!-- El fondo es rojo: lo que asoma alrededor de esta pieza es el filo. -->
+    <path android:fillColor="#0B0B0C"
+        android:pathData="M34.4,21.2 H73.6 A13.2,13.2 0 0,1 86.8,34.4 V73.6 A13.2,13.2 0 0,1 73.6,86.8 H34.4 A13.2,13.2 0 0,1 21.2,73.6 V34.4 A13.2,13.2 0 0,1 34.4,21.2 Z" />
     <path android:strokeColor="#F5F6F7" android:strokeWidth="6" android:strokeLineCap="round"
         android:pathData="M35,40 L73,40" />
     <path android:strokeColor="#F5F6F7" android:strokeWidth="6" android:strokeLineCap="round"
