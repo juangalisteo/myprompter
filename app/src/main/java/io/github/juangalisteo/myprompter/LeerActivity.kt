@@ -64,6 +64,7 @@ class LeerActivity : ComponentActivity() {
     /** Lo que se ve ahora: en marcha y contando. Los botones solo se repintan si cambia. */
     private var aspecto: Pair<Boolean, Boolean>? = null
     private var sitioRaya = 0f
+    private var anchoPartido = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,7 +88,6 @@ class LeerActivity : ComponentActivity() {
         window.decorView.setOnSystemUiVisibilityChangeListener { visibles ->
             if (visibles and View.SYSTEM_UI_FLAG_HIDE_NAVIGATION == 0) espera.post { quitarBarras() }
         }
-        texto.text = guion.texto.trimEnd()
         palabras = contarPalabras(guion.texto).coerceAtLeast(1)
 
         velocidad = Velocidad.leer(this)
@@ -114,7 +114,10 @@ class LeerActivity : ComponentActivity() {
             }
             margenes
         }
-        texto.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> colocar() }
+        texto.addOnLayoutChangeListener { _, izquierda, _, derecha, _, _, _, _, _ ->
+            partirTexto(derecha - izquierda - texto.paddingLeft - texto.paddingRight)
+            colocar()
+        }
         pintar()
         giro = Giro(this) { tumbado -> alGirar(tumbado) }
     }
@@ -262,6 +265,14 @@ class LeerActivity : ComponentActivity() {
         if (reloj.text.toString() == nuevo) return
         reloj.text = nuevo
         punto.backgroundTintList = ColorStateList.valueOf(getColor(colorTiempo(guion, segundos)))
+    }
+
+    /** Corta las líneas por el sentido, en cuanto se sabe lo ancha que es la pantalla. */
+    private fun partirTexto(ancho: Int) {
+        if (ancho <= 0 || ancho == anchoPartido) return
+        anchoPartido = ancho
+        val lineas = repartir(guion.texto.trim(), ancho - 2f) { texto.paint.measureText(it) }
+        texto.post { texto.text = lineas.joinToString("\n") }
     }
 
     /** La marca, a la altura de la primera línea; la raya, debajo de la última. */

@@ -61,6 +61,24 @@ class GuionTest {
     }
 
     @Test
+    fun lasLineasSeCortanPorElSentido() {
+        // Los mismos casos que en pc/pruebas/test_pc.py. Cada letra mide 1.
+        val frase = "¿De qué sirve comprender el mundo si todavía no has aprendido " +
+            "a comprenderte a ti mismo?"
+        fun partida(texto: String, ancho: Float) = repartir(texto, ancho) { it.length.toFloat() }
+        assertEquals(
+            listOf("¿De qué sirve comprender el mundo", "si todavía no has aprendido", "a comprenderte a ti mismo?"),
+            partida(frase, 34f)
+        )
+        assertEquals(
+            listOf("¿De qué sirve comprender", "el mundo si todavía", "no has aprendido", "a comprenderte a ti mismo?"),
+            partida(frase, 28f)
+        )
+        assertEquals(listOf("Uno", "", "Dos"), partida("Uno\n\nDos", 30f))
+        assertEquals(listOf("Supercalifragilístico"), partida("Supercalifragilístico", 5f))
+    }
+
+    @Test
     fun laFirmaEsLaMismaQueEnElPc() {
         // El mismo caso está en pc/pruebas/test_pc.py.
         assertEquals("1765a82a976240f2d58397aaf57bb6d18b38c27b2a7c0d3604a197feb5fd1989", Pc.firmar("llave de prueba", "reto de prueba"))

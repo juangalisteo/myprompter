@@ -37,16 +37,16 @@ if WINDOWS:
         pass
 
 
+    try:
+        # La letra de la app del móvil, solo para este programa: no se instala nada.
+        ctypes.windll.gdi32.AddFontResourceExW(str(APP / "letra.ttf"), 0x10, 0)
+    except Exception:
+        pass
+
+
 def familia(raiz, *nombres):
     hay = set(tkfont.families(raiz))
     return next((nombre for nombre in nombres if nombre in hay), "TkDefaultFont")
-
-
-def redondeado(lienzo, x1, y1, x2, y2, r, **como):
-    puntos = [x1 + r, y1, x1 + r, y1, x2 - r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y1 + r,
-              x2, y2 - r, x2, y2 - r, x2, y2, x2 - r, y2, x2 - r, y2, x1 + r, y2, x1 + r, y2,
-              x1, y2, x1, y2 - r, x1, y2 - r, x1, y1 + r, x1, y1 + r, x1, y1]
-    return lienzo.create_polygon(puntos, smooth=True, **como)
 
 
 class Dibujos:
@@ -61,21 +61,15 @@ class Dibujos:
             self.hechos[clave] = tk.PhotoImage(master=self.raiz, data=d.png(*cual(*datos), unidad=escala))
         return self.hechos[clave]
 
-
-def repartir(texto, mide, ancho):
-    """Parte el texto en líneas que quepan. Respeta los saltos y las líneas vacías."""
-    lineas = []
-    for parrafo in texto.split("\n"):
-        linea = ""
-        for palabra in parrafo.split():
-            prueba = f"{linea} {palabra}" if linea else palabra
-            if linea and mide(prueba) > ancho:
-                lineas.append(linea)
-                linea = palabra
-            else:
-                linea = prueba
-        lineas.append(linea)
-    return lineas
+    def redondeado(self, lienzo, x1, y1, x2, y2, r, color, tags=()):
+        """Un rectángulo con las cuatro esquinas suaves."""
+        r = min(r, (x2 - x1) // 2, (y2 - y1) // 2)
+        lienzo.create_rectangle(x1 + r, y1, x2 - r, y2, fill=color, outline="", tags=tags)
+        lienzo.create_rectangle(x1, y1 + r, x2, y2 - r, fill=color, outline="", tags=tags)
+        for x, izquierda in ((x1, 1), (x2 - r, 0)):
+            for y, arriba in ((y1, 1), (y2 - r, 0)):
+                lienzo.create_image(x, y, anchor="nw", tags=tags,
+                                    image=self(d.esquina, r, izquierda, arriba, color))
 
 
 class Ventana:
@@ -89,7 +83,7 @@ class Ventana:
         self.raiz.report_callback_exception = apuntar_error
         self.escala = self.raiz.winfo_fpixels("1i") / 96
         self.dibujo = Dibujos(self.raiz)
-        self.letra = familia(self.raiz, "Segoe UI Semibold", "Roboto Medium", "Roboto", "Inter", "DejaVu Sans")
+        self.letra = familia(self.raiz, "MyPrompter Roboto", "Segoe UI Semibold", "Roboto Medium", "Roboto", "Inter", "DejaVu Sans")
         self.fina = familia(self.raiz, "Segoe UI", "Roboto", "Inter", "DejaVu Sans")
 
         self.ajustes = Ajustes(APP / "ajustes.json" if carpeta == APP.parent else Path(carpeta) / "ajustes.json")
@@ -203,7 +197,11 @@ class Ventana:
         lienzo.create_text(px(82), px(46), text="MyPrompter", fill=d.TEXTO, font=self.fuente(26), anchor="w")
 
         color, texto = self.estado()
-        letras = lienzo.create_text(ancho - px(24), px(46), text=texto, fill=d.SUAVE,
+        lienzo.create_image(ancho - px(24 + 22), px(46), tags="videos",
+                            image=self.dibujo(d.carpeta, escala=self.escala))
+        lienzo.tag_bind("videos", "<Button-1>", lambda e: self.abrir_carpeta(self.conexion.carpeta_videos))
+        self.mano(lienzo, "videos")
+        letras = lienzo.create_text(ancho - px(24 + 44 + 14), px(46), text=texto, fill=d.SUAVE,
                                     font=self.fuente(15, fina=True), anchor="e", tags="estado")
         izquierda = lienzo.bbox(letras)[0]
         lienzo.create_image(izquierda - px(14), px(47), tags="estado",
@@ -212,10 +210,10 @@ class Ventana:
         self.mano(lienzo, "estado")
 
         arriba, abajo = px(92), alto - px(24) - px(50)
-        redondeado(lienzo, px(24), abajo, ancho - px(24), abajo + px(50), px(24), fill=d.ACENTO, tags="carpeta")
+        self.dibujo.redondeado(lienzo, px(24), abajo, ancho - px(24), abajo + px(50), px(14), d.ACENTO, "carpeta")
         lienzo.create_text(ancho // 2, abajo + px(25), text="Abrir la carpeta de guiones",
                            fill=d.SOBRE_ACENTO, font=self.fuente(16), tags="carpeta")
-        lienzo.tag_bind("carpeta", "<Button-1>", lambda e: self.abrir_carpeta())
+        lienzo.tag_bind("carpeta", "<Button-1>", lambda e: self.abrir_carpeta(self.conexion.carpeta_guiones))
         self.mano(lienzo, "carpeta")
 
         if self.guiones:
@@ -240,7 +238,7 @@ class Ventana:
         letra = tkfont.Font(self.raiz, font=self.fuente(18))
         for i, guion in enumerate(self.guiones):
             y = i * px(72)
-            redondeado(lista, 0, y, ancho, y + px(62), px(24), fill=d.TARJETA)
+            self.dibujo.redondeado(lista, 0, y, ancho, y + px(62), px(14), d.TARJETA)
             titulo = guion["titulo"]
             sitio = ancho - px(20 + 11 + 40 + 16)
             if letra.measure(titulo) > sitio:
@@ -262,8 +260,8 @@ class Ventana:
             self.lista.configure(yscrollincrement=self.px(24))
             self.lista.yview_scroll(hacia * 2, "units")
 
-    def abrir_carpeta(self):
-        carpeta = str(self.conexion.carpeta_guiones)
+    def abrir_carpeta(self, cual):
+        carpeta = str(cual)
         if WINDOWS:
             os.startfile(carpeta)
         else:
@@ -323,11 +321,11 @@ class Teleprompter:
         u = self.u = min(ancho / 1480, alto / 832)
         dibujo = self.ventana.dibujo
         letra = self.letra = tkfont.Font(self.tapa, family=self.ventana.letra, size=-round(76 * u))
-        self.paso = round(letra.metrics("linespace") * 1.25)
+        self.paso = round(letra.metrics("linespace") * 1.3)
         cuerpo = letra.metrics("ascent") + letra.metrics("descent")
-        self.lineas = repartir(self.guion["texto"], letra.measure, ancho - 2 * 150 * u)
+        self.lineas = guiones.repartir(self.guion["texto"], letra.measure, ancho - 2 * 96 * u)
         self.tope = (len(self.lineas) - 1) * self.paso
-        self.arriba = arriba = round(96 * u)
+        self.arriba = arriba = round(132 * u)
         for i, linea in enumerate(self.lineas):
             if linea:
                 lienzo.create_text(ancho // 2, arriba + i * self.paso, text=linea, font=letra,
@@ -335,18 +333,25 @@ class Teleprompter:
         lienzo.create_image(ancho // 2, arriba + self.tope + cuerpo + round(34 * u), anchor="n", tags="mueve",
                             image=dibujo(d.raya, escala=u * 2.2))
         self.puesto = 0
-        # La franja de abajo tapa el texto, para que no pase por detrás de los botones.
-        lienzo.create_rectangle(0, alto - round(184 * u), ancho, alto + 2, fill="#000000", outline="")
-        lienzo.create_rectangle(round(60 * u), arriba, round(60 * u) + round(16 * u), arriba + cuerpo,
-                                fill=d.ACENTO, outline="")
+        # El texto se desvanece al llegar a los botones y, ya leído, antes del reloj.
+        abajo, techo, alto_velo = alto - round(184 * u), round(92 * u), round(44 * u)
+        self.velos = [tk.PhotoImage(master=self.tapa, data=d.velo(ancho, alto_velo, si)) for si in (True, False)]
+        lienzo.create_image(0, abajo - alto_velo, image=self.velos[0], anchor="nw")
+        lienzo.create_image(0, techo, image=self.velos[1], anchor="nw")
+        lienzo.create_rectangle(0, abajo, ancho, alto + 2, fill="#000000", outline="")
+        lienzo.create_rectangle(0, 0, ancho, techo, fill="#000000", outline="")
+        # La marca mide lo que la letra: de lo más alto a lo más bajo.
+        base = arriba + letra.metrics("ascent")
+        lienzo.create_rectangle(round(56 * u), base - round(76 * .80 * u), round(56 * u) + round(14 * u),
+                                base + round(76 * .24 * u), fill=d.ACENTO, outline="")
 
         # El reloj, arriba a la derecha.
-        x, y = ancho - round(110 * u), round(52 * u)
-        redondeado(lienzo, x - round(72 * u), y - round(30 * u), x + round(72 * u), y + round(30 * u),
-                   round(30 * u), fill=d.TARJETA)
-        self.punto = lienzo.create_image(x - round(40 * u), y)
+        x, y, medio_alto = ancho - round(128 * u), round(56 * u), round(30 * u)
+        dibujo.redondeado(lienzo, x - round(76 * u), y - medio_alto, x + round(76 * u), y + medio_alto,
+                          medio_alto, d.TARJETA)
+        self.punto = lienzo.create_image(x - round(44 * u), y)
         self.reloj = lienzo.create_text(x + round(16 * u), y, fill=d.TEXTO,
-                                        font=(self.ventana.letra, -round(32 * u)))
+                                        font=(self.ventana.letra, -round(36 * u)))
         self.numero = lienzo.create_text(ancho // 2, round(alto * .43), text="",
                                          font=(self.ventana.letra, -round(250 * u)))
 
@@ -354,7 +359,7 @@ class Teleprompter:
         self.boton = lienzo.create_image(medio, y, tags="boton")
         self.rapidez = lienzo.create_image(medio - round(165 * u), y, tags=("velocidad", "otros"))
         self.una = lienzo.create_text(medio - round(165 * u), y, text="1×", fill=d.TEXTO,
-                                      font=(self.ventana.letra, -round(27 * u)), tags=("velocidad", "otros"))
+                                      font=(self.ventana.letra, -round(33 * u)), tags=("velocidad", "otros"))
         lienzo.create_image(medio + round(165 * u), y, image=dibujo(d.volver, escala=u * 1.62), tags=("volver", "otros"))
         for cual, que in (("boton", self.pulsar), ("velocidad", self.cambiar), ("volver", self.volver)):
             lienzo.tag_bind(cual, "<Button-1>", lambda e, que=que: que())

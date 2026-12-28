@@ -29,7 +29,7 @@ UNIR EL MOVIL (solo la primera vez)
 2. En el movil, toca el icono de sincronizar, arriba a la derecha.
 3. Escribe el codigo que sale arriba a la derecha en la ventana del PC.
 Desde entonces los guiones pasan solos. El icono manda tambien los videos a la carpeta
-VIDEOS. En el movil no se borra nada.
+VIDEOS. En el movil no se borra nada. El icono de la carpeta, arriba a la derecha, la abre.
 Para unir otro movil, haz clic en "Movil conectado" o "Movil sin conectar": sale otro codigo.
 
 SI EL MOVIL PONE "PC SIN CONECTAR"

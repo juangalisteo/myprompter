@@ -49,6 +49,57 @@ fun segundosLectura(palabras: Int, velocidad: Velocidad): Int {
     return ((segundos + 2) / 5 * 5).coerceAtLeast(5)
 }
 
+/** Palabras que piden la siguiente: una línea no debe acabar en ellas. */
+private val ENLACES = """a ante bajo con contra de del desde durante en entre hacia hasta para por
+según sin sobre tras al el la los las lo un una unos unas y e o u ni que si no mi mis tu tus su sus
+me te se le les nos os muy más tan como cuando donde pero aunque porque es son ha he has han hay este
+esta estos estas ese esa esos esas cada todo toda todos todas qué cómo cuál quién"""
+    .split(Regex("\\s+")).toSet()
+
+/**
+ * Parte el texto en líneas que quepan y se lean bien: parecidas de largo, sin palabras sueltas
+ * y sin acabar en «el», «de» o «a». Igual que en el PC (pc/APP/guiones.py).
+ */
+fun repartir(texto: String, ancho: Float, medir: (String) -> Float): List<String> =
+    texto.split("\n").flatMap { parrafo ->
+        partir(parrafo.split(Regex("\\s+")).filter { it.isNotEmpty() }, ancho, medir)
+    }
+
+private fun partir(palabras: List<String>, ancho: Float, medir: (String) -> Float): List<String> {
+    if (palabras.isEmpty()) return listOf("")
+    val total = palabras.size
+    // Lo que cuesta repartir desde cada palabra, y dónde acaba esa línea.
+    val coste = FloatArray(total + 1)
+    val corte = IntArray(total + 1) { total }
+    for (i in total - 1 downTo 0) {
+        coste[i] = Float.MAX_VALUE
+        for (fin in i + 1..total) {
+            val largo = medir(palabras.subList(i, fin).joinToString(" "))
+            if (largo > ancho && fin > i + 1) break
+            val hueco = (1 - largo / ancho).coerceAtLeast(0f)
+            var este = 0.3f + hueco * hueco
+            val ultima = palabras[fin - 1]
+            if (fin < total) {
+                if (ultima.lowercase().trim('¿', '¡', '«', '"', '\'', '(') in ENLACES) este += 0.5f
+                else if (ultima.last() in ".,;:?!…»)") este -= 0.12f
+            } else if (i > 0 && fin - i == 1) {
+                este += 0.6f
+            }
+            if (este + coste[fin] < coste[i]) {
+                coste[i] = este + coste[fin]
+                corte[i] = fin
+            }
+        }
+    }
+    val lineas = mutableListOf<String>()
+    var i = 0
+    while (i < total) {
+        lineas += palabras.subList(i, corte[i]).joinToString(" ")
+        i = corte[i]
+    }
+    return lineas
+}
+
 /** El tiempo de un guion que llega del PC: 1, 2 o 5 minutos, el primero en el que quepa. */
 fun tiempoParaTexto(texto: String): Int {
     val segundos = contarPalabras(texto) * 60f / PALABRAS_POR_MINUTO

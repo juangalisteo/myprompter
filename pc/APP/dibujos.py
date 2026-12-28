@@ -79,7 +79,19 @@ def png(ancho, alto, formas, unidad=1.0):
                 r, g, b = ((f * c + v * a * (1 - c)) / nueva for f, v in ((fr, r), (fg, g), (fb, b)))
                 a = nueva
             filas += bytes((round(r), round(g), round(b), round(a * 255)))
+    return empaquetar(ancho, alto, filas)
 
+
+def velo(ancho, alto, hacia_abajo):
+    """Una franja que pasa de transparente a negro, para que el texto se vaya poco a poco."""
+    filas = bytearray()
+    for j in range(alto):
+        cuanto = (j + .5) / alto
+        filas += b"\0" + bytes((0, 0, 0, round(255 * (cuanto if hacia_abajo else 1 - cuanto)))) * ancho
+    return empaquetar(ancho, alto, filas)
+
+
+def empaquetar(ancho, alto, filas):
     def trozo(tipo, datos):
         return struct.pack(">I", len(datos)) + tipo + datos + struct.pack(">I", zlib.crc32(tipo + datos))
 
@@ -125,6 +137,19 @@ def velocimetro(rapido):
     return ancho, alto, formas + [
         (arco(12 * k + m, 12.53 * k + m, 9 * k, 2 * k, 56.4), TEXTO),
         (linea(*centro, punta, 8.5 * k + m, 2 * k), TEXTO), (circulo(*centro, 2.2 * k), TEXTO)]
+
+
+def carpeta():
+    k, m = 1, 10                            # El icono mide 24 y va centrado en un botón de 44.
+    puntos = [(20, 20), (22, 18), (22, 8), (20, 6), (12, 6), (10.4, 5.1), (9.6, 3.9), (8, 3), (4, 3), (2, 5),
+              (2, 18), (4, 20), (20, 20)]
+    trazos = [(linea(a * k + m, b * k + m + .5, c * k + m, e * k + m + .5, 2), TEXTO)
+              for (a, b), (c, e) in zip(puntos, puntos[1:])]
+    return 44, 44, [(circulo(22, 22, 22), TARJETA)] + trazos
+
+
+def esquina(r, izquierda, arriba, color):
+    return r, r, [(circulo(r if izquierda else 0, r if arriba else 0, r), color)]
 
 
 def raya():

@@ -67,6 +67,54 @@ def listar(carpeta):
     return sorted(encontrados, key=lambda g: (-g["fecha"], g["archivo"]))
 
 
+# Palabras que piden la siguiente: una línea no debe acabar en ellas.
+ENLACES = set("""a ante bajo con contra de del desde durante en entre hacia hasta para por según sin
+sobre tras al el la los las lo un una unos unas y e o u ni que si no mi mis tu tus su sus me te se le les
+nos os muy más tan como cuando donde pero aunque porque es son ha he has han hay este esta estos estas
+ese esa esos esas cada todo toda todos todas qué cómo cuál quién""".split())
+
+
+def repartir(texto, mide, ancho):
+    """Parte el texto en líneas que quepan y se lean bien: parecidas de largo, sin palabras
+    sueltas y sin acabar en «el», «de» o «a». Respeta los saltos y las líneas vacías."""
+    lineas = []
+    for parrafo in texto.split("\n"):
+        lineas += partir(parrafo.split(), mide, ancho)
+    return lineas
+
+
+def partir(palabras, mide, ancho):
+    if not palabras:
+        return [""]
+    total = len(palabras)
+    # mejor[i]: lo que cuesta repartir desde la palabra i, y dónde acaba esa línea.
+    mejor = [(0.0, total)] * (total + 1)
+    for i in range(total - 1, -1, -1):
+        opciones = []
+        for fin in range(i + 1, total + 1):
+            largo = mide(" ".join(palabras[i:fin]))
+            if largo > ancho and fin > i + 1:
+                break
+            hueco = max(0.0, 1 - largo / ancho)
+            coste = 0.3 + hueco * hueco
+            ultima = palabras[fin - 1]
+            if fin < total:
+                if ultima.lower().strip("¿¡«\"'(") in ENLACES:
+                    coste += 0.5
+                elif ultima[-1] in ".,;:?!…»)":
+                    coste -= 0.12
+            elif i > 0 and fin - i == 1:
+                coste += 0.6
+            opciones.append((coste + mejor[fin][0], fin))
+        mejor[i] = min(opciones)
+    lineas, i = [], 0
+    while i < total:
+        fin = mejor[i][1]
+        lineas.append(" ".join(palabras[i:fin]))
+        i = fin
+    return lineas
+
+
 def contar_palabras(texto):
     return sum(any(letra.isalnum() for letra in palabra) for palabra in texto.split())
 

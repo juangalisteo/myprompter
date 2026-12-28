@@ -47,6 +47,16 @@ class Guiones(unittest.TestCase):
             (sitio / "c.txt").write_text("No es un guion")
             self.assertEqual({g["titulo"] for g in guiones.listar(sitio)}, {"Ñu", "Be"})
 
+    def test_lineas_que_se_leen_bien(self):
+        # Los mismos casos que en la app. Cada letra mide 1.
+        frase = "¿De qué sirve comprender el mundo si todavía no has aprendido a comprenderte a ti mismo?"
+        self.assertEqual(guiones.repartir(frase, len, 34), [
+            "¿De qué sirve comprender el mundo", "si todavía no has aprendido", "a comprenderte a ti mismo?"])
+        self.assertEqual(guiones.repartir(frase, len, 28), [
+            "¿De qué sirve comprender", "el mundo si todavía", "no has aprendido", "a comprenderte a ti mismo?"])
+        self.assertEqual(guiones.repartir("Uno\n\nDos", len, 30), ["Uno", "", "Dos"])
+        self.assertEqual(guiones.repartir("Supercalifragilístico", len, 5), ["Supercalifragilístico"])
+
     def test_tiempos(self):
         self.assertEqual([guiones.limite("hola " * n) for n in (150, 151, 750, 751)], [60, 120, 300, 0])
         self.assertEqual(guiones.lineas_por_segundo(60, 150), 1)
