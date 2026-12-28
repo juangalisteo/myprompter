@@ -336,13 +336,28 @@ def buscar_navegador():
 
 def abrir_carpeta(carpeta):
     if WINDOWS:
+        antes = {cual for cual, _ in buscar_ventanas("CabinetWClass")}
         os.startfile(str(carpeta))
+        threading.Thread(target=traer_carpeta, args=(carpeta.name, antes), daemon=True).start()
     else:
         subprocess.Popen(["xdg-open", str(carpeta)])
 
 
-def ventanas_de_windows():
-    """Las ventanas de MyPrompter que hay abiertas."""
+def traer_carpeta(nombre, antes):
+    """Windows la deja detrás, porque quien la abre no es la ventana en la que se ha pulsado."""
+    for _ in range(50):
+        time.sleep(.1)
+        ahora = buscar_ventanas("CabinetWClass")
+        nuevas = [cual for cual, _ in ahora if cual not in antes]
+        # Si ya estaba abierta, no sale una nueva: es la que lleva su nombre.
+        cuales = nuevas or [cual for cual, titulo in ahora if titulo.startswith(nombre)]
+        if cuales:
+            poner_delante(cuales[0])
+            return
+
+
+def buscar_ventanas(clase):
+    """Las ventanas a la vista de esa clase, con su título."""
     import ctypes
     from ctypes import wintypes as w
 
@@ -351,31 +366,52 @@ def ventanas_de_windows():
     user.EnumWindows.argtypes = [mirar, w.LPARAM]
     user.GetWindowTextW.argtypes = user.GetClassNameW.argtypes = [w.HWND, w.LPWSTR, ctypes.c_int]
     user.IsWindowVisible.argtypes = [w.HWND]
-    halladas, texto = [], ctypes.create_unicode_buffer(128)
+    halladas, texto = [], ctypes.create_unicode_buffer(256)
 
     def cada_una(cual, _):
-        if user.IsWindowVisible(cual) and user.GetWindowTextW(cual, texto, 128) and texto.value == "MyPrompter":
-            user.GetClassNameW(cual, texto, 128)
-            if texto.value == "Chrome_WidgetWin_1":
-                halladas.append(cual)
+        if user.IsWindowVisible(cual) and user.GetClassNameW(cual, texto, 256) and texto.value == clase:
+            user.GetWindowTextW(cual, texto, 256)
+            halladas.append((cual, texto.value))
         return True
 
     user.EnumWindows(mirar(cada_una), 0)
     return halladas
 
 
+def ventanas_de_windows():
+    """Las ventanas de MyPrompter que hay abiertas."""
+    return [cual for cual, titulo in buscar_ventanas("Chrome_WidgetWin_1") if titulo == "MyPrompter"]
+
+
+def poner_delante(cual):
+    """La pone la primera. Dice si lo ha conseguido."""
+    import ctypes
+    from ctypes import wintypes as w
+
+    user = ctypes.WinDLL("user32")
+    user.IsIconic.argtypes = user.SetForegroundWindow.argtypes = user.BringWindowToTop.argtypes = [w.HWND]
+    user.ShowWindow.argtypes = [w.HWND, ctypes.c_int]
+    user.GetForegroundWindow.restype = w.HWND
+    user.keybd_event.argtypes = [w.BYTE, w.BYTE, w.DWORD, ctypes.c_size_t]
+    if user.IsIconic(cual):
+        user.ShowWindow(cual, 9)
+    for _ in range(5):
+        # Windows solo se lo permite al último que ha tocado el teclado: una tecla que no existe.
+        user.keybd_event(0xE8, 0, 0, 0)
+        user.keybd_event(0xE8, 0, 2, 0)
+        user.SetForegroundWindow(cual)
+        user.BringWindowToTop(cual)
+        time.sleep(.1)
+        if user.GetForegroundWindow() == cual:
+            return True
+    return False
+
+
 def al_frente():
     """Trae delante la ventana que ya estaba abierta."""
     if WINDOWS:
-        import ctypes
-        from ctypes import wintypes as w
-        user = ctypes.WinDLL("user32")
-        user.IsIconic.argtypes = user.SetForegroundWindow.argtypes = [w.HWND]
-        user.ShowWindow.argtypes = [w.HWND, ctypes.c_int]
         for cual in ventanas_de_windows()[:1]:
-            if user.IsIconic(cual):
-                user.ShowWindow(cual, 9)
-            user.SetForegroundWindow(cual)
+            poner_delante(cual)
 
 
 def cuidar_icono():

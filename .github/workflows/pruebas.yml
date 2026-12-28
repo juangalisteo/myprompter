@@ -41,6 +41,8 @@ jobs:
           # Sale la ventana, sin barras, y al cerrarla se cierra también el programa.
           python -c "import sys; sys.path.insert(0, 'pc/APP'); import ventana; h = ventana.ventanas_de_windows(); print('Ventanas:', h); sys.exit(len(h) != 1)"
           if ($LASTEXITCODE) { exit 1 }
+          python pc/pruebas/ver_carpeta.py
+          if ($LASTEXITCODE) { exit 1 }
           Get-Process msedge | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep 14
           if (Get-Process pythonw -ErrorAction SilentlyContinue) { Write-Host 'El programa sigue abierto'; exit 1 }
