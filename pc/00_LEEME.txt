@@ -11,7 +11,8 @@ LA PRIMERA VEZ
 
 LOS GUIONES
 "Guion nuevo" para escribirlo aqui mismo, o arrastra un .md a la ventana. Haz clic en un
-guion para cambiarlo. Son archivos .md en la carpeta GUIONES, y cada archivo es un guion:
+guion para cambiarlo. Los tres puntos, o el boton derecho, sacan el
+menu: editar, copiar texto y eliminar (va a la papelera de Windows). Son archivos .md en la carpeta GUIONES, y cada archivo es un guion:
 
    # El titulo
 

@@ -40,6 +40,7 @@ class Ventana:
         self.conexion, self.ajustes, self.hay_red = conexion, conexion.ajustes, hay_red
         self.cerrojo = threading.Lock()
         self.abiertas, self.vino, self.ultima = 0, False, time.monotonic()
+        self.vez, self.eliminado = 0, None
         conexion.al_llamar = self.llamar
 
     # --- Marcha ---
@@ -113,8 +114,38 @@ class Ventana:
                     videos.append(dict(archivo=ruta.name, fecha=grabado(ruta.name) or datos.st_mtime, bytes=datos.st_size))
             except OSError:
                 pass
-        return dict(movil=movil, codigo=c.codigo, velocidad=self.ajustes.leer("velocidad", 0),
-                    guiones=guiones.listar(c.carpeta_guiones), videos=sorted(videos, key=lambda v: v["fecha"]))
+        hechos = set(self.ajustes.leer("hechos", []))
+        lista = [dict(g, hecho=g["archivo"] in hechos) for g in guiones.listar(c.carpeta_guiones)]
+        return dict(movil=movil, codigo=c.codigo, velocidad=self.ajustes.leer("velocidad", 0), guiones=lista, videos=sorted(videos, key=lambda v: v["fecha"]))
+
+    # --- Eliminar, con vuelta atrás ---
+
+    def eliminar(self, ruta):
+        """Lo manda a la papelera de Windows. Un guion se puede además deshacer desde la ventana."""
+        es_guion = ruta.suffix.lower() == ".md"
+        hechos = self.ajustes.leer("hechos", [])
+        copia = (ruta, ruta.read_bytes(), ruta.stat().st_mtime, ruta.name in hechos) if es_guion else None
+        a_la_papelera(ruta)
+        if not es_guion:
+            return {}
+        self.conexion.poner_hechos({ruta.name: False})
+        with self.cerrojo:
+            self.vez += 1
+            self.eliminado = (self.vez, copia)
+            return dict(cual=self.vez)
+
+    def deshacer(self, cual):
+        with self.cerrojo:
+            if not self.eliminado or self.eliminado[0] != cual:
+                return False
+            ruta, contenido, fecha, hecho = self.eliminado[1]
+            self.eliminado = None
+        if ruta.exists():
+            return False  # Entretanto se ha guardado otro con ese nombre.
+        ruta.write_bytes(contenido)
+        os.utime(ruta, (fecha, fecha))
+        self.conexion.poner_hechos({ruta.name: hecho})
+        return True
 
     def tocar_movil(self):
         """Enseña el código, para unir otro móvil, o lo quita."""
@@ -167,6 +198,10 @@ class Pagina(BaseHTTPRequestHandler):
         carpeta = self.ventana.conexion.carpeta_guiones
         return next((r for r in carpeta.glob("*") if r.name == archivo and r.suffix.lower() == ".md"), None)
 
+    def video_de(self, archivo):
+        carpeta = self.ventana.conexion.carpeta_videos
+        return next((r for r in carpeta.glob("*") if r.name == archivo and r.suffix.lower() == ".mp4"), None)
+
     def do_GET(self):
         if not self.de_casa():
             return
@@ -213,8 +248,7 @@ class Pagina(BaseHTTPRequestHandler):
             self.ventana.sale()
 
     def video(self, nombre):
-        hallado = next((r for r in self.ventana.conexion.carpeta_videos.glob("*")
-                        if r.name == nombre and r.suffix.lower() == ".mp4"), None)
+        hallado = self.video_de(nombre)
         if not hallado:
             return self.responder(404)
         with hallado.open("rb") as entrada:
@@ -252,8 +286,10 @@ class Pagina(BaseHTTPRequestHandler):
         try:
             if self.path == "/guion":
                 archivo, titulo, texto = (str(datos.get(c) or "") for c in ("archivo", "titulo", "texto"))
-                if not texto.strip() or archivo and not self.guion(archivo):
+                if not texto.strip():
                     return self.responder(400)
+                if not self.guion(archivo):
+                    archivo = ""  # Es nuevo, o lo han borrado mientras se escribía: no se pierde.
                 self.responder(200, dict(archivo=guiones.guardar(conexion.carpeta_guiones, archivo, titulo, texto)))
             elif self.path == "/soltar":
                 nombre = str(datos.get("nombre", ""))
@@ -262,6 +298,13 @@ class Pagina(BaseHTTPRequestHandler):
                 destino = guiones.nombre_libre(conexion.carpeta_guiones, nombre[:-3])
                 destino.write_text(str(datos.get("contenido", "")), "utf-8")
                 self.responder(200, dict(archivo=destino.name))
+            elif self.path == "/eliminar":
+                hallado = self.guion(str(datos.get("archivo", ""))) or self.video_de(str(datos.get("archivo", "")))
+                if not hallado:
+                    return self.responder(404)
+                self.responder(200, ventana.eliminar(hallado))
+            elif self.path == "/deshacer":
+                self.responder(200 if ventana.deshacer(datos.get("cual")) else 404)
             elif self.path == "/carpeta":
                 abrir_carpeta({"guiones": conexion.carpeta_guiones, "videos": conexion.carpeta_videos}
                               .get(datos.get("cual"), conexion.carpeta_guiones.parent))
@@ -289,6 +332,26 @@ def buscar_navegador():
             if casa and (ruta := Path(casa) / cual).is_file():
                 return str(ruta)
     return None
+
+
+def a_la_papelera(ruta):
+    """A la papelera de reciclaje: si ha sido sin querer, se recupera de ahí."""
+    if not WINDOWS:
+        ruta.unlink()
+        return
+    import ctypes
+    from ctypes import wintypes as w
+
+    class Orden(ctypes.Structure):
+        _fields_ = [("ventana", w.HWND), ("que", w.UINT), ("desde", w.LPCWSTR), ("hasta", w.LPCWSTR),
+                    ("como", ctypes.c_ushort), ("cortado", w.BOOL), ("nombres", w.LPVOID), ("titulo", w.LPCWSTR)]
+
+    desde = ctypes.create_unicode_buffer(str(ruta) + "\0")  # La lista acaba en dos ceros.
+    orden = Orden(None, 3, ctypes.cast(desde, w.LPCWSTR), None, 0x40 | 0x10 | 0x4 | 0x400, False, None, None)
+    shell = ctypes.WinDLL("shell32").SHFileOperationW
+    shell.argtypes = [ctypes.POINTER(Orden)]
+    if shell(ctypes.byref(orden)) or orden.cortado or ruta.exists():
+        raise OSError("No se ha podido eliminar: puede que otro programa lo tenga abierto")
 
 
 def abrir_carpeta(carpeta):

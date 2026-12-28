@@ -4,7 +4,7 @@
 
 const el = id => document.getElementById(id);
 const hoja = el("hoja");
-let estado = null, ver = "inicio", lector = null, abierto = null, pintado = "";
+let estado = null, ver = "inicio", lector = null, abierto = null, pintado = "", cual = "grabar";
 
 /** Crea una pieza de la página. Los textos entran siempre como texto. */
 function pieza(tipo, clase, ...dentro) {
@@ -23,11 +23,15 @@ async function pedir(ruta, datos) {
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
-function avisar(texto) {
-  el("aviso").textContent = texto;
+/** Aviso corto abajo. Con «deshacer», lleva un botón para volver atrás. */
+function avisar(texto, deshacer) {
+  const [letras, boton] = el("aviso").children;
+  letras.textContent = texto;
+  boton.hidden = !deshacer;
+  boton.onclick = () => { el("aviso").classList.remove("sale"); deshacer(); };
   el("aviso").classList.add("sale");
   clearTimeout(avisar.fin);
-  avisar.fin = setTimeout(() => el("aviso").classList.remove("sale"), 2600);
+  avisar.fin = setTimeout(() => el("aviso").classList.remove("sale"), deshacer ? 6000 : 2600);
 }
 
 function cuando(fecha) {
@@ -52,15 +56,29 @@ function pintar() {
     b.dataset.ver === ver ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
 
   // Solo se rehace si ha cambiado algo de lo que se ve.
-  const ahora = JSON.stringify([ver, estado.guiones, estado.videos, new Date().toDateString()]);
+  const ahora = JSON.stringify([ver, cual, estado.guiones, estado.videos, new Date().toDateString()]);
   if (ahora === pintado) return;
   pintado = ahora;
   const donde = hoja.scrollTop, trozos = [];
   if (ver === "inicio") trozos.push(portada());
-  if (ver !== "videos") trozos.push(pieza("h2", "", "Mis guiones"), rejilla("guiones", estado.guiones, fichaGuion, "Aún no tienes guiones"));
+  if (ver !== "videos") trozos.push(titular(), rejilla("guiones", estado.guiones.filter(g => g.hecho === (cual === "hechos")), fichaGuion,
+    cual === "hechos" ? "Aquí salen los que ya has grabado con el móvil" : "Aún no tienes guiones"));
   if (ver !== "guiones") trozos.push(pieza("h2", "", "Mis vídeos"), rejilla("videos", estado.videos, fichaVideo, "Aún no tienes vídeos"));
+  cerrarMenu();
   hoja.replaceChildren(...trozos);
   hoja.scrollTop = donde;
+}
+
+function titular() {
+  const hechos = estado.guiones.filter(g => g.hecho).length;
+  const pestana = (id, texto) => {
+    const b = pieza("button", "", texto);
+    b.setAttribute("aria-pressed", cual === id);
+    b.onclick = () => { cual = id; pintar(); };
+    return b;
+  };
+  return pieza("div", "titular", pieza("h2", "", "Mis guiones"), pieza("div", "pestanas",
+    pestana("grabar", `Por grabar (${estado.guiones.length - hechos})`), pestana("hechos", `Hechos (${hechos})`)));
 }
 
 function rejilla(clase, lista, ficha, nada) {
@@ -85,7 +103,11 @@ function fichaGuion(g) {
   leer.title = "Leer";
   leer.onclick = () => ponerse(g);
   leer.hidden = !g.texto;
-  return pieza("article", "ficha", tapa, pieza("div", "pie", pieza("div", "", pieza("b", "", g.titulo), pieza("small", "", cuando(g.fecha))), leer));
+  return conMenu(pieza("article", "ficha", tapa, pieza("div", "pie", pieza("div", "", pieza("b", "", g.titulo), pieza("small", "", cuando(g.fecha))), leer)), [
+    ["editar", "Editar", () => editar(g.archivo)],
+    ["copiar", "Copiar texto", () => navigator.clipboard.writeText(g.texto).then(() => avisar("Texto copiado"), () => avisar("No se ha podido copiar"))],
+    ["papelera", "Eliminar", () => eliminarGuion(g.archivo)],
+  ]);
 }
 
 function fichaVideo(v) {
@@ -106,7 +128,77 @@ function fichaVideo(v) {
     el("cine").showModal();
     video.play().catch(() => {});
   };
-  return pieza("article", "ficha", tapa, pieza("div", "pie", pieza("div", "", pieza("b", "", titulo), pieza("small", "", cuando(v.fecha)))));
+  return conMenu(pieza("article", "ficha", tapa, pieza("div", "pie", pieza("div", "", pieza("b", "", titulo), pieza("small", "", cuando(v.fecha))))), [
+    ["play", "Ver", tapa.onclick],
+    ["papelera", "Eliminar", () => eliminarVideo(v.archivo)],
+  ]);
+}
+
+// --- El menú de cada tarjeta: con los tres puntos o con el botón derecho ---
+
+function conMenu(ficha, opciones) {
+  const boton = pieza("button", "mas-cosas", icono("puntos"));
+  boton.title = "Más opciones";
+  boton.setAttribute("aria-haspopup", "menu");
+  boton.onclick = e => { e.stopPropagation(); const r = boton.getBoundingClientRect(); abrirMenu(boton, opciones, r.left, r.bottom + 6); };
+  ficha.oncontextmenu = e => { e.preventDefault(); abrirMenu(boton, opciones, e.clientX, e.clientY); };
+  ficha.append(boton);
+  return ficha;
+}
+function abrirMenu(boton, opciones, x, y) {
+  const menu = el("menu"), eraEste = boton.getAttribute("aria-expanded") === "true";
+  cerrarMenu();
+  if (eraEste) return;
+  menu.replaceChildren(...opciones.map(([dibujo, texto, accion]) => {
+    const b = pieza("button", dibujo === "papelera" ? "peligro" : "", icono(dibujo), texto);
+    b.setAttribute("role", "menuitem");
+    b.onclick = () => { cerrarMenu(); accion(); };
+    return b;
+  }));
+  menu.hidden = false;
+  boton.setAttribute("aria-expanded", "true");
+  menu.style.left = Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8)) + "px";
+  menu.style.top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8)) + "px";
+  menu.firstChild.focus({ preventScroll: true });
+}
+function cerrarMenu() {
+  el("menu").hidden = true;
+  document.querySelector(".mas-cosas[aria-expanded]")?.removeAttribute("aria-expanded");
+}
+// Tocar en otro lado solo lo quita: no abre lo que haya debajo.
+let tragar = false;
+addEventListener("pointerdown", e => {
+  tragar = !el("menu").hidden && !e.target.closest("#menu, .mas-cosas") && e.button === 0;
+  if (!e.target.closest("#menu, .mas-cosas")) cerrarMenu();
+}, true);
+addEventListener("click", e => { if (tragar) { e.stopPropagation(); e.preventDefault(); tragar = false; } }, true);
+addEventListener("keydown", e => {
+  if (el("menu").hidden) return;
+  if (e.key === "Escape") cerrarMenu();
+  const salto = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (salto) {
+    e.preventDefault();
+    const todos = [...el("menu").children];
+    todos[(todos.indexOf(document.activeElement) + salto + todos.length) % todos.length].focus();
+  }
+});
+addEventListener("resize", cerrarMenu);
+hoja.addEventListener("scroll", cerrarMenu);
+
+async function eliminarGuion(archivo) {
+  try {
+    const { cual } = await pedir("/eliminar", { archivo });
+    avisar("Guion eliminado", () => pedir("/deshacer", { cual }).catch(() => avisar("No se ha podido deshacer")));
+    return true;
+  } catch { avisar("No se ha podido eliminar"); }
+}
+function eliminarVideo(archivo) {
+  el("borrar").showModal();
+  for (const b of el("borrar").querySelectorAll("button"))
+    b.onclick = () => {
+      el("borrar").close();
+      if (b.value === "si") pedir("/eliminar", { archivo }).then(() => avisar("Vídeo eliminado"), () => avisar("No se ha podido eliminar"));
+    };
 }
 
 // Las miniaturas se sacan de una en una, para no pedir todos los vídeos a la vez.
@@ -155,6 +247,7 @@ async function editar(archivo) {
   abierto = { archivo, ...datos };
   el("ed-titulo").value = datos.titulo;
   el("ed-texto").value = datos.texto;
+  el("ed-eliminar").hidden = !archivo;
   el("editor").hidden = false;
   el("ed-texto").scrollTop = 0;
   el(archivo ? "ed-texto" : "ed-titulo").focus();
@@ -172,7 +265,9 @@ async function guardar() {
   const titulo = el("ed-titulo").value, texto = el("ed-texto").value;
   try {
     const { archivo } = await pedir("/guion", { archivo: abierto.archivo, titulo, texto });
+    if (!abierto.archivo) cual = "grabar";
     abierto = { archivo, titulo, texto };
+    el("ed-eliminar").hidden = false;
     repasar();
     return true;
   } catch {
@@ -190,6 +285,7 @@ function volverDelEditor() {
 el("ed-titulo").oninput = el("ed-texto").oninput = repasar;
 el("ed-titulo").onkeydown = e => { if (e.key === "Enter") el("ed-texto").focus(); };
 el("ed-volver").onclick = volverDelEditor;
+el("ed-eliminar").onclick = async () => { if (await eliminarGuion(abierto.archivo)) cerrarEditor(); };
 el("ed-guardar").onclick = async () => { if (await guardar()) cerrarEditor(); };
 el("ed-leer").onclick = async () => {
   if (cambiado() && !await guardar()) return;
@@ -224,6 +320,10 @@ const cine = el("cine");
 cine.onclick = e => { if (e.target === cine || e.target.closest("button")) cine.close(); };
 cine.onclose = () => { const v = cine.querySelector("video"); v.pause(); v.removeAttribute("src"); v.load(); };
 
+/** El texto de un archivo, también si lo guardó un programa antiguo de Windows. */
+function descifrar(datos) {
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(datos); } catch { return new TextDecoder("windows-1252").decode(datos); }
+}
 let encima = 0;
 const conArchivos = e => e.dataTransfer?.types.includes("Files") && !lector;
 addEventListener("dragenter", e => { if (conArchivos(e)) { encima++; el("soltar").hidden = false; } });
@@ -237,7 +337,7 @@ addEventListener("drop", async e => {
   let mal = 0;
   for (const archivo of [...e.dataTransfer.files])
     if (!/\.md$/i.test(archivo.name)) mal++;
-    else try { await pedir("/soltar", { nombre: archivo.name, contenido: await archivo.text() }); } catch { mal++; }
+    else try { await pedir("/soltar", { nombre: archivo.name, contenido: descifrar(await archivo.arrayBuffer()) }); } catch { mal++; }
   if (mal) avisar("Solo valen archivos .md");
 });
 

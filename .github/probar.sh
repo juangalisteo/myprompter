@@ -43,6 +43,8 @@ for video in "$PC"/VIDEOS/*; do
   cmp "$video" del_movil.mp4 || exit 1
   iguales=$((iguales + 1))
 done
+# Y el guion grabado en el móvil sale como hecho en el PC.
+grep -A3 '"hechos"' "$PC/ajustes.json" | grep -q 'uno.md' || { echo "El PC no sabe lo que está hecho"; exit 1; }
 echo "Vídeos iguales en el PC: $iguales" | tee -a salida/resultado.txt
 test "$iguales" -ge 1 || exit 1
 grep -q "^OK (" salida/resultado.txt

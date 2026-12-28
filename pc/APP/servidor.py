@@ -156,6 +156,16 @@ class Conexion:
                 self.ensenar_codigo()  # Demasiados intentos: ese código ya no vale.
             return None
 
+    # --- Hechos ---
+
+    def poner_hechos(self, cuales):
+        """El móvil dice cuáles ha grabado ya. De los que no nombra, no se cambia nada."""
+        with self.cerrojo:
+            antes = set(self.ajustes.leer("hechos", []))
+            ahora = (antes - cuales.keys()) | {archivo for archivo, si in cuales.items() if si is True}
+            if ahora != antes:
+                self.ajustes.poner("hechos", sorted(ahora))
+
     # --- Vídeos ---
 
     def videos(self):
@@ -250,6 +260,8 @@ class Peticion(BaseHTTPRequestHandler):
             self.responder(404)
 
     def do_POST(self):
+        if self.path == "/hechos":
+            return self.hechos()
         largo = self.largo(200)
         if largo is None:
             return
@@ -266,6 +278,21 @@ class Peticion(BaseHTTPRequestHandler):
             self.responder(200, dict(llave=llave)) if llave else self.responder(403)
         else:
             self.responder(404)
+
+    def hechos(self):
+        if not self.permitido():
+            return
+        largo = self.largo(1 << 20)
+        if largo is None:
+            return
+        try:
+            cuales = json.loads(self.rfile.read(largo))
+        except ValueError:
+            cuales = None
+        if not isinstance(cuales, dict):
+            return self.responder(400)
+        self.conexion.poner_hechos(cuales)
+        self.responder(200)
 
     def do_PUT(self):
         if not self.permitido():

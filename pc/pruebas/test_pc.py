@@ -95,7 +95,45 @@ class LaVentana(unittest.TestCase):
         for ruta in ("/..%2Fajustes.json", "/guion?archivo=..%2Fajustes.json", "/video/..%2Fajustes.json", "/ajustes.json"):
             self.assertEqual(self.pedir("GET", ruta)[0], 404, ruta)
         malo = dict(archivo="../a.md", titulo="a", texto="a")
-        self.assertEqual(self.pedir("POST", "/guion", malo, Origin="http://" + self.ventana.sitio)[0], 400)
+        self.assertEqual(self.pedir("POST", "/guion", malo, Origin="http://" + self.ventana.sitio)[0], 200)
+        self.assertEqual([r.name for r in self.pc.carpeta_guiones.iterdir()], ["a.md"])
+        self.assertFalse((self.pc.carpeta_guiones.parent / "a.md").exists())
+
+    def mandar(self, ruta, **datos):
+        codigo, cuerpo = self.pedir("POST", ruta, datos, Origin="http://" + self.ventana.sitio)
+        return codigo, json.loads(cuerpo)
+
+    def test_eliminar_y_deshacer(self):
+        ruta = self.pc.carpeta_guiones / "uno.md"
+        ruta.write_bytes("# Uno\r\nHola ñ".encode("cp1252"))
+        antes, fecha = ruta.read_bytes(), ruta.stat().st_mtime
+        self.pc.poner_hechos({"uno.md": True})
+        self.assertTrue(self.ventana.estado()["guiones"][0]["hecho"])
+        codigo, datos = self.mandar("/eliminar", archivo="uno.md")
+        self.assertEqual((codigo, ruta.exists()), (200, False))
+        self.assertEqual(self.mandar("/eliminar", archivo="uno.md")[0], 404)
+        self.assertEqual(self.mandar("/deshacer", cual=datos["cual"] + 1)[0], 404)
+        self.assertEqual(self.mandar("/deshacer", cual=datos["cual"])[0], 200)
+        self.assertEqual((ruta.read_bytes(), round(ruta.stat().st_mtime, 2)), (antes, round(fecha, 2)))
+        self.assertTrue(self.ventana.estado()["guiones"][0]["hecho"])
+        self.assertEqual(self.mandar("/deshacer", cual=datos["cual"])[0], 404)  # Solo una vez.
+
+    def test_deshacer_no_pisa_otro_guion(self):
+        ruta = self.pc.carpeta_guiones / "uno.md"
+        ruta.write_text("Viejo", "utf-8")
+        cual = self.mandar("/eliminar", archivo="uno.md")[1]["cual"]
+        ruta.write_text("Nuevo", "utf-8")
+        self.assertEqual(self.mandar("/deshacer", cual=cual)[0], 404)
+        self.assertEqual(ruta.read_text("utf-8"), "Nuevo")
+
+    def test_eliminar_solo_lo_suyo(self):
+        for malo in ("../ajustes.json", "ajustes.json", "", "..", "C:\\a.md"):
+            self.assertEqual(self.mandar("/eliminar", archivo=malo)[0], 404, malo)
+        self.assertTrue(self.pc.ajustes.ruta.exists())
+        self.pc.ajustes.poner("videos", ["a b.mp4"])
+        self.assertEqual(self.mandar("/eliminar", archivo="a b.mp4")[0], 200)
+        self.assertFalse((self.pc.carpeta_videos / "a b.mp4").exists())
+        self.assertIn("a b.mp4", self.pc.videos())  # El móvil no lo vuelve a mandar.
 
     def test_video_a_trozos(self):
         todo = bytes(range(100))
@@ -166,6 +204,18 @@ class ConElMovil(unittest.TestCase):
         codigo, lista = self.pedir("GET", "/guiones", llave=llave)
         self.assertEqual([(g["archivo"], g["titulo"], g["texto"]) for g in lista], [("uno.md", "Uno", "Hola ñ")])
         self.assertTrue(self.pc.conectado)
+
+    def test_hechos(self):
+        llave = self.unir()
+        mandar = lambda datos, con=llave: self.pedir("POST", "/hechos", json.dumps(datos), con)[0]
+        self.assertEqual(mandar({"a.md": True}, None), 401)
+        self.assertEqual(mandar({"a.md": True, "b.md": False}), 200)
+        self.assertEqual(self.pc.ajustes.leer("hechos"), ["a.md"])
+        self.assertEqual(mandar({"b.md": True}), 200)  # De «a» no dice nada: se queda como estaba.
+        self.assertEqual(self.pc.ajustes.leer("hechos"), ["a.md", "b.md"])
+        self.assertEqual(mandar({"a.md": False}), 200)
+        self.assertEqual(self.pc.ajustes.leer("hechos"), ["b.md"])
+        self.assertEqual(mandar(["a.md"]), 400)
 
     def test_videos(self):
         llave = self.unir()

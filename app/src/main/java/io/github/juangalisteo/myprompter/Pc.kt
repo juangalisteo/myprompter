@@ -176,6 +176,21 @@ class Pc(contexto: Context) {
         }
     }
 
+    /** Le dice al PC cuáles de sus guiones están hechos, para que salgan igual allí. */
+    fun hechos(cuales: Map<String, Boolean>) {
+        val conexion = abrir("/hechos", "POST")
+        try {
+            val datos = JSONObject(cuales).toString().toByteArray()
+            conexion.doOutput = true
+            conexion.setFixedLengthStreamingMode(datos.size)
+            conexion.outputStream.use { it.write(datos) }
+            // Un programa del PC de antes no lo entiende: lo demás funciona igual.
+            if (conexion.responseCode !in listOf(400, 404)) comprobar(conexion)
+        } finally {
+            conexion.disconnect()
+        }
+    }
+
     /** Los vídeos que el PC ya tiene. */
     fun videos(): Set<String> {
         val lista = JSONArray(pedir("/videos"))

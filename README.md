@@ -114,11 +114,12 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 1. Download `MyPrompter-PC.zip` from **[Releases](../../releases)** and unzip it. It needs Windows and [Python 3.13](https://www.python.org/downloads/), with *Add Python to PATH* ticked.
 2. Run `02_CREAR_ACCESO_DIRECTO.cmd` (create shortcut) to get the icon on your desktop.
 3. Press **Guion nuevo** (new script) to write one, drag a `.md` onto the window or save it in the `GUIONES` folder. The first line, with `#`, is the title; the rest is the text.
-4. The triangle on each script opens the teleprompter in full screen. The space bar starts and stops it, and Escape goes back to the list.
+4. The three dots on a card, or a right click, open its menu: edit, copy the text or delete. Deleted items go to the Windows recycle bin.
+5. The triangle on each script opens the teleprompter in full screen. The space bar starts and stops it, and Escape goes back to the list.
 
 **Pairing the phone** (only once): with both on the same Wi-Fi, tap the sync icon on the phone and type the code shown in the PC window. If Windows asks about the network, allow private networks.
 
-From then on, scripts arrive when you open the app. The icon also sends the videos to the `VIDEOS` folder. Nothing is deleted on either side, and a script deleted on the phone does not come back unless it changes on the PC.
+From then on, scripts arrive when you open the app. The ones you record move to **Hechos** (done) on both. The icon also sends the videos to the `VIDEOS` folder. What you delete on one is not deleted on the other, and a script deleted on the phone does not come back unless it changes on the PC.
 
 ## How it works inside
 

@@ -102,11 +102,6 @@ fun Activity.mostrarAviso(texto: Int, deshacer: (() -> Unit)? = null) {
             deshacer()
         }
     }
-    // En la lista, por encima del botón «Vídeo».
-    if (pantalla.findViewById<View>(R.id.nuevo) != null) {
-        (aviso.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin =
-            (112 * resources.displayMetrics.density).toInt()
-    }
     pantalla.addView(aviso)
     aviso.alpha = 0f
     aviso.animate().alpha(1f).duration = 150

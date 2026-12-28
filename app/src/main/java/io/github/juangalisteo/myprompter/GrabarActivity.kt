@@ -54,8 +54,6 @@ class GrabarActivity : ComponentActivity() {
     private companion object {
         const val LINEAS_VISIBLES = 4
 
-        /** Velocidad normal del texto: unas 150 palabras por minuto. */
-        const val LINEAS_POR_SEGUNDO = 1.2f
 
         /** Lo que tarda en irse el 1 desde que empieza a grabar. */
         const val FIN_CUENTA_MS = 667L
@@ -81,6 +79,7 @@ class GrabarActivity : ComponentActivity() {
     private val video by lazy { findViewById<VideoView>(R.id.video) }
 
     private lateinit var guion: Guion
+    private var palabras = 1
     private var estado = Estado.ESPERA
     private var velocidad = Velocidad.NORMAL
     private var proveedor: ProcessCameraProvider? = null
@@ -453,6 +452,8 @@ class GrabarActivity : ComponentActivity() {
         texto.text = conRojas(guion.texto.trimEnd())
         texto.setPadding(texto.paddingLeft, margen, texto.paddingRight, margen)
 
+        palabras = contarPalabras(guion.texto).coerceAtLeast(1)
+
         val marca = findViewById<View>(R.id.marca)
         texto.post {
             // Las líneas, parecidas de largo y cortadas por el sentido, como en horizontal.
@@ -516,7 +517,7 @@ class GrabarActivity : ComponentActivity() {
             val lineas = texto.layout
             if (lineas != null && inicio != 0L) {
                 val avance = (ahoraMs - inicio) / 1000f *
-                    LINEAS_POR_SEGUNDO * velocidad.factor * texto.lineHeight
+                    lineasPorSegundo(texto.lineCount, palabras) * velocidad.factor * texto.lineHeight
                 val ultima = lineas.getLineTop(lineas.lineCount - 1).toFloat()
                 moverTexto(-avance.coerceAtMost(ultima))
             }

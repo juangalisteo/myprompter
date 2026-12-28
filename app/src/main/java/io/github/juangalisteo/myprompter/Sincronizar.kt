@@ -54,7 +54,10 @@ class Sincronizar private constructor(private val contexto: Context) {
     }
 
     private fun traerGuiones() {
-        if (BaseDatos.de(contexto).recibir(pc.guiones())) pantalla.post { alLlegarGuiones?.invoke() }
+        val datos = BaseDatos.de(contexto)
+        if (datos.recibir(pc.guiones())) pantalla.post { alLlegarGuiones?.invoke() }
+        val hechos = datos.listar().mapNotNull { g -> g.archivo?.let { it to g.hecho } }.toMap()
+        if (hechos.isNotEmpty()) pc.hechos(hechos)
     }
 
     // --- El icono ---

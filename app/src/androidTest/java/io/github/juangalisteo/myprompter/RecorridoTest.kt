@@ -205,7 +205,7 @@ class RecorridoTest {
         ver("boton").click()
         ver("cuenta")
         comprobarDestello()
-        comprobarRitmo(1.2f * 1.125f)
+        comprobarRitmo(1.125f)
         Thread.sleep(3000)
         foto("13_grabando")
         assertFalse("Velocidad debería estar escondida", movil.hasObject(By.res(app.packageName, "velocidad")))
@@ -461,27 +461,29 @@ class RecorridoTest {
         assertEquals(29, BaseDatos.de(app).listar().size)
 
         // La lista sigue subiendo, y la pestaña no ha cambiado.
-        repeat(9) { movil.swipe(300, 1700, 300, 700, 15) }
+        repeat(9) { movil.swipe(300, 1900, 300, 1000, 15) }
         Thread.sleep(1200)
         foto("23_abajo_$letra")
-        // El último se ve entero, por encima del botón «Vídeo».
+        // El último se ve entero.
         val ultimo = hay("Vídeo 30").visibleBounds
-        assertTrue("«Vídeo» tapa el último guion", ultimo.bottom < ver("nuevo").visibleBounds.top)
+        assertTrue("El último guion se corta", ultimo.bottom < movil.displayHeight - 130)
         assertFalse(movil.hasObject(By.text("Vídeo 2")))
         // Y se vuelve arriba del todo.
-        repeat(9) { movil.swipe(300, 700, 300, 1700, 15) }
+        repeat(9) { movil.swipe(300, 1000, 300, 1900, 15) }
         Thread.sleep(1200)
         hay("Vídeo 2")
         assertTrue(ver(if (hechos) "pestanaHechos" else "pestanaPendientes").isSelected)
     }
 
-    /** Mide cuántas líneas por segundo sube el texto de verdad. */
-    private fun comprobarRitmo(esperado: Float) {
+    /** Mide cuántas líneas por segundo sube el texto: 150 palabras por minuto, por la velocidad. */
+    private fun comprobarRitmo(rapidez: Float) {
+        var esperado = 0f
         fun lineas(): Pair<Long, Float> {
             var medida = 0L to 0f
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
                 val guion = ActivityLifecycleMonitorRegistry.getInstance()
                     .getActivitiesInStage(Stage.RESUMED).first().findViewById<TextView>(R.id.guion)
+                esperado = lineasPorSegundo(guion.lineCount, contarPalabras(guion.text.toString())) * rapidez
                 medida = SystemClock.elapsedRealtime() to -guion.translationY / guion.lineHeight
             }
             return medida

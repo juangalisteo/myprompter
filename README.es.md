@@ -111,11 +111,12 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 1. Descarga `MyPrompter-PC.zip` de **[Releases](../../releases)** y descomprímelo. Necesita Windows y [Python 3.13](https://www.python.org/downloads/), con *Add Python to PATH* marcado.
 2. Abre `02_CREAR_ACCESO_DIRECTO.cmd` para tener el icono en el escritorio.
 3. Pulsa **Guion nuevo** para escribir, arrastra un `.md` a la ventana o guárdalo en la carpeta `GUIONES`. La primera línea, con `#`, es el título; lo de debajo, el texto.
-4. El triángulo de cada guion abre el teleprompter a pantalla completa. La barra espaciadora lo pone en marcha y lo para, y Escape vuelve a la lista.
+4. Con los tres puntos de una tarjeta, o con el botón derecho, sale el menú: editar, copiar el texto o eliminar. Lo eliminado va a la papelera de Windows.
+5. El triángulo de cada guion abre el teleprompter a pantalla completa. La barra espaciadora lo pone en marcha y lo para, y Escape vuelve a la lista.
 
 **Unir el móvil** (solo la primera vez): con los dos en el mismo wifi, toca el icono de sincronizar del móvil y escribe el código que sale en la ventana del PC. Si Windows pregunta por la red, permite las redes privadas.
 
-Desde entonces los guiones llegan solos al abrir la app. El icono manda además los vídeos a la carpeta `VIDEOS`. No se borra nada en ninguno de los dos, y un guion eliminado en el móvil no vuelve a salir mientras no cambie en el PC.
+Desde entonces los guiones llegan solos al abrir la app. Los que grabas pasan a **Hechos** en los dos. El icono manda además los vídeos a la carpeta `VIDEOS`. Lo que eliminas en uno no se borra en el otro, y un guion eliminado en el móvil no vuelve a salir mientras no cambie en el PC.
 
 ## Cómo funciona por dentro
 
