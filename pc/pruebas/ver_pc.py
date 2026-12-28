@@ -19,7 +19,6 @@ raiz = Path(tempfile.mkdtemp())
 shutil.copytree(PC / "GUIONES", raiz / "GUIONES")
 ventana = interfaz.Ventana(raiz, 0)
 ventana.raiz.report_callback_exception = interfaz.apuntar_error
-ventana.raiz.attributes("-topmost", True)
 
 
 def esperar(segundos=60.0, hasta=lambda: False):
@@ -56,6 +55,7 @@ foto("3_lista_llena")
 ventana.leer(next(g for g in ventana.guiones if g["titulo"] == "#MyPrompter"))
 esperar(1)
 lector = ventana.leyendo
+lector.tapa.attributes("-topmost", True)
 pantalla = (lector.tapa.winfo_width(), lector.tapa.winfo_height())
 print("Pantalla", pantalla)
 assert pantalla == (ventana.raiz.winfo_screenwidth(), ventana.raiz.winfo_screenheight()), pantalla
@@ -95,7 +95,8 @@ assert lector.fase == "parado"
 foto("10_final")
 lector.tapa.event_generate("<Escape>")
 esperar(.5)
-assert ventana.leyendo is None
+assert ventana.leyendo is None and ventana.raiz.winfo_viewable()
+foto("11_vuelta")
 ventana.cerrar()
 assert not errores
 print("Todo bien")

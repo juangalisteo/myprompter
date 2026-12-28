@@ -1,7 +1,10 @@
 #!/bin/bash
 # Instala la app en el móvil virtual, pasa las pruebas y recoge las capturas.
 APP=io.github.juangalisteo.myprompter
-rm -rf salida && mkdir -p salida
+# Si es el segundo intento, se guarda lo que pasó en el primero.
+pkill -f servidor_prueba.py || true
+rm -rf anterior && mv salida anterior 2> /dev/null || true
+mkdir -p salida && mv anterior salida/intento1 2> /dev/null || true
 sleep 15
 timeout 30 adb shell wm density 480 || true
 sleep 5

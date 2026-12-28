@@ -121,6 +121,7 @@ class Ventana:
         self.poner_icono()
         self.raiz.protocol("WM_DELETE_WINDOW", self.cerrar)
         self.raiz.deiconify()
+        self.barra_oscura()
         self.vigilar()
 
     def px(self, valor):
@@ -137,6 +138,16 @@ class Ventana:
                 self.raiz.iconphoto(True, self.dibujo(d.logo))
         except tk.TclError:
             pass
+
+    def barra_oscura(self):
+        """La barra de arriba, oscura como el resto."""
+        if WINDOWS:
+            try:
+                self.raiz.update_idletasks()
+                marco = ctypes.windll.user32.GetParent(self.raiz.winfo_id())
+                ctypes.windll.dwmapi.DwmSetWindowAttribute(marco, 20, ctypes.byref(ctypes.c_int(1)), 4)
+            except Exception:
+                pass
 
     def cerrar(self):
         self.conexion.parar()
@@ -201,7 +212,7 @@ class Ventana:
         self.mano(lienzo, "estado")
 
         arriba, abajo = px(92), alto - px(24) - px(50)
-        redondeado(lienzo, px(24), abajo, ancho - px(24), abajo + px(50), px(14), fill=d.ACENTO, tags="carpeta")
+        redondeado(lienzo, px(24), abajo, ancho - px(24), abajo + px(50), px(24), fill=d.ACENTO, tags="carpeta")
         lienzo.create_text(ancho // 2, abajo + px(25), text="Abrir la carpeta de guiones",
                            fill=d.SOBRE_ACENTO, font=self.fuente(16), tags="carpeta")
         lienzo.tag_bind("carpeta", "<Button-1>", lambda e: self.abrir_carpeta())
@@ -229,7 +240,7 @@ class Ventana:
         letra = tkfont.Font(self.raiz, font=self.fuente(18))
         for i, guion in enumerate(self.guiones):
             y = i * px(72)
-            redondeado(lista, 0, y, ancho, y + px(62), px(14), fill=d.TARJETA)
+            redondeado(lista, 0, y, ancho, y + px(62), px(24), fill=d.TARJETA)
             titulo = guion["titulo"]
             sitio = ancho - px(20 + 11 + 40 + 16)
             if letra.measure(titulo) > sitio:
@@ -261,6 +272,7 @@ class Ventana:
     def leer(self, guion):
         if not self.leyendo:
             self.leyendo = Teleprompter(self, guion)
+            self.raiz.withdraw()  # La lista no estorba mientras se lee.
 
     def al_volver(self):
         self.leyendo = None
