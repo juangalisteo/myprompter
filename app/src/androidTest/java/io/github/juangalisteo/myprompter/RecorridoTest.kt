@@ -90,6 +90,27 @@ class RecorridoTest {
         return if (visto == texto(ayuda)) "" else visto
     }
 
+    /** Los guiones de la versión anterior siguen ahí al actualizar. */
+    @Test
+    fun a_actualizar() {
+        android.database.sqlite.SQLiteDatabase.create(null).use { db ->
+            db.execSQL("CREATE TABLE guiones (id INTEGER PRIMARY KEY AUTOINCREMENT, titulo TEXT NOT NULL, texto TEXT NOT NULL, segundos INTEGER NOT NULL, hecho INTEGER NOT NULL DEFAULT 0, archivo TEXT, huella TEXT)")
+            db.execSQL("CREATE TABLE eliminados (archivo TEXT PRIMARY KEY, huella TEXT NOT NULL)")
+            db.execSQL("INSERT INTO guiones (titulo, texto, segundos, hecho, archivo, huella) VALUES ('Uno', 'Hola', 60, 1, 'uno.md', 'h')")
+            db.execSQL("INSERT INTO eliminados VALUES ('dos.md', 'x')")
+            BaseDatos.de(app).onUpgrade(db, 4, 5)
+            db.rawQuery("SELECT titulo, texto, hecho, archivo, huella, tocado, creado FROM guiones", null).use { c ->
+                assertEquals(1, c.count)
+                c.moveToFirst()
+                assertEquals(listOf("Uno", "Hola", "1", "uno.md", "h", "2", "1"), (0..6).map { c.getString(it) })
+            }
+            db.rawQuery("SELECT archivo, huella, cuando FROM eliminados", null).use { c ->
+                c.moveToFirst()
+                assertEquals(listOf("dos.md", "x", "0"), (0..2).map { c.getString(it) })
+            }
+        }
+    }
+
     /** La foto de la documentación, con guiones como los de verdad. */
     @Test
     fun a_escaparate() {
