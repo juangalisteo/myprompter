@@ -160,7 +160,7 @@
                     android:layout_width="46dp"
                     android:layout_height="46dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/boton_pausa"
+                    android:background="@drawable/boton_camara"
                     android:contentDescription="@string/pausa"
                     android:scaleType="center"
                     android:src="@drawable/ic_pausa"
