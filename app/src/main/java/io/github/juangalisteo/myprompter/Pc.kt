@@ -185,15 +185,19 @@ class Pc(contexto: Context) {
     }
 
     /**
-     * Crea o cambia un guion en el PC. Devuelve su archivo y su huella, o nada si allí también
+     * Crea o cambia un guion en el PC. Devuelve cómo ha quedado allí, o nada si allí también
      * ha cambiado: en la próxima vuelta se verá qué hacer.
      */
-    fun guardar(guion: Guion): Pair<String, String>? {
+    fun guardar(guion: Guion): GuionPc? {
         val datos = JSONObject().put("titulo", guion.titulo).put("texto", guion.texto)
             .put("hecho", guion.hecho)
         guion.archivo?.let { datos.put("archivo", it).put("huella", guion.huella) }
         val respuesta = mandar("/guion", datos) ?: return null
-        return respuesta.getString("archivo") to respuesta.getString("huella")
+        val archivo = respuesta.getString("archivo")
+        return GuionPc(
+            archivo, respuesta.optString("titulo", guion.titulo), guion.texto,
+            respuesta.getString("huella"),
+        )
     }
 
     /** Lo manda a la papelera del PC. */

@@ -54,11 +54,11 @@ with sync_playwright() as pw:
     p.fill("#ed-texto", "Mañana por la **noche**\nveremos One Piece.")
     foto("2_editor")
     p.click("#ed-guardar")
-    p.locator(".pie b", has_text="¿Qué ha dicho?").wait_for()
+    p.locator(".pie b", has_text="¿Qué ha dicho").wait_for()
     nuevo = raiz / "GUIONES" / "¿Qué ha dicho.md"
-    assert nuevo.read_text("utf-8") == "# ¿Qué ha dicho?\n\nMañana por la **noche**\nveremos One Piece.\n"
+    assert nuevo.read_text("utf-8") == "Mañana por la **noche**\nveremos One Piece.\n"
     # Cambiarlo: no se pierden las marcas y avisa si se sale sin guardar.
-    assert p.locator(".guiones .pie b").all_inner_texts() == ["#MyPrompter", "¿Qué ha dicho?"]
+    assert p.locator(".guiones .pie b").all_inner_texts() == ["#MyPrompter", "¿Qué ha dicho"]
     p.locator(".guiones .tapa").nth(1).click()
     assert "**noche**" in p.input_value("#ed-texto")
     p.fill("#ed-texto", "La conciencia no se busca fuera: se despierta dentro. Cuando observas tus pensamientos sin pelearte con ellos, descubres que tú no eres el ruido, sino quien lo escucha.")
@@ -71,11 +71,12 @@ with sync_playwright() as pw:
     p.evaluate(suelta, ["Era de Acuario.md", "# Era de Acuario\n\nVivimos un cambio de era. La pregunta no es cuándo empieza, "
                         "sino qué vas a hacer tú con él. Despertar no es un destino, es una decisión de cada mañana."])
     p.locator(".pie b", has_text="Era de Acuario").wait_for()
-    p.evaluate("""() => { const d = new DataTransfer(); d.items.add(new File([new Uint8Array([35, 32, 209, 117])], 'viejo.md'));
+    p.evaluate("""() => { const d = new DataTransfer(); d.items.add(new File([new Uint8Array([209, 117])], 'viejo.md'));
         dispatchEvent(new DragEvent('drop', {dataTransfer: d})) }""")
-    p.locator(".pie b", has_text="Ñu").wait_for()
+    p.locator(".pie b", has_text="viejo").wait_for()
+    p.locator(".guiones .tapa", has_text="Ñu").wait_for()
     (raiz / "GUIONES" / "viejo.md").unlink()
-    p.locator(".pie b", has_text="Ñu").wait_for(state="detached")
+    p.locator(".pie b", has_text="viejo").wait_for(state="detached")
     p.evaluate(suelta, ["foto.txt", "x"])
     p.get_by_text("Solo valen archivos .md").wait_for()
     # El menú: con los tres puntos y con el botón derecho; se quita tocando fuera y con Escape.

@@ -16,7 +16,7 @@ adb logcat -c
 # El programa del PC, con dos guiones y el código 123456.
 PC=$(mktemp -d)
 mkdir "$PC/GUIONES"
-printf '# ¿Qué ha dicho?\n\nMañana por la **noche**\nveremos One Piece.\n\n- Nos vemos en el _salón_.\n' > "$PC/GUIONES/uno.md"
+printf '# Esta línea sobra\n\nMañana por la **noche**\nveremos One Piece.\n\n- Nos vemos en el _salón_.\n' > "$PC/GUIONES/¿Qué ha dicho.md"
 printf 'Un guion que no lleva título.\n' > "$PC/GUIONES/Sin título.md"
 python3 pc/pruebas/servidor_prueba.py "$PC" 123456 > salida/pc.txt 2>&1 &
 
@@ -26,9 +26,11 @@ adb logcat -s Girar:I | while read -r linea; do
     *tumbado*) adb emu sensor set acceleration 9.81:0:0 ;;
     *depie*) adb emu sensor set acceleration 0:9.81:0 ;;
     *pccambia*)
-      printf '# ¿Qué ha dicho ahora?\n\nOtro texto.\n' > "$PC/GUIONES/uno.md"
-      printf '# Nuevo de ahora\n\nHola.\n' > "$PC/GUIONES/tres.md" ;;
-    *pcborra*) mv "$PC/GUIONES/Desde el móvil.md" "$PC/del_movil.md" ;;
+      mv "$PC/GUIONES/¿Qué ha dicho.md" "$PC/GUIONES/¿Qué ha dicho ahora.md"
+      printf 'Hola.\n' > "$PC/GUIONES/Nuevo de ahora.md" ;;
+    *pcborra*)
+      printf 'Otro texto.\n' > "$PC/GUIONES/¿Qué ha dicho ahora.md"
+      mv "$PC/GUIONES/Desde el móvil.md" "$PC/del_movil.md" ;;
     *pcapaga*) pkill -f servidor_prueba.py ;;
   esac
 done &
@@ -45,11 +47,11 @@ for video in "$PC"/VIDEOS/*; do
   iguales=$((iguales + 1))
 done
 # Y el guion grabado en el móvil sale como hecho en el PC.
-grep -A3 '"hechos"' "$PC/ajustes.json" | grep -q 'uno.md' || { echo "El PC no sabe lo que está hecho"; exit 1; }
+grep -A3 '"hechos"' "$PC/ajustes.json" | grep -q 'ahora.md' || { echo "El PC no sabe lo que está hecho"; exit 1; }
 # En la carpeta tiene que haber lo mismo que en el móvil.
 ls "$PC/GUIONES"
-test "$(ls "$PC/GUIONES" | sort | tr '\n' ' ')" = "tres.md uno.md " || { echo "La carpeta no está igual que el móvil"; exit 1; }
-grep -q "Cambiado en el móvil." "$PC/GUIONES/tres.md" || { echo "No ha llegado el cambio"; exit 1; }
+test "$(ls "$PC/GUIONES" | wc -l)" = 2 && test -f "$PC/GUIONES/¿Qué ha dicho ahora.md" || { echo "La carpeta no está igual que el móvil"; exit 1; }
+grep -q "Cambiado en el móvil." "$PC/GUIONES/¿Cambiado aquí.md" || { echo "No ha llegado el cambio"; exit 1; }
 grep -q "Escrito aquí." "$PC/del_movil.md" || { echo "No ha llegado el nuevo"; exit 1; }
 echo "Vídeos iguales en el PC: $iguales" | tee -a salida/resultado.txt
 test "$iguales" -ge 1 || exit 1

@@ -27,6 +27,14 @@ fun contarPalabras(texto: String): Int =
 /** 75 -> «1:15». */
 fun textoReloj(segundos: Int): String = "%d:%02d".format(segundos / 60, segundos % 60)
 
+/**
+ * El título como nombre de archivo de Windows, que es como sale en el PC.
+ * Igual que nombre_valido en pc/APP/guiones.py.
+ */
+fun nombreValido(titulo: String): String =
+    titulo.replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1f]"), " ").trim().replace(Regex("\\s+"), " ")
+        .take(80).trim(' ', '.')
+
 /** El punto del reloj. Verde: a tiempo. Rojo: te has pasado. Gris: sin límite. */
 fun colorTiempo(guion: Guion, segundos: Int): Int = when {
     guion.segundos == SIN_LIMITE -> R.color.tiempo_libre

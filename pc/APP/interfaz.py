@@ -35,6 +35,10 @@ def ya_abierto():
 def preparar(raiz, ajustes, puerto=PUERTO):
     """La conexión con el móvil y la ventana, en marcha pero sin abrir todavía."""
     conexion = Conexion(raiz, Ajustes(ajustes), puerto)
+    try:
+        conexion.quitar_encabezados()
+    except OSError:
+        pass  # Alguno está abierto en otro programa: se prueba la próxima vez.
     hay_red = True
     try:
         conexion.arrancar()

@@ -43,7 +43,7 @@ class RepartoTest {
     @Test
     fun loCambiadoPasaAlOtro() {
         val mio = aqui(1, "a", "cambiado", CAMBIADO, "h-a")
-        assertEquals(listOf(Paso.Cambiar(mio)), ver(listOf(mio), listOf(alli("a"))))
+        assertEquals(listOf(Paso.Cambiar(mio, "a.md", "a")), ver(listOf(mio), listOf(alli("a"))))
         val viejo = aqui(1, "a", "viejo")
         assertEquals(listOf(Paso.PonerAlDia(viejo, alli("a", "nuevo"))), ver(listOf(viejo), listOf(alli("a", "nuevo"))))
         // Cambiado en los dos: se quedan los dos.
@@ -53,7 +53,7 @@ class RepartoTest {
         )
         // Lo que se cambió aquí antes de esta versión.
         val antes = aqui(1, "a", "cambiado", SIN_SABER, "h-a")
-        assertEquals(listOf(Paso.Cambiar(antes)), ver(listOf(antes), listOf(alli("a"))))
+        assertEquals(listOf(Paso.Cambiar(antes, "a.md", "a")), ver(listOf(antes), listOf(alli("a"))))
     }
 
     @Test
@@ -66,8 +66,26 @@ class RepartoTest {
         val tocado = mio.copy(tocado = CAMBIADO)
         assertEquals(listOf(Paso.Subir(tocado)), ver(listOf(tocado), faltaban = setOf("a.md")))
         // Solo le han cambiado el nombre.
-        val otro = alli("a").copy(archivo = "z.md")
-        assertEquals(listOf(Paso.Enlazar(mio, otro)), ver(listOf(mio), listOf(otro)))
+        val otro = alli("z", "a")
+        assertEquals(listOf(Paso.PonerAlDia(mio, otro)), ver(listOf(mio), listOf(otro)))
+    }
+
+    @Test
+    fun elNombreDelArchivoEsElTitulo() {
+        // Allí le han cambiado el nombre y aquí el texto: valen los dos cambios.
+        val texto = aqui(1, "a", "cambiado", CAMBIADO, "h-a")
+        assertEquals(listOf(Paso.Cambiar(texto, "z.md", "z")), ver(listOf(texto), listOf(alli("z", "a"))))
+        // Aquí se ha cambiado solo el título.
+        val titulo = aqui(1, "a", tocado = CAMBIADO).copy(titulo = "¿b?")
+        assertEquals(listOf(Paso.Cambiar(titulo, "a.md", "¿b?")), ver(listOf(titulo), listOf(alli("a"))))
+        // Los de antes, cuando el título iba dentro: se quedan con el nombre del archivo.
+        val viejo = aqui(1, "a", huella = "otra").copy(titulo = "Prueba1")
+        assertEquals(listOf(Paso.PonerAlDia(viejo, alli("a"))), ver(listOf(viejo), listOf(alli("a"))))
+        val ejemplo = aqui(1, "MyPrompter", "a", huella = "otra").copy(titulo = "#MyPrompter")
+        assertEquals(listOf(Paso.Enlazar(ejemplo, alli("#MyPrompter", "a"))), ver(listOf(ejemplo), listOf(alli("#MyPrompter", "a"))))
+        // La primera vez, el mismo guion aunque Windows no admita algún signo.
+        val signos = Guion(1, "¿Qué ha/dicho?", "a")
+        assertEquals(listOf(Paso.Enlazar(signos, alli("¿Qué ha dicho", "a"))), ver(listOf(signos), listOf(alli("¿Qué ha dicho", "a"))))
     }
 
     @Test

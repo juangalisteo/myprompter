@@ -1,9 +1,10 @@
 """MyPrompter para PC · lee los guiones .md de la carpeta GUIONES.
 
-La primera línea que empieza por # es el título; lo de debajo, el texto.
+El nombre del archivo es el título; lo de dentro, el texto.
 Copyright (C) 2026 Juan Bautista Galisteo Marqués y juanmacasado. Licencia GPL-3.0 o posterior.
 """
 import hashlib
+import os
 import re
 import sys
 from pathlib import Path
@@ -28,15 +29,31 @@ def limpiar(texto):
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lineas)).strip()
 
 
-def separar(contenido, nombre):
-    """Devuelve el título y el texto de un guion. Sin título, vale el nombre del archivo."""
+# Un encabezado en la primera línea, «# Uno» o «#Uno»: sobra, porque el título es el archivo.
+ENCABEZADO = re.compile(r"#(\s+\S.*|[^\s#]\S*\s*)")
+
+
+def cuerpo(contenido):
+    """El texto tal como está escrito, sin el encabezado que pueda traer."""
     contenido = contenido.replace("\r\n", "\n").replace("\r", "\n").strip()
     primera, _, resto = contenido.partition("\n")
-    marca = re.match(r"#(?!#)\s*(\S.*)", primera)
-    if marca:
-        titulo = limpiar(re.sub(r"\s+#+\s*$", "", marca.group(1)))
-        return titulo or nombre, limpiar(resto)
-    return nombre, limpiar(contenido)
+    return resto.strip() if ENCABEZADO.fullmatch(primera) else contenido
+
+
+def sin_encabezado(texto):
+    """Si el texto empieza por «#», lo marca como texto para que no se tome por un encabezado."""
+    return "\\" + texto if ENCABEZADO.fullmatch(texto.partition("\n")[0]) else texto
+
+
+def leer(ruta):
+    """El título y el texto tal como están escritos, para cambiarlos sin perder las marcas."""
+    texto = cuerpo(abrir(ruta))
+    return ruta.stem, texto[1:] if texto.startswith("\\#") else texto
+
+
+def separar(ruta):
+    """El título y el texto que se lee, ya sin marcas."""
+    return ruta.stem, limpiar(cuerpo(abrir(ruta)))
 
 
 def abrir(ruta):
@@ -54,13 +71,13 @@ def creado(datos):
     return min(getattr(datos, "st_birthtime", datos.st_mtime), datos.st_mtime)
 
 
-def resumir(titulo, texto):
-    """Una huella corta del contenido, para saber si un guion ha cambiado."""
-    return hashlib.sha256(f"{titulo}\0{texto}".encode()).hexdigest()[:16]
+def resumir(texto):
+    """Una huella corta del texto, para saber si ha cambiado."""
+    return hashlib.sha256(texto.encode()).hexdigest()[:16]
 
 
 def listar(carpeta, completa=False):
-    """Los guiones de la carpeta: MyPrompter.md primero y después por fecha, del más antiguo al más nuevo.
+    """Los guiones de la carpeta: #MyPrompter primero y después por fecha, del más antiguo al más nuevo.
 
     «completa» es para sincronizar: si algo no se puede leer, avisa en vez de callárselo.
     """
@@ -71,52 +88,68 @@ def listar(carpeta, completa=False):
         try:
             if ruta.suffix.lower() != ".md" or not ruta.is_file():
                 continue
-            titulo, texto = separar(abrir(ruta), ruta.stem)
+            titulo, texto = separar(ruta)
             datos = ruta.stat()
         except OSError:
             if completa:
                 raise  # Que el móvil no crea que se ha borrado: ya preguntará otra vez.
             continue  # Se está guardando o borrando ahora mismo.
-        encontrados.append(dict(archivo=ruta.name, titulo=titulo, texto=texto, huella=resumir(titulo, texto),
+        encontrados.append(dict(archivo=ruta.name, titulo=titulo, texto=texto, huella=resumir(texto),
                                 fecha=datos.st_mtime, creado=creado(datos)))
-    return sorted(encontrados, key=lambda g: (g["archivo"] != "MyPrompter.md", g["creado"], g["archivo"]))
+    return sorted(encontrados, key=lambda g: (g["titulo"] not in ("#MyPrompter", "MyPrompter"), g["creado"], g["archivo"]))
 
 
-def leer(ruta):
-    """El título y el texto tal como están escritos, para cambiarlos sin perder las marcas."""
-    contenido = abrir(ruta).replace("\r\n", "\n").replace("\r", "\n").strip()
-    primera, _, resto = contenido.partition("\n")
-    marca = re.match(r"#(?!#)\s*(\S.*)", primera)
-    return (marca.group(1).strip(), resto.strip()) if marca else (ruta.stem, contenido)
+def nombre_valido(titulo):
+    """El título, sin los signos que Windows no deja usar en el nombre de un archivo."""
+    nombre = " ".join(re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", titulo).split())[:80].strip(" .") or "Guion"
+    return nombre + " guion" if re.fullmatch(r"(?i)con|prn|aux|nul|com\d|lpt\d", nombre) else nombre
 
 
-def nombre_libre(carpeta, nombre):
-    """Un nombre que Windows admita y que no pise ningún otro guion."""
-    nombre = re.sub(r'[\\/:*?"<>|#\x00-\x1f]', "", nombre).strip(" .")[:60].strip(" .") or "Guion"
-    if re.fullmatch(r"(?i)con|prn|aux|nul|com\d|lpt\d", nombre):
-        nombre += " guion"
+def nombre_libre(carpeta, titulo, el_suyo=None):
+    """Un archivo que no pise ningún otro guion. «el_suyo» es el que ya tiene."""
+    nombre = nombre_valido(titulo)
     ruta, veces = Path(carpeta) / f"{nombre}.md", 1
-    while ruta.exists():
+    while ruta.exists() and ruta != el_suyo:
         veces += 1
         ruta = Path(carpeta) / f"{nombre} {veces}.md"
     return ruta
 
 
 def guardar(carpeta, archivo, titulo, texto):
-    """Escribe el guion. Sin «archivo» es nuevo; sin título, valen sus primeras palabras."""
+    """Escribe el guion y devuelve su archivo. Sin «archivo» es nuevo; sin título, valen sus
+    primeras palabras. Si cambia el título, cambia el nombre del archivo."""
     texto = texto.replace("\r\n", "\n").strip()
-    titulo = " ".join(titulo.split()) or " ".join(limpiar(texto).split()[:5])
+    texto = sin_encabezado(texto)
+    titulo = titulo.strip() or " ".join(limpiar(texto).split()[:5])
     ruta = Path(carpeta) / archivo if archivo else nombre_libre(carpeta, titulo)
-    ruta.write_text(f"# {titulo}\n\n{texto}\n", "utf-8")
+    ruta.write_text(texto + "\n", "utf-8")
+    nombre = nombre_valido(titulo)
+    if ruta.stem != nombre and archivo:
+        # Solo mayúsculas o minúsculas: para Windows es el mismo archivo.
+        mismo = ruta.stem.lower() == nombre.lower()
+        ruta = ruta.rename(ruta.with_name(nombre + ".md") if mismo else nombre_libre(carpeta, titulo, ruta))
     return ruta.name
 
 
 def cambiar(ruta, titulo, texto):
-    """Lo que llega cambiado del móvil. Lo que siga igual conserva sus marcas de Markdown."""
-    titulo_limpio, texto_limpio = separar(abrir(ruta), ruta.stem)
-    titulo_escrito, texto_escrito = leer(ruta)
-    guardar(ruta.parent, ruta.name, titulo_escrito if titulo == titulo_limpio else titulo,
-            texto_escrito if texto == texto_limpio else texto)
+    """Lo que llega cambiado del móvil. Si el texto sigue igual, conserva sus marcas de Markdown."""
+    return guardar(ruta.parent, ruta.name, titulo, leer(ruta)[1] if texto == separar(ruta)[1] else texto)
+
+
+def quitar_encabezado(ruta):
+    """De cuando el título iba dentro: quita esa línea y no toca nada más."""
+    antes = abrir(ruta)
+    texto = cuerpo(antes)
+    if texto == antes.replace("\r\n", "\n").replace("\r", "\n").strip():
+        return ruta.name
+    titulo = antes.strip().splitlines()[0].lstrip("#").strip()
+    datos = ruta.stat()
+    ruta.write_text(sin_encabezado(texto) + "\n", "utf-8")
+    os.utime(ruta, (datos.st_atime, datos.st_mtime))
+    ejemplo = ruta.with_name("#MyPrompter.md")
+    if ruta.name == "MyPrompter.md" and titulo in ("#MyPrompter", "MyPrompter") and not ejemplo.exists():
+        ruta = ruta.rename(ejemplo)
+    return ruta.name
 
 
 def a_la_papelera(ruta):

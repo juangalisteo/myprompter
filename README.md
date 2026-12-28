@@ -114,7 +114,7 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 
 1. Download `MyPrompter-PC.zip` from **[Releases](../../releases)** and unzip it. It needs Windows and [Python 3.13](https://www.python.org/downloads/), with *Add Python to PATH* ticked.
 2. Run `02_CREAR_ACCESO_DIRECTO.cmd` (create shortcut) to get the icon on your desktop.
-3. Press **Guion nuevo** (new script) to write one, drag a `.md` onto the window or save it in the `GUIONES` folder. The first line, with `#`, is the title; the rest is the text.
+3. Press **Guion nuevo** (new script) to write one, drag a `.md` onto the window or save it in the `GUIONES` folder. The file name is the title; the file holds only the text.
 4. The three dots on a card, or a right click, open its menu: edit, copy the text or delete. Deleted items go to the Windows recycle bin.
 5. The triangle on each script opens the teleprompter in full screen. The space bar starts and stops it, and Escape goes back to the list.
 

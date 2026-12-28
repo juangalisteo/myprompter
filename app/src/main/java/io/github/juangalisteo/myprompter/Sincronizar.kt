@@ -73,8 +73,13 @@ class Sincronizar private constructor(private val contexto: Context) {
             for (paso in repartir(datos.listar(), datos.eliminados(), delPc, faltaban, System.currentTimeMillis())) {
                 when (paso) {
                     is Paso.Falta -> if (pc.alDia) faltan += paso.archivo
-                    is Paso.Subir -> if (pc.alDia) subir(datos, paso.guion.copy(archivo = null, huella = null))
-                    is Paso.Cambiar -> if (pc.alDia) subir(datos, paso.guion)
+                    is Paso.Subir -> if (pc.alDia) {
+                        if (subir(datos, paso.guion, paso.guion.copy(archivo = null, huella = null))) cambios = true
+                    }
+                    is Paso.Cambiar -> if (pc.alDia) {
+                        val guion = paso.guion.copy(archivo = paso.archivo, titulo = paso.titulo)
+                        if (subir(datos, paso.guion, guion)) cambios = true
+                    }
                     is Paso.BorrarAlli -> if (pc.alDia) pc.eliminar(paso.eliminado)
                     is Paso.Olvidar -> datos.olvidarEliminado(paso.archivo)
                     else -> if (datos.aplicar(paso)) cambios = true
@@ -86,9 +91,10 @@ class Sincronizar private constructor(private val contexto: Context) {
         return faltan
     }
 
-    private fun subir(datos: BaseDatos, guion: Guion) {
-        val (archivo, huella) = pc.guardar(guion) ?: return
-        datos.subido(guion, archivo, huella)
+    /** Dice si aquí le ha cambiado el nombre: allí es el del archivo y no puede repetirse. */
+    private fun subir(datos: BaseDatos, mio: Guion, guion: Guion): Boolean {
+        val quedo = pc.guardar(guion) ?: return false
+        return datos.subido(mio, quedo)
     }
 
     // --- El icono ---

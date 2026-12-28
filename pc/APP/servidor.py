@@ -181,7 +181,7 @@ class Conexion:
 
     @staticmethod
     def _huella(ruta):
-        return guiones.resumir(*guiones.separar(guiones.abrir(ruta), ruta.stem))
+        return guiones.resumir(guiones.separar(ruta)[1])
 
     def guardar_guion(self, datos):
         """Uno nuevo, o uno cambiado. Si aquí también ha cambiado, no lo pisa: responde 409."""
@@ -195,11 +195,33 @@ class Conexion:
                     return 404, None
                 if self._huella(ruta) != datos.get("huella"):
                     return 409, None
-                guiones.cambiar(ruta, titulo, texto)
+                ruta = ruta.with_name(guiones.cambiar(ruta, titulo, texto))
+                self._renombrado(archivo, ruta.name)
             else:
                 ruta = self.carpeta_guiones / guiones.guardar(self.carpeta_guiones, "", titulo, texto)
                 self.poner_hechos({ruta.name: datos.get("hecho") is True})
-            return 200, dict(archivo=ruta.name, huella=self._huella(ruta))
+            return 200, dict(archivo=ruta.name, titulo=ruta.stem, huella=self._huella(ruta))
+
+    def escribir_guion(self, archivo, titulo, texto):
+        """Desde la ventana de aquí. Si lo han borrado mientras se escribía, es uno nuevo."""
+        with self.escribir:
+            nuevo = guiones.guardar(self.carpeta_guiones, archivo if self._hallar(archivo) else "", titulo, texto)
+            self._renombrado(archivo, nuevo)
+            return nuevo
+
+    def _renombrado(self, antes, ahora):
+        """Si estaba hecho, sigue hecho con su nombre nuevo."""
+        if antes and antes != ahora and antes in self.ajustes.leer("hechos", []):
+            self.poner_hechos({antes: False, ahora: True})
+
+    def quitar_encabezados(self):
+        """Una sola vez: el título ya no va dentro del archivo, es su nombre."""
+        if self.ajustes.leer("titulo_en_el_nombre"):
+            return
+        for ruta in list(self.carpeta_guiones.glob("*")):
+            if ruta.suffix.lower() == ".md" and ruta.is_file():
+                self._renombrado(ruta.name, guiones.quitar_encabezado(ruta))
+        self.ajustes.poner("titulo_en_el_nombre", True)
 
     def eliminar_guion(self, datos):
         """A la papelera de Windows. Si ha cambiado aquí desde entonces, se queda."""

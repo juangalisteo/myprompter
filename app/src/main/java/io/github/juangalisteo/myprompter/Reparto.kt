@@ -16,7 +16,7 @@ sealed interface Paso {
     /** Crear en el PC uno que solo está aquí. */
     data class Subir(val guion: Guion) : Paso
     /** Llevar al PC lo que se ha cambiado aquí. */
-    data class Cambiar(val guion: Guion) : Paso
+    data class Cambiar(val guion: Guion, val archivo: String, val titulo: String) : Paso
     /** Eliminar en el PC lo que se ha eliminado aquí. */
     data class BorrarAlli(val eliminado: Eliminado) : Paso
     /** Traer uno que solo está en el PC. */
@@ -63,7 +63,10 @@ fun repartir(
     for (guion in mios.filter { it.archivo != null }) {
         val alli = porArchivo[guion.archivo]
         // Si solo le han cambiado el nombre al archivo, es el mismo guion.
-            ?: delPc.find { it.huella == guion.huella && it.archivo !in unidos && it.archivo !in vistos }
+            ?: delPc.find {
+                (it.huella == guion.huella || it.texto.isNotBlank() && it.texto == guion.texto) &&
+                    it.archivo !in unidos && it.archivo !in vistos
+            }
         if (alli == null) {
             pasos += when {
                 guion.archivo!! !in faltaban -> Paso.Falta(guion.archivo)
@@ -79,8 +82,11 @@ fun repartir(
         when {
             alDia -> Unit
             iguales -> pasos += Paso.Enlazar(guion, alli)
-            alli.huella == guion.huella && guion.tocado == LIMPIO -> pasos += Paso.Enlazar(guion, alli)
-            alli.huella == guion.huella -> pasos += Paso.Cambiar(guion.copy(archivo = alli.archivo))
+            alli.huella == guion.huella && guion.tocado != LIMPIO -> {
+                // Si allí le han cambiado el nombre y aquí solo el texto, vale el nombre de allí.
+                val mismo = guion.titulo == guion.archivo?.dropLast(3)
+                pasos += Paso.Cambiar(guion, alli.archivo, if (mismo) alli.titulo else guion.titulo)
+            }
             else -> {
                 if (guion.tocado == CAMBIADO) pasos += Paso.Separar(guion)
                 pasos += Paso.PonerAlDia(guion, alli)
@@ -90,7 +96,7 @@ fun repartir(
 
     for (guion in mios.filter { it.archivo == null }) {
         val alli = delPc.find {
-            it.archivo !in vistos && it.titulo == guion.titulo && it.texto == guion.texto
+            it.archivo !in vistos && it.titulo == nombreValido(guion.titulo) && it.texto == guion.texto
         }
         if (alli != null) {
             vistos += alli.archivo

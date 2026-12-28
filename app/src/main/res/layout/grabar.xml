@@ -114,6 +114,18 @@
             android:orientation="vertical"
             android:paddingBottom="106dp">
 
+            <!-- Solo sale mientras se graba, encima del botón de parar. -->
+            <ImageButton
+                android:id="@+id/pausa"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/boton_camara"
+                android:contentDescription="@string/pausa"
+                android:scaleType="center"
+                android:src="@drawable/ic_pausa"
+                android:visibility="invisible" />
+
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -153,19 +165,6 @@
                     android:scaleType="center"
                     android:src="@drawable/ic_volver"
                     android:translationX="107dp" />
-
-                <!-- Solo sale mientras se graba, en el sitio de Volver. -->
-                <ImageButton
-                    android:id="@+id/pausa"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/boton_camara"
-                    android:contentDescription="@string/pausa"
-                    android:scaleType="center"
-                    android:src="@drawable/ic_pausa"
-                    android:translationX="107dp"
-                    android:visibility="invisible" />
             </FrameLayout>
         </LinearLayout>
     </FrameLayout>

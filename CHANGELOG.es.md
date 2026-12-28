@@ -14,10 +14,11 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 - MyPrompter para PC: teleprompter en horizontal, a pantalla completa, con los guiones `.md` de una carpeta. Se pueden escribir en la propia ventana y ver los vídeos que llegan. Cada tarjeta tiene su menú: editar, copiar texto y eliminar, con vuelta atrás.
 - **Hechos** también en el PC: un guion grabado en el móvil pasa solo.
 - El móvil y el PC se unen por wifi con un código. Los guiones son los mismos en los dos: lo que creas, cambias o eliminas en uno pasa al otro. El icono de sincronizar manda los vídeos al PC.
+- El título de un guion es el nombre de su archivo `.md`: si cambia uno, cambia el otro, en la carpeta, en el programa y en el móvil.
 - En horizontal, las líneas se cortan por el sentido: no quedan palabras sueltas ni acaban en «el», «de» o «a».
 - Al leer, el texto va pegado a la izquierda, junto a la marca, y la palabra de más peso de cada frase sale en rojo.
 - Al grabar, el tiempo sale pequeño arriba a la derecha, junto a la cámara, y los botones quedan más arriba.
-- Botón de pausa al grabar: para el vídeo, el texto y el reloj, y sigue por donde iba, en un solo vídeo.
+- Botón de pausa al grabar, encima del de parar: para el vídeo, el texto y el reloj, y sigue por donde iba, en un solo vídeo.
 - Iconos en los botones de guardar y de repetir la toma.
 - Pantalla principal nueva, igual que la del PC: guiones en tarjetas, con el principio del texto y lo que duran.
 

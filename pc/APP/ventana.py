@@ -214,8 +214,7 @@ class Pagina(BaseHTTPRequestHandler):
             hallado = self.guion(datos.get("archivo", [""])[0])
             if not hallado:
                 return self.responder(404)
-            titulo, texto = (guiones.separar(guiones.abrir(hallado), hallado.stem) if "limpio" in datos
-                             else guiones.leer(hallado))
+            titulo, texto = guiones.separar(hallado) if "limpio" in datos else guiones.leer(hallado)
             self.responder(200, dict(titulo=titulo, texto=texto))
         elif ruta.startswith("/video/"):
             self.video(ruta.removeprefix("/video/"))
@@ -288,9 +287,8 @@ class Pagina(BaseHTTPRequestHandler):
                 archivo, titulo, texto = (str(datos.get(c) or "") for c in ("archivo", "titulo", "texto"))
                 if not texto.strip():
                     return self.responder(400)
-                if not self.guion(archivo):
-                    archivo = ""  # Es nuevo, o lo han borrado mientras se escribía: no se pierde.
-                self.responder(200, dict(archivo=guiones.guardar(conexion.carpeta_guiones, archivo, titulo, texto)))
+                nuevo = conexion.escribir_guion(archivo, titulo, texto)
+                self.responder(200, dict(archivo=nuevo, titulo=nuevo[:-3]))
             elif self.path == "/soltar":
                 nombre = str(datos.get("nombre", ""))
                 if not nombre.lower().endswith(".md"):

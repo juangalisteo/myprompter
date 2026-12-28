@@ -267,9 +267,11 @@ function repasar() {
 async function guardar() {
   const titulo = el("ed-titulo").value, texto = el("ed-texto").value;
   try {
-    const { archivo } = await pedir("/guion", { archivo: abierto.archivo, titulo, texto });
+    const { archivo, titulo: queda } = await pedir("/guion", { archivo: abierto.archivo, titulo, texto });
     if (!abierto.archivo) cual = "grabar";
-    abierto = { archivo, titulo, texto };
+    // El título es el nombre del archivo: sale ya sin los signos que Windows no admite.
+    if (el("ed-titulo").value === titulo) el("ed-titulo").value = queda;
+    abierto = { archivo, titulo: queda, texto };
     el("ed-eliminar").hidden = false;
     repasar();
     return true;

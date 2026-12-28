@@ -1,6 +1,7 @@
 """Pruebas del programa del PC. Se pasan con: python pc/pruebas/test_pc.py"""
 import http.client
 import json
+import os
 import socket
 import sys
 import tempfile
@@ -19,11 +20,52 @@ from ventana import Ventana
 
 class Guiones(unittest.TestCase):
     def test_titulo_y_texto(self):
-        self.assertEqual(guiones.separar("# ¿Qué ha dicho?\n\nHola.\nAdiós.", "x"), ("¿Qué ha dicho?", "Hola.\nAdiós."))
-        self.assertEqual(guiones.separar("Hola.", "One Piece"), ("One Piece", "Hola."))
-        self.assertEqual(guiones.separar("#Pegado\r\nHola.", "x"), ("Pegado", "Hola."))
-        self.assertEqual(guiones.separar("# #MyPrompter\n\nHola.", "x"), ("#MyPrompter", "Hola."))
-        self.assertEqual(guiones.separar("## Apartado\nHola.", "x"), ("x", "Apartado\nHola."))
+        # El título es siempre el nombre del archivo; un encabezado al principio sobra.
+        casos = {
+            "Hola.": "Hola.",
+            "# Otro nombre\n\nHola.\nAdiós.": "Hola.\nAdiós.",
+            "#Pegado\r\nHola.": "Hola.",
+            "# Solo": "",
+            "## Apartado\nHola.": "Apartado\nHola.",
+            "#uno y #dos\nHola.": "#uno y #dos\nHola.",
+        }
+        with tempfile.TemporaryDirectory() as sitio:
+            ruta = Path(sitio) / "Prueba - copia.md"
+            for dentro, texto in casos.items():
+                ruta.write_text(dentro, "utf-8")
+                self.assertEqual(guiones.separar(ruta), ("Prueba - copia", texto))
+
+    def test_un_texto_que_empieza_por_almohadilla(self):
+        with tempfile.TemporaryDirectory() as sitio:
+            sitio = Path(sitio)
+            for texto in ("#hashtag\nHola", "# Uno\nHola"):
+                guiones.guardar(sitio, "", "a", texto)
+                self.assertEqual(guiones.leer(sitio / "a.md"), ("a", texto))
+                self.assertEqual(guiones.separar(sitio / "a.md"), ("a", texto))
+                (sitio / "a.md").unlink()
+
+    def test_quitar_lo_de_antes(self):
+        with tempfile.TemporaryDirectory() as sitio:
+            raiz = Path(sitio)
+            pc = Conexion(raiz, Ajustes(raiz / "ajustes.json"), puerto=0)
+            dentro = {"MyPrompter.md": "# #MyPrompter\n\nHola **ya**\n", "Prueba - copia.md": "# Prueba1\n\nUno\n\nDos\n",
+                      "Doble.md": "# Doble\n\n# Otro\nUno\n", "Sin.md": "Tal cual\r\n"}
+            for nombre, texto in dentro.items():
+                (pc.carpeta_guiones / nombre).write_bytes(texto.encode())
+                os.utime(pc.carpeta_guiones / nombre, (1e9, 1e9))
+            pc.poner_hechos({"MyPrompter.md": True, "Prueba - copia.md": True})
+            pc.quitar_encabezados()
+            quedan = lambda: {r.name: r.read_bytes().decode() for r in pc.carpeta_guiones.iterdir()}
+            esperado = {"#MyPrompter.md": "Hola **ya**\n", "Prueba - copia.md": "Uno\n\nDos\n",
+                        "Doble.md": "\\# Otro\nUno\n", "Sin.md": "Tal cual\r\n"}
+            normal = lambda d: {n: t.replace("\r\n", "\n") for n, t in d.items()}
+            self.assertEqual(normal(quedan()), normal(esperado))
+            self.assertEqual({r.stat().st_mtime for r in pc.carpeta_guiones.iterdir()}, {1e9})
+            self.assertEqual(sorted(pc.ajustes.leer("hechos")), ["#MyPrompter.md", "Prueba - copia.md"])
+            self.assertEqual(pc.lista()[0]["titulo"], "#MyPrompter")
+            pc.ajustes.poner("titulo_en_el_nombre", False)  # Aunque se repita, no quita nada más.
+            pc.quitar_encabezados()
+            self.assertEqual(normal(quedan()), normal(esperado))
 
     def test_marcas_fuera(self):
         casos = {
@@ -46,18 +88,27 @@ class Guiones(unittest.TestCase):
             (sitio / "a.md").write_bytes("# Ñu\nAño".encode("cp1252"))
             (sitio / "b.MD").write_bytes(b"\xef\xbb\xbf# Be\nTexto")
             (sitio / "c.txt").write_text("No es un guion")
-            self.assertEqual({g["titulo"] for g in guiones.listar(sitio)}, {"Ñu", "Be"})
+            self.assertEqual({g["titulo"] for g in guiones.listar(sitio)}, {"a", "b"})
+            self.assertEqual({g["texto"] for g in guiones.listar(sitio)}, {"Año", "Texto"})
 
     def test_guardar(self):
         with tempfile.TemporaryDirectory() as sitio:
             sitio = Path(sitio)
-            self.assertEqual(guiones.guardar(sitio, "", "¿Qué/ha: dicho?", "Hola **ya**"), "¿Quéha dicho.md")
-            self.assertEqual(guiones.leer(sitio / "¿Quéha dicho.md"), ("¿Qué/ha: dicho?", "Hola **ya**"))
-            self.assertEqual(guiones.guardar(sitio, "", "¿Qué/ha: dicho?", "Otro"), "¿Quéha dicho 2.md")
-            self.assertEqual(guiones.guardar(sitio, "¿Quéha dicho.md", "Nuevo", "Hola"), "¿Quéha dicho.md")
-            self.assertEqual(guiones.leer(sitio / "¿Quéha dicho.md"), ("Nuevo", "Hola"))
+            self.assertEqual(guiones.guardar(sitio, "", "¿Qué/ha: dicho?", "Hola **ya**"), "¿Qué ha dicho.md")
+            self.assertEqual(guiones.leer(sitio / "¿Qué ha dicho.md"), ("¿Qué ha dicho", "Hola **ya**"))
+            self.assertEqual(guiones.guardar(sitio, "", "¿Qué/ha: dicho?", "Otro"), "¿Qué ha dicho 2.md")
+            self.assertEqual(guiones.guardar(sitio, "¿Qué ha dicho.md", "Nuevo", "Hola"), "Nuevo.md")
+            self.assertEqual(guiones.leer(sitio / "Nuevo.md"), ("Nuevo", "Hola"))
+            self.assertFalse((sitio / "¿Qué ha dicho.md").exists())
+            # No puede haber dos iguales, y si ya tiene el suyo se queda con él.
+            self.assertEqual(guiones.guardar(sitio, "¿Qué ha dicho 2.md", "Nuevo", "Otro"), "Nuevo 2.md")
+            self.assertEqual(guiones.guardar(sitio, "Nuevo 2.md", "Nuevo", "Otro"), "Nuevo 2.md")
+            self.assertEqual(guiones.guardar(sitio, "Nuevo 2.md", "nuevo 2", "Otro"), "nuevo 2.md")
+            self.assertEqual(guiones.leer(sitio / "Nuevo.md"), ("Nuevo", "Hola"))
             self.assertEqual(guiones.guardar(sitio, "", "", "Uno dos tres cuatro cinco seis"), "Uno dos tres cuatro cinco.md")
-            self.assertEqual(guiones.nombre_libre(sitio, "../CON").name, "CON guion.md")
+            self.assertEqual(guiones.nombre_libre(sitio, "CON").name, "CON guion.md")
+            self.assertEqual(guiones.nombre_libre(sitio, "../a").parent, sitio)
+            self.assertEqual(guiones.nombre_libre(sitio, "#MyPrompter").name, "#MyPrompter.md")
             self.assertEqual(guiones.nombre_libre(sitio, "???").name, "Guion.md")
 
 
@@ -117,6 +168,14 @@ class LaVentana(unittest.TestCase):
         self.assertEqual((ruta.read_bytes(), round(ruta.stat().st_mtime, 2)), (antes, round(fecha, 2)))
         self.assertTrue(self.ventana.estado()["guiones"][0]["hecho"])
         self.assertEqual(self.mandar("/deshacer", cual=datos["cual"])[0], 404)  # Solo una vez.
+
+    def test_cambiar_el_titulo_cambia_el_archivo(self):
+        uno = self.mandar("/guion", titulo="¿Uno?", texto="Hola")[1]
+        self.assertEqual(uno, dict(archivo="¿Uno.md", titulo="¿Uno"))
+        self.pc.poner_hechos({"¿Uno.md": True})
+        dos = self.mandar("/guion", archivo="¿Uno.md", titulo="Dos", texto="Hola")[1]
+        self.assertEqual(dos, dict(archivo="Dos.md", titulo="Dos"))
+        self.assertEqual([(g["archivo"], g["hecho"]) for g in self.pc.lista()], [("Dos.md", True)])
 
     def test_deshacer_no_pisa_otro_guion(self):
         ruta = self.pc.carpeta_guiones / "uno.md"
@@ -202,7 +261,7 @@ class ConElMovil(unittest.TestCase):
         (self.raiz / "GUIONES" / "uno.md").write_text("# Uno\nHola ñ", "utf-8")
         (self.raiz / "GUIONES" / "vacio.md").write_text("# Vacío", "utf-8")
         codigo, lista = self.pedir("GET", "/guiones", llave=llave)
-        self.assertEqual([(g["archivo"], g["titulo"], g["texto"]) for g in lista], [("uno.md", "Uno", "Hola ñ"), ("vacio.md", "Vacío", "")])
+        self.assertEqual([(g["archivo"], g["titulo"], g["texto"]) for g in lista], [("uno.md", "uno", "Hola ñ"), ("vacio.md", "vacio", "")])
         self.assertTrue(self.pc.conectado)
 
     def test_lo_del_movil_tambien_aqui(self):
@@ -213,20 +272,26 @@ class ConElMovil(unittest.TestCase):
         self.assertEqual(mandar("/eliminar", None, archivo="a.md", huella="")[0], 401)
         # Uno nuevo.
         codigo, uno = mandar("/guion", titulo="¿Qué tal?", texto="Hola\n\nadiós", hecho=True)
-        self.assertEqual((codigo, uno["archivo"]), (200, "¿Qué tal.md"))
+        self.assertEqual((codigo, uno["archivo"], uno["titulo"]), (200, "¿Qué tal.md", "¿Qué tal"))
         en_lista = self.pedir("GET", "/guiones", llave=llave)[1][0]
         self.assertEqual((en_lista["titulo"], en_lista["texto"], en_lista["huella"], en_lista["hecho"]),
-                         ("¿Qué tal?", "Hola\n\nadiós", uno["huella"], True))
-        # Cambiado: lo que sigue igual no pierde sus marcas.
+                         ("¿Qué tal", "Hola\n\nadiós", uno["huella"], True))
+        # Cambiado: cambia el nombre del archivo, sigue hecho y lo que sigue igual no pierde sus marcas.
         (carpeta / "marcas.md").write_text("# Uno\n\nHola **ya**\n", "utf-8")
+        self.pc.poner_hechos({"marcas.md": True})
         huella = next(g for g in self.pc.lista() if g["archivo"] == "marcas.md")["huella"]
         codigo, dos = mandar("/guion", archivo="marcas.md", huella=huella, titulo="Dos", texto="Hola ya")
-        self.assertEqual((codigo, (carpeta / "marcas.md").read_text("utf-8")), (200, "# Dos\n\nHola **ya**\n"))
+        self.assertEqual((codigo, dos["archivo"], (carpeta / "Dos.md").read_text("utf-8")), (200, "Dos.md", "Hola **ya**\n"))
+        self.assertFalse((carpeta / "marcas.md").exists())
+        self.assertIn("Dos.md", self.pc.ajustes.leer("hechos"))
+        (carpeta / "Dos.md").rename(carpeta / "marcas.md")
+        (carpeta / "marcas.md").write_text("Otra cosa", "utf-8")
         # Si aquí ha cambiado mientras tanto, ni se pisa ni se elimina.
         self.assertEqual(mandar("/guion", archivo="marcas.md", huella=huella, titulo="Tres", texto="x")[0], 409)
         self.assertEqual(mandar("/eliminar", archivo="marcas.md", huella=huella)[0], 409)
         self.assertTrue((carpeta / "marcas.md").exists())
         # Eliminado.
+        (carpeta / "marcas.md").write_text("Hola ya", "utf-8")
         self.assertEqual(mandar("/eliminar", archivo="marcas.md", huella=dos["huella"])[0], 200)
         self.assertFalse((carpeta / "marcas.md").exists())
         self.assertEqual(mandar("/eliminar", archivo="marcas.md", huella=dos["huella"])[0], 200)

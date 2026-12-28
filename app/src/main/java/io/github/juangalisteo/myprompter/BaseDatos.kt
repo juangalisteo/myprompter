@@ -157,25 +157,29 @@ class BaseDatos private constructor(private val context: Context) :
         writableDatabase.delete("eliminados", null, null)
     }
 
-    /** El PC ya tiene este guion, con este archivo. */
-    fun subido(guion: Guion, archivo: String, huella: String) {
+    /** El PC ya tiene este guion. Dice si aquí le ha cambiado el nombre. */
+    fun subido(guion: Guion, quedo: GuionPc): Boolean {
         val db = writableDatabase
         db.beginTransaction()
         try {
             val ahora = buscar(guion.id)
+            var cambia = false
             if (ahora == null) {
                 // Se ha eliminado aquí mientras subía: se eliminará también allí.
-                recordarEliminado(archivo, huella)
+                recordarEliminado(quedo.archivo, quedo.huella)
             } else {
+                val igual = ahora.titulo == guion.titulo && ahora.texto == guion.texto
+                cambia = igual && ahora.titulo != quedo.titulo
                 val valores = ContentValues().apply {
-                    put("archivo", archivo)
-                    put("huella", huella)
-                    val igual = ahora.titulo == guion.titulo && ahora.texto == guion.texto
+                    put("archivo", quedo.archivo)
+                    put("huella", quedo.huella)
                     put("tocado", if (igual) LIMPIO else CAMBIADO)
+                    if (igual) put("titulo", quedo.titulo)
                 }
                 db.update("guiones", valores, "id = ?", arrayOf(guion.id.toString()))
             }
             db.setTransactionSuccessful()
+            return cambia
         } finally {
             db.endTransaction()
         }
@@ -202,11 +206,12 @@ class BaseDatos private constructor(private val context: Context) :
                 }
                 is Paso.Enlazar -> {
                     val nuevo = paso.nuevo
+                    val otroNombre = paso.guion.titulo != nuevo.titulo && sigueIgual(paso.guion)
                     if (sigueIgual(paso.guion)) apuntar(paso.guion.id, nuevo)
                     // Al juntarlos por primera vez, si en el PC estaba hecho, aquí también.
                     val hecho = paso.guion.archivo == null && nuevo.hecho && !paso.guion.hecho
                     if (hecho) marcarHecho(paso.guion.id)
-                    hecho
+                    hecho || otroNombre
                 }
                 is Paso.PonerAlDia -> sigueIgual(paso.guion) && run {
                     val valores = ContentValues().apply {
@@ -239,6 +244,7 @@ class BaseDatos private constructor(private val context: Context) :
     /** Queda igual que en el PC. */
     private fun apuntar(id: Long, nuevo: GuionPc) {
         val valores = ContentValues().apply {
+            put("titulo", nuevo.titulo)
             put("archivo", nuevo.archivo)
             put("huella", nuevo.huella)
             put("tocado", LIMPIO)

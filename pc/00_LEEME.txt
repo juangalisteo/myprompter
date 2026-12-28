@@ -12,14 +12,11 @@ LA PRIMERA VEZ
 LOS GUIONES
 "Guion nuevo" para escribirlo aqui mismo, o arrastra un .md a la ventana. Haz clic en un
 guion para cambiarlo. Los tres puntos, o el boton derecho, sacan el
-menu: editar, copiar texto y eliminar (va a la papelera de Windows). Son archivos .md en la carpeta GUIONES, y cada archivo es un guion:
-
-   # El titulo
-
-   El texto que vas a leer.
-
-La primera linea, con #, es el titulo. Lo de debajo, el texto. Al guardar el archivo,
-el guion sale solo en la lista.
+menu: editar, copiar texto y eliminar (va a la papelera de Windows).
+Son archivos .md en la carpeta GUIONES, y cada archivo es un guion: el nombre del archivo es
+el titulo, y dentro va solo el texto que vas a leer. Si cambias el nombre del archivo, cambia
+el titulo; si cambias el titulo, cambia el nombre del archivo.
+Windows no admite en los nombres estos signos: \ / : * ? " < > |
 
 LEER
 El triangulo de un guion: se abre a pantalla completa.

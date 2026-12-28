@@ -1,5 +1,3 @@
-# #MyPrompter
-
 ¿De qué sirve comprender el mundo si todavía no has aprendido a comprenderte a ti mismo?
 
 Muchas personas buscan respuestas en el exterior, acumulan conocimiento y estudian diferentes tradiciones, pero olvidan lo más importante: aplicar ese conocimiento en su propia vida.

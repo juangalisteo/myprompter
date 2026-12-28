@@ -236,6 +236,10 @@ class RecorridoTest {
         val sitioReloj = ver("reloj").visibleBounds
         assertTrue("El tiempo no está arriba a la derecha", sitioReloj.left > movil.displayWidth * 2 / 3)
         assertTrue("El tiempo pisa el texto", sitioReloj.bottom <= ver("ventana").visibleBounds.top)
+        // La pausa, encima del botón de parar y centrada con él.
+        val (sitioPausa, sitioParar) = ver("pausa").visibleBounds to ver("boton").visibleBounds
+        assertTrue("La pausa no está encima", sitioPausa.bottom < sitioParar.top)
+        assertEquals("La pausa no está centrada", sitioParar.centerX().toFloat(), sitioPausa.centerX().toFloat(), 2f)
         assertTrue("El botón está muy abajo", ver("boton").visibleBounds.bottom < movil.displayHeight - 280)
         val marcado = ver("reloj").text.split(":").let { it[0].toInt() * 60 + it[1].toInt() }
         assertTrue("El reloj no corre", marcado > 0)
@@ -395,14 +399,14 @@ class RecorridoTest {
 
         // Los guiones llegan solos.
         pcEsta("PC conectado", 15000)
-        hay("¿Qué ha dicho?")
+        hay("¿Qué ha dicho")
         hay("Sin título")
         foto("31_conectado")
-        val llegado = BaseDatos.de(app).listar().first { it.titulo == "¿Qué ha dicho?" }
+        val llegado = BaseDatos.de(app).listar().first { it.titulo == "¿Qué ha dicho" }
         assertEquals("Mañana por la noche\nveremos One Piece.\n\nNos vemos en el salón.", llegado.texto)
         assertEquals(60, llegado.segundos)
 
-        // Se cambia en el PC uno que aquí ya está hecho: se pone al día y sigue hecho.
+        // Al archivo de uno que aquí ya está hecho le cambian el nombre: cambia aquí y sigue hecho.
         BaseDatos.de(app).guardar(llegado.copy(hecho = true))
         // Uno eliminado aquí se elimina en el PC, y uno creado aquí sale allí.
         val otro = BaseDatos.de(app).listar().first { it.titulo == "Sin título" }
@@ -411,23 +415,26 @@ class RecorridoTest {
         android.util.Log.i("Girar", "pccambia")
         hay("Nuevo de ahora", 25000)
         val lista = BaseDatos.de(app).listar()
-        assertEquals(setOf("¿Qué ha dicho ahora?", "Nuevo de ahora", "Desde el móvil"), lista.map { it.titulo }.toSet())
+        assertEquals(setOf("¿Qué ha dicho ahora", "Nuevo de ahora", "Desde el móvil"), lista.map { it.titulo }.toSet())
         assertTrue(lista.first { it.id == llegado.id }.hecho)
 
         // Lo que se cambia aquí, cambia en el PC; lo que se elimina en el PC, se elimina aquí.
         val nuevo = lista.first { it.titulo == "Nuevo de ahora" }
-        BaseDatos.de(app).guardar(nuevo.copy(texto = "Cambiado en el móvil."))
+        BaseDatos.de(app).guardar(nuevo.copy(titulo = "¿Cambiado: aquí?", texto = "Cambiado en el móvil."))
         Thread.sleep(25000)
         val subido = BaseDatos.de(app).listar().first { it.titulo == "Desde el móvil" }
         assertEquals("Desde el móvil.md", subido.archivo)
+        assertEquals("¿Cambiado aquí", BaseDatos.de(app).buscar(nuevo.id)!!.titulo)
+        assertEquals("¿Cambiado aquí.md", BaseDatos.de(app).buscar(nuevo.id)!!.archivo)
         assertEquals(emptyList<Eliminado>(), BaseDatos.de(app).eliminados())
         android.util.Log.i("Girar", "pcborra")
         assertTrue("No se ha eliminado aquí", movil.wait(Until.gone(By.text("Desde el móvil")), 30000))
         assertEquals(
-            setOf("¿Qué ha dicho ahora?", "Nuevo de ahora"),
+            setOf("¿Qué ha dicho ahora", "¿Cambiado aquí"),
             BaseDatos.de(app).listar().map { it.titulo }.toSet()
         )
         assertEquals("Cambiado en el móvil.", BaseDatos.de(app).buscar(nuevo.id)!!.texto)
+        assertEquals("Otro texto.", BaseDatos.de(app).buscar(llegado.id)!!.texto)
         foto("35_iguales")
 
         // El icono manda los vídeos.
