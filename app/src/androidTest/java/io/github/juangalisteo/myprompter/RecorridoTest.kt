@@ -202,6 +202,8 @@ class RecorridoTest {
             if (paso == "lenta") foto("11_velocidad_lenta")
         }
         foto("11_velocidad_rapida")
+        assertFalse("La pausa sale antes de grabar", movil.hasObject(By.res(app.packageName, "pausa")))
+        val empieza = SystemClock.elapsedRealtime()
         ver("boton").click()
         ver("cuenta")
         comprobarDestello()
@@ -213,12 +215,32 @@ class RecorridoTest {
         val marcado = ver("reloj").text.split(":").let { it[0].toInt() * 60 + it[1].toInt() }
         assertTrue("El reloj no corre", marcado > 0)
         assertFalse("Volver debería estar escondido", movil.hasObject(By.res(app.packageName, "volver")))
+
+        // En pausa no se mueven ni el texto ni el reloj; después sigue por donde iba, dos veces.
+        var enPausa = 0L
+        repeat(2) { vez ->
+            ver("pausa").click()
+            hayBoton(R.string.continuar)
+            val parada = SystemClock.elapsedRealtime()
+            Thread.sleep(500)
+            val (antes, altura) = ver("reloj").text to alturaTexto()
+            Thread.sleep(6000)
+            if (vez == 0) foto("13_pausa")
+            assertEquals("El reloj corre en pausa", antes, ver("reloj").text)
+            assertEquals("El texto se mueve en pausa", altura, alturaTexto(), 0f)
+            enPausa += SystemClock.elapsedRealtime() - parada
+            ver("pausa").click()
+            hayBoton(R.string.pausa)
+            assertTrue("El texto da un salto al seguir", altura - alturaTexto() < 400)
+            comprobarRitmo(1.125f)
+        }
         ver("boton").click()
+        val sinPausas = (SystemClock.elapsedRealtime() - empieza - enPausa) / 1000.0
 
         val guardar = ver("guardar", 20000)
         Thread.sleep(1500)
         foto("14_revision")
-        comprobarToma(marcado)
+        comprobarToma(marcado + 8, sinPausas + 1.5)
         assertTrue("La barra del móvil tapa Guardar", guardar.visibleBounds.bottom < movil.displayHeight - 130)
         comprobarSegundoPlano()
         ver("guardar").click()
@@ -560,8 +582,21 @@ class RecorridoTest {
         assertTrue("El texto arrancó a los $aire ms", aire in 1200..2500)
     }
 
-    /** La toma tiene imagen y sonido, y dura al menos lo que marcaba el reloj. */
-    private fun comprobarToma(marcado: Int) {
+    private fun hayBoton(nombre: Int) = assertNotNull(
+        "No sale ${texto(nombre)}", movil.wait(Until.findObject(By.desc(texto(nombre))), 5000)
+    )
+
+    private fun alturaTexto(): Float {
+        var altura = 0f
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            altura = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED).first().findViewById<TextView>(R.id.guion).translationY
+        }
+        return altura
+    }
+
+    /** La toma tiene imagen y sonido, dura lo que marcaba el reloj y no lleva las pausas dentro. */
+    private fun comprobarToma(marcado: Int, tope: Double) {
         val toma = File(app.noBackupFilesDir, "tomas").listFiles()!!.single()
         val lector = MediaExtractor().apply { setDataSource(toma.path) }
         val pistas = (0 until lector.trackCount).map { lector.getTrackFormat(it) }
@@ -571,8 +606,7 @@ class RecorridoTest {
         assertTrue("Falta el sonido: $tipos", tipos.any { it.startsWith("audio/") })
         val duracion = pistas.first { it.getString(MediaFormat.KEY_MIME)!!.startsWith("video/") }
             .getLong(MediaFormat.KEY_DURATION) / 1_000_000.0
-        // Se para un poco después de leer el reloj, y el móvil virtual puede ir lento.
-        assertTrue("Dura $duracion s y el reloj marcaba $marcado", duracion in marcado - 1.0..marcado + 30.0)
+        assertTrue("Dura $duracion s y tocaba entre $marcado y $tope", duracion in marcado - 1.0..tope)
     }
 
     private fun comprobarGaleria() {

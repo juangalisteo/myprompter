@@ -54,7 +54,6 @@ class GrabarActivity : ComponentActivity() {
     private companion object {
         const val LINEAS_VISIBLES = 4
 
-
         /** Lo que tarda en irse el 1 desde que empieza a grabar. */
         const val FIN_CUENTA_MS = 667L
 
@@ -75,6 +74,7 @@ class GrabarActivity : ComponentActivity() {
     private val punto by lazy { findViewById<View>(R.id.punto) }
     private val volver by lazy { findViewById<View>(R.id.volver) }
     private val botonVelocidad by lazy { findViewById<TextView>(R.id.velocidad) }
+    private val pausa by lazy { findViewById<ImageButton>(R.id.pausa) }
     private val boton by lazy { findViewById<ImageButton>(R.id.boton) }
     private val video by lazy { findViewById<VideoView>(R.id.video) }
 
@@ -92,6 +92,9 @@ class GrabarActivity : ComponentActivity() {
     /** Momento en que empieza a subir el texto. Vale 0 mientras no ha llegado. */
     private var inicio = 0L
     private var cancelada = false
+
+    /** Momento en que se pulsó la pausa. Vale 0 si no está en pausa. */
+    private var pausadaDesde = 0L
 
     /** Altura de la raya del final cuando el texto no se ha movido. */
     private var sitioRaya = 0f
@@ -144,6 +147,7 @@ class GrabarActivity : ComponentActivity() {
         boton.isEnabled = false
         boton.setOnClickListener { pulsarBoton() }
         volver.setOnClickListener { atras() }
+        pausa.setOnClickListener { pausarOSeguir() }
         velocidad = Velocidad.leer(this)
         velocidad.pintar(botonVelocidad)
         botonVelocidad.setOnClickListener {
@@ -344,7 +348,50 @@ class GrabarActivity : ComponentActivity() {
             volver.visibility = View.INVISIBLE
             botonVelocidad.visibility = View.INVISIBLE
         }, FIN_CUENTA_MS)
-        espera.postDelayed({ inicio = SystemClock.elapsedRealtime() }, AIRE_MS)
+        espera.postDelayed({
+            inicio = SystemClock.elapsedRealtime()
+            pausa.visibility = View.VISIBLE
+        }, AIRE_MS)
+    }
+
+    /** Para a la vez el vídeo, el texto y el reloj, o sigue por donde iba. */
+    private fun pausarOSeguir() {
+        if (estado != Estado.GRABANDO) return
+        if (pausadaDesde == 0L) {
+            grabacion?.pause()
+            pausadaDesde = SystemClock.elapsedRealtime()
+            Choreographer.getInstance().removeFrameCallback(fotograma)
+            punto.backgroundTintList = ColorStateList.valueOf(getColor(R.color.tiempo_libre))
+            ponerPausa(seguir = true)
+        } else {
+            // El texto espera a que la cámara vuelva a grabar de verdad.
+            pausa.isEnabled = false
+            grabacion?.resume()
+        }
+    }
+
+    /** La cámara ya graba otra vez: el tiempo que ha estado en pausa no cuenta. */
+    private fun seguir() {
+        if (estado != Estado.GRABANDO || pausadaDesde == 0L) return
+        val parada = SystemClock.elapsedRealtime() - pausadaDesde
+        inicio += parada
+        inicioVideo += parada
+        pausadaDesde = 0L
+        ponerPausa(seguir = false)
+        reloj.text = "" // Para que se repinte también el punto.
+        Choreographer.getInstance().postFrameCallback(fotograma)
+    }
+
+    private fun ponerPausa(seguir: Boolean) {
+        pausa.isEnabled = true
+        pausa.setImageResource(if (seguir) R.drawable.ic_continuar else R.drawable.ic_pausa)
+        pausa.contentDescription = getString(if (seguir) R.string.continuar else R.string.pausa)
+    }
+
+    private fun quitarPausa() {
+        pausadaDesde = 0L
+        pausa.visibility = View.INVISIBLE
+        ponerPausa(seguir = false)
     }
 
     /**
@@ -373,6 +420,7 @@ class GrabarActivity : ComponentActivity() {
         quitarCuenta()
         Choreographer.getInstance().removeFrameCallback(fotograma)
         estado = Estado.ESPERA
+        quitarPausa()
         volver.visibility = View.VISIBLE
         botonVelocidad.visibility = View.VISIBLE
         botonVelocidad.isEnabled = true
@@ -406,6 +454,7 @@ class GrabarActivity : ComponentActivity() {
         if (isDestroyed) return
         when (evento) {
             is VideoRecordEvent.Start -> if (estado == Estado.GRABANDO) terminarCuenta()
+            is VideoRecordEvent.Resume -> seguir()
             is VideoRecordEvent.Finalize -> {
                 grabacion = null
                 quitarCuenta()
@@ -438,6 +487,7 @@ class GrabarActivity : ComponentActivity() {
         estado = Estado.CERRANDO
         cancelada = inicio == 0L
         quitarCuenta()
+        quitarPausa()
         Choreographer.getInstance().removeFrameCallback(fotograma)
         grabacion?.stop()
     }

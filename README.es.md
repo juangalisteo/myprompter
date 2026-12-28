@@ -26,7 +26,7 @@
   <img src="docs/capturas/menu.png" alt="Menú al mantener pulsado un guion" width="200">
 </p>
 
-<p align="center"><sub>En la pantalla de grabar, la persona es un dibujo de ejemplo.</sub></p>
+<p align="center"><sub>En la pantalla de grabar, el fondo es un dibujo de ejemplo.</sub></p>
 
 ---
 
@@ -67,6 +67,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. Cuenta con la velocidad que tengas puesta. |
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
 | **Cuenta atrás** | 3, 2, 1. Empieza a grabar durante el 1, que lo avisa con un destello rojo, y deja un poco de aire al principio. |
+| **Pausa** | El botón de la derecha para a la vez el vídeo, el texto y el reloj, y al pulsarlo otra vez siguen por donde iban. Sale todo en un solo vídeo. |
 | **Grabación** | Vertical, con la cámara frontal, sonido y hasta Full HD. |
 | **Revisión** | Ves la toma y decides: repetirla (flecha) o guardarla en la galería (disquete). |
 | **Pegar de un toque** | Un icono mete en el guion el texto que tengas copiado. |

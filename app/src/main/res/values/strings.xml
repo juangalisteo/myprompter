@@ -40,6 +40,8 @@
     <string name="guion_vacio">Guion vacío</string>
     <string name="falta_texto">Escribe el texto del guion antes de grabar.</string>
     <string name="grabar_descripcion">Empezar a grabar</string>
+    <string name="pausa">Pausa</string>
+    <string name="continuar">Continuar</string>
     <string name="parar_descripcion">Parar la grabación</string>
     <string name="empezar_texto">Poner en marcha el texto</string>
     <string name="parar_texto">Parar el texto</string>

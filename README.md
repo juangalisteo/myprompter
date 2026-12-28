@@ -26,7 +26,7 @@
   <img src="docs/capturas/menu.png" alt="Menu shown when you press and hold a script" width="200">
 </p>
 
-<p align="center"><sub>On the recording screen, the person is a sample drawing.</sub></p>
+<p align="center"><sub>On the recording screen, the background is a sample drawing.</sub></p>
 
 > [!NOTE]
 > The app itself is in Spanish. This page gives each button's name with its meaning in English.
@@ -70,6 +70,7 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 | **Time warning** | While you write you can see how long the script lasts, and you are warned if it is over the chosen time. It takes the current speed into account. |
 | **Colour-coded timer** | The current length of the video, with a dot: green if you are on time, red if you have gone over and grey if there is no limit. |
 | **Countdown** | 3, 2, 1. Recording starts during the 1, which flashes red to let you know, and leaves a short lead-in. |
+| **Pause** | The button on the right pauses the video, the text and the timer together; press it again to carry on. It all ends up in a single video. |
 | **Recording** | Vertical, with the front camera, sound and up to Full HD. |
 | **Review** | Watch the take and decide: repeat it (arrow) or save it to the gallery (floppy disk). |
 | **One-tap paste** | An icon adds the text you have copied to the script. |
