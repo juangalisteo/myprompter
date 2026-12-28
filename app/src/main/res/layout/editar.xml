@@ -86,30 +86,22 @@
                 android:textSize="22sp" />
         </FrameLayout>
 
-        <!-- El tiempo del guion: al llegar, el punto verde pasa a rojo. -->
-        <EditText
-            android:id="@+id/tiempo"
-            android:layout_width="wrap_content"
+        <!-- Gris: el teleprompter, bloqueado arriba. Verde: al grabar se puede arrastrar. -->
+        <ImageButton
+            android:id="@+id/mover"
+            android:layout_width="44dp"
             android:layout_height="48dp"
-            android:background="@null"
-            android:contentDescription="@string/tiempo"
-            android:fontFamily="@font/geist_semi"
-            android:gravity="center_vertical|end"
-            android:imeOptions="actionDone"
-            android:importantForAutofill="no"
-            android:inputType="time"
-            android:minWidth="48dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="0dp"
-            android:selectAllOnFocus="true"
-            android:textColor="@color/acento"
-            android:textSize="17sp" />
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/mover_bloqueado"
+            android:scaleType="center"
+            android:src="@drawable/ic_mover" />
 
+        <!-- El tiempo del guion: al llegar, el punto verde pasa a rojo. -->
         <ImageButton
             android:id="@+id/reloj"
-            android:layout_width="48dp"
+            android:layout_width="44dp"
             android:layout_height="48dp"
-            android:layout_marginEnd="2dp"
+            android:layout_marginEnd="4dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/tiempo"
             android:scaleType="center"
@@ -151,22 +143,6 @@
             android:layout_marginStart="13dp"
             android:layout_marginTop="19dp"
             android:background="@color/acento" />
-
-        <!-- Lo que dura, en la misma esquina que en las tarjetas. -->
-        <TextView
-            android:id="@+id/ritmo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom|end"
-            android:layout_margin="10dp"
-            android:background="@drawable/etiqueta_tiempo"
-            android:fontFamily="@font/geist"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp"
-            android:textColor="@android:color/white"
-            android:textSize="14sp" />
 
         <!-- Solo se ve con el recuadro vacío, para no tapar el texto. -->
         <ImageButton

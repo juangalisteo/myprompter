@@ -106,21 +106,26 @@ main > .titular:first-child { margin-top: 6px; }
 #editor header { display: flex; align-items: center; gap: 10px; padding: 16px 20px; }
 .papel { flex: 1; display: flex; flex-direction: column; width: min(760px, 100% - 48px); margin: 0 auto; padding-top: 3vh; }
 .nombre { display: flex; align-items: center; gap: 20px; }
-#ed-reloj { display: flex; align-items: center; gap: 9px; margin-right: 18px; color: var(--acento); cursor: pointer; }
+#ed-reloj { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-right: 6px; border-radius: 50%; color: var(--acento); }
+#ed-reloj:hover { background: var(--control); }
 #ed-reloj svg { width: 24px; height: 24px; }
-#ed-tiempo { width: 56px; padding: 4px 0; color: inherit; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; user-select: text; }
 #ed-titulo { flex: 1; min-width: 0; text-overflow: ellipsis; font-size: 30px; font-weight: 600; letter-spacing: -.025em; user-select: text; }
 .escribir { position: relative; flex: 1; min-height: 0; margin: 18px 0 32px; overflow: hidden; border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--pelo); }
 .escribir::before { content: ""; position: absolute; left: 18px; top: 27px; width: 4px; height: 21px; background: var(--acento); }
 #ed-texto { display: block; width: 100%; height: 100%; padding: 22px 26px 40px 38px; resize: none; font: 18px/1.65 Lectura; color: #d9d9de; user-select: text; }
-#ed-dura { position: absolute; right: 14px; bottom: 14px; padding: 3px 10px; border-radius: 8px; background: rgb(0 0 0 / .85); color: #fff; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
-#ed-dura:empty { display: none; }
 ::placeholder { color: #5f5f68; }
 
 dialog { margin: auto; border: 0; color: inherit; background: none; padding: 0; outline: 0; }
 dialog::backdrop { background: rgb(5 5 6 / .82); backdrop-filter: blur(14px); }
 #cine video { display: block; max-width: 90vw; height: 88vh; border-radius: 16px; background: #000; }
 #cine .redondo { position: fixed; right: 22px; top: 22px; }
+#tiempo { padding: 20px; width: 272px; border-radius: 20px; background: var(--panel); box-shadow: 0 0 0 1px var(--pelo); }
+.ruedas { position: relative; display: grid; grid-template-columns: 1fr 10px 1fr; align-items: center; justify-items: center; margin-bottom: 18px; }
+.ruedas::before { content: ""; position: absolute; left: 0; right: 0; top: 46px; height: 46px; border-radius: 13px; background: var(--encima); }
+.ruedas b { position: relative; color: var(--acento); font-size: 26px; font-weight: 600; }
+.rueda { position: relative; width: 100%; height: 138px; overflow: hidden; outline: 0; cursor: ns-resize; touch-action: none; }
+.rueda span { position: absolute; left: 0; right: 0; top: 46px; height: 46px; line-height: 46px; text-align: center; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#tiempo .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #dudas, #borrar { padding: 24px; width: 330px; border-radius: 18px; background: var(--panel); box-shadow: 0 0 0 1px var(--pelo); }
 #dudas p, #borrar p { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
 #dudas div, #borrar div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

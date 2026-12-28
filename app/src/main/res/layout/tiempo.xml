@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El tiempo del guion: minutos y segundos, como en el despertador. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="108dp">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_gravity="center"
+            android:background="@drawable/fondo_rueda" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical">
+
+            <io.github.juangalisteo.myprompter.Rueda
+                android:id="@+id/minutos"
+                android:layout_width="0dp"
+                android:layout_height="108dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/minutos" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/geist_semi"
+                android:text=":"
+                android:textColor="@color/acento"
+                android:textSize="21dp" />
+
+            <io.github.juangalisteo.myprompter.Rueda
+                android:id="@+id/segundos"
+                android:layout_width="0dp"
+                android:layout_height="108dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/segundos" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp">
+
+        <TextView android:id="@+id/cancelar" style="@style/Boton"
+            android:layout_width="0dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:minHeight="42dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/cancelar"
+            android:textSize="14sp" />
+
+        <TextView android:id="@+id/aceptar" style="@style/Boton.Principal"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:minHeight="42dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/aceptar"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

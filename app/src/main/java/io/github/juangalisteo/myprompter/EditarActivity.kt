@@ -1,29 +1,39 @@
 package io.github.juangalisteo.myprompter
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
-import android.view.inputmethod.InputMethodManager
+import android.view.WindowManager
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 
 /** Pantalla 2: título y texto. Guarda sola al salir, para no perder nada. */
 class EditarActivity : ComponentActivity() {
 
+    private companion object {
+        /** De la ventana del tiempo, en dp. */
+        const val ANCHO_TIEMPO = 208 + 48
+    }
+
     private val datos by lazy { BaseDatos.de(this) }
     private val titulo by lazy { findViewById<EditText>(R.id.titulo) }
     private val texto by lazy { findViewById<EditText>(R.id.texto) }
 
-    private val tiempo by lazy { findViewById<EditText>(R.id.tiempo) }
     private val tituloCortado by lazy { findViewById<TextView>(R.id.tituloCortado) }
 
     private var guion = Guion()
+
+    /** El tiempo que se ha puesto con el reloj, en segundos. */
+    private var tiempo = MINUTO
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,10 +44,15 @@ class EditarActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             titulo.setText(guion.titulo)
             texto.setText(guion.texto)
-            tiempo.setText(textoReloj(guion.segundos))
         }
         prepararNombre()
-        prepararTiempo()
+        tiempo = savedInstanceState?.getInt("tiempo") ?: guion.segundos
+        findViewById<View>(R.id.reloj).setOnClickListener { elegirTiempo() }
+        findViewById<View>(R.id.mover).setOnClickListener {
+            Mover.activar(this, !Mover.activado(this))
+            pintarMover()
+        }
+        pintarMover()
 
         prepararMenuTexto()
         texto.addTextChangedListener(object : TextWatcher {
@@ -72,6 +87,7 @@ class EditarActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putLong("id", guion.id)
+        outState.putInt("tiempo", tiempo)
     }
 
     /** El guion tal como está ahora en pantalla. */
@@ -81,38 +97,41 @@ class EditarActivity : ComponentActivity() {
             titulo = titulo.text.toString().trim()
                 .ifEmpty { cuerpo.lineSequence().first().take(40) },
             texto = cuerpo,
-            segundos = segundos(),
+            segundos = tiempo,
         )
     }
 
-    /** Lo que marca el reloj. Si se deja en blanco o a cero, el que tenía. */
-    private fun segundos(): Int =
-        leerTiempo(tiempo.text.toString()).takeIf { it > 0 } ?: guion.segundos
+    /** El icono de mover: gris, bloqueado; verde, al grabar se puede arrastrar el teleprompter. */
+    private fun pintarMover() {
+        val activado = Mover.activado(this)
+        findViewById<ImageButton>(R.id.mover).apply {
+            imageTintList = ColorStateList.valueOf(
+                getColor(if (activado) R.color.tiempo_bien else R.color.tiempo_libre)
+            )
+            contentDescription =
+                getString(if (activado) R.string.mover_activado else R.string.mover_bloqueado)
+        }
+    }
 
-    private fun prepararTiempo() {
-        tiempo.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
-            override fun afterTextChanged(s: Editable) {
-                val bien = tiempoEscrito(s.toString())
-                if (s.toString() == bien) return
-                s.replace(0, s.length, bien)
-                tiempo.setSelection(tiempo.length())
-            }
-        })
-        tiempo.setOnFocusChangeListener { _, dentro ->
-            if (!dentro) tiempo.setText(textoReloj(segundos()))
+    /** Dos ruedas, minutos y segundos, puestas en el tiempo que tiene ahora. */
+    private fun elegirTiempo() {
+        val dentro = layoutInflater.inflate(R.layout.tiempo, null)
+        val minutos = dentro.findViewById<Rueda>(R.id.minutos)
+        val segundos = dentro.findViewById<Rueda>(R.id.segundos)
+        minutos.preparar(60, tiempo / 60, vueltas = false)
+        segundos.preparar(60, tiempo % 60, vueltas = true)
+        val ventana = AlertDialog.Builder(this).setView(dentro).create()
+        dentro.findViewById<View>(R.id.cancelar).setOnClickListener { ventana.dismiss() }
+        dentro.findViewById<View>(R.id.aceptar).setOnClickListener {
+            val nuevo = minutos.valor * 60 + segundos.valor
+            if (nuevo > 0) tiempo = nuevo
+            ventana.dismiss()
         }
-        tiempo.setOnEditorActionListener { _, _, _ ->
-            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(tiempo.windowToken, 0)
-            tiempo.clearFocus()
-            true
-        }
-        findViewById<View>(R.id.reloj).setOnClickListener {
-            tiempo.requestFocus()
-            tiempo.selectAll()
-            getSystemService(InputMethodManager::class.java).showSoftInput(tiempo, 0)
-        }
+        ventana.show()
+        // El fondo de las ventanas deja 24 dp a cada lado.
+        ventana.window?.setLayout(
+            (ANCHO_TIEMPO * resources.displayMetrics.density).toInt(), WindowManager.LayoutParams.WRAP_CONTENT
+        )
     }
 
     /** Un nombre largo se corta con «…» antes del tiempo, menos mientras se escribe. */
@@ -229,12 +248,8 @@ class EditarActivity : ComponentActivity() {
         }
     }
 
-    /** Lo que dura el texto, y los botones que dependen de él. */
+    /** Los botones que dependen del texto. */
     private fun refrescar() {
-        findViewById<TextView>(R.id.ritmo).apply {
-            text = textoReloj(segundosGuion(this@EditarActivity.texto.text.toString()))
-            visibility = if (this@EditarActivity.texto.text.isEmpty()) View.GONE else View.VISIBLE
-        }
         findViewById<View>(R.id.pegar).visibility =
             if (texto.text.isEmpty()) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.grabar)

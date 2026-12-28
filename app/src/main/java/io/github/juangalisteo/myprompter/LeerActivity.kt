@@ -57,6 +57,10 @@ class LeerActivity : ComponentActivity() {
     private var avance = 0f
     private var anterior = 0L
 
+    /** Si se está moviendo el texto o corriendo el tiempo. */
+    private var latiendo = false
+    private var relojPintado: Pair<Int, Boolean>? = null
+
     /** Cuándo ha empezado la cuenta atrás, y lo que marca el reloj. */
     private var inicioCuenta = 0L
     private var relojMs = 0L
@@ -133,7 +137,7 @@ class LeerActivity : ComponentActivity() {
         super.onPause()
         if (!::giro.isInitialized) return
         giro.dejar()
-        parar()
+        acabar()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -169,7 +173,7 @@ class LeerActivity : ComponentActivity() {
     // --- Lectura ---
 
     private fun empezar() {
-        anterior = SystemClock.elapsedRealtime()
+        val ahora = SystemClock.elapsedRealtime()
         if (avance > 0f && avance < tope() + texto.lineHeight) {
             // Estaba parado a medias: sigue por donde iba, sin repetir la cuenta.
             fase = Fase.LEYENDO
@@ -177,13 +181,25 @@ class LeerActivity : ComponentActivity() {
             avance = 0f
             relojMs = 0L
             fase = Fase.CUENTA
-            inicioCuenta = anterior
+            inicioCuenta = ahora
         }
         pintar()
+        if (latiendo) return
+        latiendo = true
+        anterior = ahora
         Choreographer.getInstance().postFrameCallback(fotograma)
     }
 
+    /** Para solo el texto: el tiempo sigue corriendo. */
     private fun parar() {
+        if (avance == 0f) return acabar()
+        fase = Fase.PARADO
+        pintar()
+    }
+
+    /** Se para todo: ha llegado al final, no había empezado o se sale. */
+    private fun acabar() {
+        latiendo = false
         Choreographer.getInstance().removeFrameCallback(fotograma)
         if (avance == 0f) relojMs = 0L
         fase = Fase.PARADO
@@ -200,11 +216,13 @@ class LeerActivity : ComponentActivity() {
                 relojMs = (pasado - DESTELLO_MS).coerceAtLeast(0)
                 if (pasado >= TEXTO_MS) fase = Fase.LEYENDO
             } else {
-                val lineas = lineasPorSegundo(texto.lineCount, palabras) * velocidad.factor
                 relojMs += paso
-                avance += paso / 1000f * lineas * texto.lineHeight
-                // Un renglón más, para que dé tiempo a leer el último.
-                if (avance >= tope() + texto.lineHeight) return parar()
+                if (fase == Fase.LEYENDO) {
+                    val lineas = lineasPorSegundo(texto.lineCount, palabras) * velocidad.factor
+                    avance += paso / 1000f * lineas * texto.lineHeight
+                    // Un renglón más, para que dé tiempo a leer el último.
+                    if (avance >= tope() + texto.lineHeight) return acabar()
+                }
             }
             pintar()
             Choreographer.getInstance().postFrameCallback(this)
@@ -261,10 +279,12 @@ class LeerActivity : ComponentActivity() {
     }
 
     private fun pintarReloj(segundos: Int) {
-        val nuevo = textoReloj(segundos)
-        if (reloj.text.toString() == nuevo) return
-        reloj.text = nuevo
-        punto.backgroundTintList = ColorStateList.valueOf(getColor(colorTiempo(guion, segundos)))
+        val nuevo = segundos to (relojMs > 0)
+        if (relojPintado == nuevo) return
+        relojPintado = nuevo
+        reloj.text = textoReloj(segundos)
+        punto.backgroundTintList =
+            ColorStateList.valueOf(getColor(colorTiempo(guion, segundos, nuevo.second)))
     }
 
     /** Corta las líneas por el sentido, en cuanto se sabe lo ancha que es la pantalla. */

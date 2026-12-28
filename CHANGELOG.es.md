@@ -18,7 +18,8 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 - En horizontal, las líneas se cortan por el sentido: no quedan palabras sueltas ni acaban en «el», «de» o «a».
 - Al leer, el texto va pegado a la izquierda, junto a la marca, y la palabra de más peso de cada frase sale en rojo.
 - Al grabar, el tiempo sale pequeño arriba a la derecha, junto a la cámara, y los botones quedan más arriba.
-- Botón de pausa al grabar, encima del de parar: para el vídeo, el texto y el reloj, y sigue por donde iba, en un solo vídeo.
+- Botón de pausa al grabar, encima del de parar: para solo el texto y lo sigue por donde iba. El vídeo y el tiempo no se paran.
+- El teleprompter se puede mover por la pantalla al grabar: se activa antes, en la pantalla del guion, con el icono de las cuatro flechas.
 - Iconos en los botones de guardar y de repetir la toma.
 - Pantalla principal nueva, igual que la del PC: guiones en tarjetas, con el principio del texto y lo que duran.
 

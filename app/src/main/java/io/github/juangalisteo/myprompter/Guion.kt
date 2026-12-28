@@ -26,16 +26,6 @@ fun contarPalabras(texto: String): Int =
 /** 75 -> «1:15». */
 fun textoReloj(segundos: Int): String = "%d:%02d".format(segundos / 60, segundos % 60)
 
-/** El tiempo se escribe como en un microondas: 1, 3 y 0 son 1:30. Igual que en el PC. */
-fun tiempoEscrito(escrito: String): String {
-    val cifras = escrito.filter { it in '0'..'9' }.trimStart('0').takeLast(4).padStart(3, '0')
-    return cifras.dropLast(2) + ":" + cifras.takeLast(2)
-}
-
-/** «1:30» -> 90. */
-fun leerTiempo(escrito: String): Int =
-    tiempoEscrito(escrito).split(":").let { it[0].toInt() * 60 + it[1].toInt() }
-
 /**
  * El título como nombre de archivo de Windows, que es como sale en el PC.
  * Igual que nombre_valido en pc/APP/guiones.py.
@@ -44,8 +34,9 @@ fun nombreValido(titulo: String): String =
     titulo.replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1f]"), " ").trim().replace(Regex("\\s+"), " ")
         .take(80).trim(' ', '.')
 
-/** El punto del reloj. Verde: a tiempo. Rojo: ha llegado a su tiempo. */
-fun colorTiempo(guion: Guion, segundos: Int): Int = when {
+/** El punto del reloj. Gris: aún no ha empezado. Verde: a tiempo. Rojo: ha llegado a su tiempo. */
+fun colorTiempo(guion: Guion, segundos: Int, enMarcha: Boolean): Int = when {
+    !enMarcha -> R.color.tiempo_libre
     segundos >= guion.segundos -> R.color.tiempo_pasado
     else -> R.color.tiempo_bien
 }

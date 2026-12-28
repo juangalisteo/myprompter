@@ -37,7 +37,7 @@
                     android:gravity="start"
                     android:lineSpacingMultiplier="1.15"
                     android:paddingStart="36dp"
-                    android:paddingEnd="16dp"
+                    android:paddingEnd="58dp"
                     android:textColor="@color/texto"
                     android:textSize="30sp" />
             </ScrollView>
@@ -64,35 +64,35 @@
                 android:layout_height="32dp"
                 android:layout_marginStart="14dp"
                 android:background="@color/acento" />
-        </FrameLayout>
 
-        <!-- El tiempo, al lado del objetivo: se ve sin apartar la mirada. -->
-        <LinearLayout
-            android:id="@+id/tiempo"
-            android:layout_width="wrap_content"
-            android:layout_height="26dp"
-            android:layout_gravity="top|end"
-            android:layout_marginEnd="18dp"
-            android:gravity="center_vertical">
-
-            <!-- Verde: a tiempo. Rojo: ha llegado a su tiempo. Gris: en pausa. -->
-            <View
-                android:id="@+id/punto"
-                android:layout_width="8dp"
-                android:layout_height="8dp"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/punto" />
-
-            <TextView
-                android:id="@+id/reloj"
+            <!-- El tiempo, a la altura de la marca. El texto no llega hasta aquí. -->
+            <LinearLayout
+                android:id="@+id/tiempo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
-                android:includeFontPadding="false"
-                android:textColor="@color/texto"
-                android:textSize="15dp" />
-        </LinearLayout>
+                android:layout_gravity="top|end"
+                android:layout_marginEnd="12dp"
+                android:gravity="center_vertical">
+
+                <!-- Gris: aún no ha empezado. Verde: a tiempo. Rojo: ha llegado a su tiempo. -->
+                <View
+                    android:id="@+id/punto"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/punto" />
+
+                <TextView
+                    android:id="@+id/reloj"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/texto"
+                    android:textSize="15dp" />
+            </LinearLayout>
+        </FrameLayout>
 
         <TextView
             android:id="@+id/cuenta"

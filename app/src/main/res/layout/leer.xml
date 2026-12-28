@@ -86,7 +86,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="14dp">
 
-            <!-- Verde: a tiempo. Rojo: ha llegado a su tiempo. -->
+            <!-- Gris: aún no ha empezado. Verde: a tiempo. Rojo: ha llegado a su tiempo. -->
             <View
                 android:id="@+id/punto"
                 android:layout_width="12dp"

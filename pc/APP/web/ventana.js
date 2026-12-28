@@ -4,7 +4,7 @@
 
 const el = id => document.getElementById(id);
 const hoja = el("hoja");
-let estado = null, ver = "inicio", lector = null, abierto = null, pintado = "", cual = "grabar";
+let estado = null, ver = "inicio", lector = null, abierto = null, tiempo = 60, pintado = "", cual = "grabar";
 
 /** Crea una pieza de la página. Los textos entran siempre como texto. */
 function pieza(tipo, clase, ...dentro) {
@@ -250,7 +250,7 @@ async function editar(archivo) {
   abierto = { archivo, ...datos };
   el("ed-titulo").value = datos.titulo;
   el("ed-texto").value = datos.texto;
-  el("ed-tiempo").value = reloj(datos.segundos);
+  tiempo = datos.segundos;
   el("ed-eliminar").hidden = !archivo;
   el("editor").hidden = false;
   el("ed-texto").scrollTop = 0;
@@ -258,25 +258,20 @@ async function editar(archivo) {
   el("ed-texto").setSelectionRange(0, 0);
   repasar();
 }
-// El tiempo se escribe como en un microondas: 1, 3 y 0 son 1:30.
-const cifras = escrito => escrito.replace(/\D/g, "").replace(/^0+/, "").slice(-4).padStart(3, "0");
-const leerTiempo = escrito => Number(cifras(escrito).slice(0, -2)) * 60 + Number(cifras(escrito).slice(-2));
-const segundos = () => leerTiempo(el("ed-tiempo").value) || abierto.segundos;
-const cambiado = () => segundos() !== abierto.segundos || el("ed-titulo").value !== abierto.titulo || el("ed-texto").value !== abierto.texto;
+const cambiado = () => tiempo !== abierto.segundos || el("ed-titulo").value !== abierto.titulo || el("ed-texto").value !== abierto.texto;
 function repasar() {
   const texto = el("ed-texto").value;
-  el("ed-dura").textContent = texto.trim() ? reloj(Math.ceil(segundosDe(texto))) : "";
   el("ed-guardar").disabled = !texto.trim() || !cambiado();
   el("ed-leer").disabled = !texto.trim();
 }
 async function guardar() {
-  const titulo = el("ed-titulo").value, texto = el("ed-texto").value, tiempo = segundos();
+  const titulo = el("ed-titulo").value, texto = el("ed-texto").value, segundos = tiempo;
   try {
-    const { archivo, titulo: queda } = await pedir("/guion", { archivo: abierto.archivo, titulo, texto, segundos: tiempo });
+    const { archivo, titulo: queda } = await pedir("/guion", { archivo: abierto.archivo, titulo, texto, segundos });
     if (!abierto.archivo) cual = "grabar";
     // El título es el nombre del archivo: sale ya sin los signos que Windows no admite.
     if (el("ed-titulo").value === titulo) el("ed-titulo").value = queda;
-    abierto = { archivo, titulo: queda, texto, segundos: tiempo };
+    abierto = { archivo, titulo: queda, texto, segundos };
     el("ed-eliminar").hidden = false;
     repasar();
     return true;
@@ -294,15 +289,73 @@ function volverDelEditor() {
 }
 el("ed-titulo").oninput = el("ed-texto").oninput = repasar;
 el("ed-titulo").onkeydown = e => { if (e.key === "Enter") el("ed-texto").focus(); };
-el("ed-tiempo").onfocus = e => e.target.select();
-el("ed-tiempo").onmouseup = e => e.preventDefault(); // Que al soltar no se quite lo seleccionado.
-el("ed-tiempo").oninput = e => {
-  const c = cifras(e.target.value);
-  e.target.value = `${c.slice(0, -2)}:${c.slice(-2)}`;
+
+/** Una rueda de números, como la del despertador: con la del ratón, arrastrando, con un clic o con las flechas. */
+class Rueda {
+  static ALTO = 46;
+  constructor(caja, vueltas) {
+    Object.assign(this, { caja, vueltas, sitio: 0, meta: 0 });
+    this.filas = Array.from({ length: 5 }, () => caja.appendChild(document.createElement("span")));
+    let agarre = null, girado = 0;
+    caja.onwheel = e => {
+      e.preventDefault();
+      girado += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+      if (Math.abs(girado) < 40) return;
+      this.mover(Math.sign(girado));
+      girado = 0;
+    };
+    caja.onpointerdown = e => { caja.setPointerCapture(e.pointerId); agarre = { y: e.clientY, sitio: this.sitio, movido: false }; };
+    caja.onpointermove = e => {
+      if (!agarre) return;
+      const lejos = agarre.y - e.clientY;
+      if (Math.abs(lejos) > 4) agarre.movido = true;
+      if (agarre.movido) { this.sitio = this.dentro(agarre.sitio + lejos / Rueda.ALTO); this.meta = Math.round(this.sitio); this.pintar(); }
+    };
+    caja.onpointerup = e => {
+      if (agarre && !agarre.movido) this.mover(Math.floor((e.clientY - caja.getBoundingClientRect().top) / Rueda.ALTO) - 1);
+      agarre = null;
+      this.animar();
+    };
+    caja.onpointercancel = () => { agarre = null; this.animar(); };
+    caja.onkeydown = e => {
+      const salto = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (salto) { e.preventDefault(); this.mover(salto); }
+    };
+  }
+  dentro(n) { return this.vueltas ? n : Math.min(59, Math.max(0, n)); }
+  get valor() { return (this.meta % 60 + 60) % 60; }
+  poner(n) { this.sitio = this.meta = n; this.pintar(); }
+  mover(n) { this.meta = this.dentro(this.meta + n); this.animar(); }
+  animar() {
+    cancelAnimationFrame(this.latido);
+    const falta = this.meta - this.sitio;
+    this.sitio = Math.abs(falta) < .01 ? this.meta : this.sitio + falta * .25;
+    this.pintar();
+    if (this.sitio !== this.meta) this.latido = requestAnimationFrame(() => this.animar());
+  }
+  pintar() {
+    this.filas.forEach((fila, i) => {
+      const n = Math.round(this.sitio) + i - 2, lejos = Math.min(1, Math.abs(n - this.sitio));
+      fila.textContent = this.vueltas ? String((n % 60 + 60) % 60).padStart(2, "0") : n >= 0 && n < 60 ? n : "";
+      fila.style.transform = `translateY(${(n - this.sitio) * Rueda.ALTO}px) scale(${1 - .2 * lejos})`;
+      fila.style.opacity = 1 - .7 * lejos;
+    });
+    this.caja.setAttribute("aria-valuenow", this.valor);
+  }
+}
+const [minutos, segundos] = [...document.querySelectorAll(".rueda")].map((caja, i) => new Rueda(caja, i === 1));
+const ponerTiempo = si => {
+  if (si) tiempo = minutos.valor * 60 + segundos.valor || tiempo;
+  el("tiempo").close();
   repasar();
 };
-el("ed-tiempo").onblur = e => { if (abierto) e.target.value = reloj(segundos()); };
-el("ed-tiempo").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
+el("ed-reloj").onclick = () => {
+  minutos.poner(Math.floor(tiempo / 60));
+  segundos.poner(tiempo % 60);
+  el("tiempo").showModal();
+};
+for (const b of el("tiempo").querySelectorAll("button")) b.onclick = () => ponerTiempo(b.value === "si");
+el("tiempo").onkeydown = e => { if (e.key === "Enter" && e.target.className === "rueda") { e.preventDefault(); ponerTiempo(true); } };
 el("ed-volver").onclick = volverDelEditor;
 el("ed-eliminar").onclick = async () => { if (await eliminarGuion(abierto.archivo)) cerrarEditor(); };
 el("ed-guardar").onclick = async () => { if (await guardar()) cerrarEditor(); };
@@ -317,7 +370,7 @@ for (const b of el("dudas").querySelectorAll("button"))
     if (b.value === "no" || await guardar()) cerrarEditor();
   };
 addEventListener("keydown", e => {
-  if (el("editor").hidden || lector || el("dudas").open) return;
+  if (el("editor").hidden || lector || el("dudas").open || el("tiempo").open) return;
   if (e.key === "Escape") { e.preventDefault(); volverDelEditor(); }
   if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); if (!el("ed-guardar").disabled) guardar(); }
 });

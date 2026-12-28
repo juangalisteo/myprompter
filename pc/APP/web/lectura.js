@@ -142,20 +142,32 @@ class Teleprompter {
   pulsar() {
     if (!this.lineas) return;
     if (this.fase !== "parado") return this.parar();
-    this.antes = performance.now() / 1000;
+    const ahora = performance.now() / 1000;
     if (this.avance > 0 && this.avance < this.final) {
       this.fase = "leyendo"; // Estaba parado a medias: sigue por donde iba.
     } else {
       this.avance = this.segundos = this.pasado = 0;
       this.fase = "cuenta";
-      this.empezo = this.antes;
+      this.empezo = ahora;
     }
-    this.latido = requestAnimationFrame(() => this.latir());
+    if (!this.latido) {
+      this.antes = ahora;
+      this.latido = requestAnimationFrame(() => this.latir());
+    }
     this.pintar();
   }
 
+  /** Para solo el texto: el tiempo sigue corriendo. */
   parar() {
+    if (!this.avance) return this.acabar();
+    this.fase = "parado";
+    this.pintar();
+  }
+
+  /** Se para todo: ha llegado al final o no había empezado. */
+  acabar() {
     cancelAnimationFrame(this.latido);
+    this.latido = 0;
     if (!this.avance) this.segundos = 0;
     this.fase = "parado";
     this.pintar();
@@ -183,10 +195,10 @@ class Teleprompter {
       if (this.pasado >= Teleprompter.AIRE) this.fase = "leyendo";
     } else {
       this.segundos += ahora - this.antes;
-      this.avance += (ahora - this.antes) * this.ritmo;
+      if (this.fase === "leyendo") this.avance += (ahora - this.antes) * this.ritmo;
       if (this.avance >= this.final) {
         this.avance = this.final;
-        return this.parar();
+        return this.acabar();
       }
     }
     this.antes = ahora;
@@ -211,7 +223,8 @@ class Teleprompter {
 
     const caja = document.getElementById("reloj"), hora = reloj(this.segundos);
     if (caja.lastElementChild.textContent !== hora) caja.lastElementChild.textContent = hora;
-    caja.className = Math.floor(this.segundos) >= this.limite ? "pasado" : "bien";
+    // Gris hasta que empieza, verde mientras va a tiempo y rojo al llegar al suyo.
+    caja.className = !this.segundos ? "" : Math.floor(this.segundos) >= this.limite ? "pasado" : "bien";
 
     const boton = document.getElementById("rapidez"), cual = ["", "lento", "rapido"][this.velocidad];
     if (boton.className !== cual || !boton.firstChild) {

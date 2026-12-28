@@ -52,11 +52,27 @@ with sync_playwright() as pw:
     assert p.is_disabled("#ed-guardar")
     p.fill("#ed-titulo", "¿Qué ha dicho?")
     p.fill("#ed-texto", "Mañana por la **noche**\nveremos One Piece.")
-    assert p.input_value("#ed-tiempo") == "1:00"
-    p.click("#ed-reloj svg")
-    p.keyboard.type("130")
-    assert p.input_value("#ed-tiempo") == "1:30"
-    p.keyboard.press("Enter")
+    # El tiempo, con las ruedas: ratón, clic y flechas.
+    p.click("#ed-reloj")
+    numeros = lambda: p.evaluate("[minutos.valor, segundos.valor]")
+    assert numeros() == [1, 0]
+    p.locator(".rueda").nth(1).hover()
+    for _ in range(29):
+        p.mouse.wheel(0, 100)
+    p.locator(".rueda").nth(1).click(position=dict(x=40, y=120))
+    p.wait_for_timeout(500)
+    assert numeros() == [1, 30], numeros()
+    foto("2_tiempo")
+    p.keyboard.press("Escape")
+    assert p.evaluate("tiempo") == 60 and not p.locator("#editor").is_hidden()
+    p.click("#ed-reloj")
+    p.locator(".rueda").nth(1).focus()
+    p.keyboard.press("ArrowUp")
+    p.click("#tiempo [value=si]")
+    assert p.evaluate("tiempo") == 119
+    p.click("#ed-reloj")
+    p.evaluate("segundos.poner(30)")
+    p.locator(".rueda").first.press("Enter")
     foto("2_editor")
     p.click("#ed-guardar")
     p.locator(".pie b", has_text="¿Qué ha dicho").wait_for()
@@ -65,7 +81,7 @@ with sync_playwright() as pw:
     # Cambiarlo: no se pierden las marcas y avisa si se sale sin guardar.
     assert p.locator(".guiones .pie b").all_inner_texts() == ["#MyPrompter", "¿Qué ha dicho"]
     p.locator(".guiones .tapa").nth(1).click()
-    assert p.input_value("#ed-tiempo") == "1:30"
+    assert p.evaluate("tiempo") == 90
     assert "**noche**" in p.input_value("#ed-texto")
     p.fill("#ed-texto", "La conciencia no se busca fuera: se despierta dentro. Cuando observas tus pensamientos sin pelearte con ellos, descubres que tú no eres el ruido, sino quien lo escucha.")
     p.keyboard.press("Escape")
@@ -167,6 +183,7 @@ with sync_playwright() as pw:
                           (28, ["¿De qué sirve comprender", "el mundo si todavía", "no has aprendido a", "comprenderte a ti mismo?"])):
         assert p.evaluate("([t, a]) => repartir(t, x => x.length, a)", [frase, ancho]) == lineas
     foto("8_antes")
+    assert p.get_attribute("#reloj", "class") == ""  # Gris hasta que empieza.
     p.keyboard.press("Space")
     p.wait_for_timeout(300)
     foto("9_tres")
@@ -178,10 +195,16 @@ with sync_playwright() as pw:
     print(f"Líneas por segundo: {ritmo:.3f} (tocan {toca:.3f})")
     assert abs(ritmo - toca) < .03
     foto("10_leyendo")
+    assert p.get_attribute("#reloj", "class") == "bien"
     p.keyboard.press("Space")
-    quieto = lector("avance")
+    quieto, hora = lector("avance"), lector("segundos")
     p.wait_for_timeout(400)
     assert lector("avance") == quieto and lector("fase") == "parado"
+    assert lector("segundos") > hora + .3  # El tiempo sigue.
+    p.evaluate("lector.segundos = 60")
+    p.wait_for_timeout(100)
+    assert p.get_attribute("#reloj", "class") == "pasado"
+    p.evaluate("lector.segundos = 8")
     p.click("#rapidez")
     foto("11_lento")
     p.click("#rapidez")

@@ -93,8 +93,11 @@ class GrabarActivity : ComponentActivity() {
     private var inicio = 0L
     private var cancelada = false
 
-    /** Momento en que se pulsó la pausa. Vale 0 si no está en pausa. */
+    /** Momento en que se paró el texto. Vale 0 si está subiendo. */
     private var pausadaDesde = 0L
+
+    /** Lo que marca el reloj y si está en marcha: solo se repinta si cambia. */
+    private var relojPintado: Pair<Int, Boolean>? = null
 
     /** Altura de la raya del final cuando el texto no se ha movido. */
     private var sitioRaya = 0f
@@ -354,32 +357,17 @@ class GrabarActivity : ComponentActivity() {
         }, AIRE_MS)
     }
 
-    /** Para a la vez el vídeo, el texto y el reloj, o sigue por donde iba. */
+    /** Para solo el texto, o lo sigue por donde iba. El vídeo y el tiempo no se paran. */
     private fun pausarOSeguir() {
         if (estado != Estado.GRABANDO) return
+        val ahora = SystemClock.elapsedRealtime()
         if (pausadaDesde == 0L) {
-            grabacion?.pause()
-            pausadaDesde = SystemClock.elapsedRealtime()
-            Choreographer.getInstance().removeFrameCallback(fotograma)
-            punto.backgroundTintList = ColorStateList.valueOf(getColor(R.color.tiempo_libre))
-            ponerPausa(seguir = true)
+            pausadaDesde = ahora
         } else {
-            // El texto espera a que la cámara vuelva a grabar de verdad.
-            pausa.isEnabled = false
-            grabacion?.resume()
+            inicio += ahora - pausadaDesde
+            pausadaDesde = 0L
         }
-    }
-
-    /** La cámara ya graba otra vez: el tiempo que ha estado en pausa no cuenta. */
-    private fun seguir() {
-        if (estado != Estado.GRABANDO || pausadaDesde == 0L) return
-        val parada = SystemClock.elapsedRealtime() - pausadaDesde
-        inicio += parada
-        inicioVideo += parada
-        pausadaDesde = 0L
-        ponerPausa(seguir = false)
-        reloj.text = "" // Para que se repinte también el punto.
-        Choreographer.getInstance().postFrameCallback(fotograma)
+        ponerPausa(seguir = pausadaDesde != 0L)
     }
 
     private fun ponerPausa(seguir: Boolean) {
@@ -454,7 +442,6 @@ class GrabarActivity : ComponentActivity() {
         if (isDestroyed) return
         when (evento) {
             is VideoRecordEvent.Start -> if (estado == Estado.GRABANDO) terminarCuenta()
-            is VideoRecordEvent.Resume -> seguir()
             is VideoRecordEvent.Finalize -> {
                 grabacion = null
                 quitarCuenta()
@@ -500,7 +487,9 @@ class GrabarActivity : ComponentActivity() {
         val margen = (6 * densidad).toInt()
         // Sin renglones vacíos al final, para que la raya quede junto a la última frase.
         texto.text = conRojas(guion.texto.trimEnd())
-        texto.setPadding(texto.paddingLeft, margen, texto.paddingRight, margen)
+        // De diez minutos en adelante, el tiempo tiene una cifra más.
+        val cifra = if (segundosGuion(guion.texto) >= 540 || guion.segundos >= 600) (10 * densidad).toInt() else 0
+        texto.setPadding(texto.paddingLeft, margen, texto.paddingRight + cifra, margen)
 
         palabras = contarPalabras(guion.texto).coerceAtLeast(1)
 
@@ -514,6 +503,9 @@ class GrabarActivity : ComponentActivity() {
         texto.post {
             val medidas = marca.layoutParams as FrameLayout.LayoutParams
             medidas.topMargin = margen
+            findViewById<View>(R.id.tiempo).apply {
+                layoutParams = (layoutParams as FrameLayout.LayoutParams).apply { topMargin = margen }
+            }
             medidas.height = texto.lineHeight
             marca.layoutParams = medidas
             colocarRaya(margen, densidad)
@@ -547,7 +539,7 @@ class GrabarActivity : ComponentActivity() {
     /** El panel llega hasta arriba, y el texto empieza justo debajo del objetivo de la cámara. */
     private fun colocarPanel() {
         val panel = findViewById<View>(R.id.panel)
-        val tiempo = findViewById<View>(R.id.tiempo)
+        val lugar = IntArray(2)
         val aire = (26 * resources.displayMetrics.density).toInt()
         camara.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             val objetivo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -556,11 +548,12 @@ class GrabarActivity : ComponentActivity() {
                 0
             }
             val sitio = maxOf(objetivo, aire)
-            if (panel.paddingTop != sitio) panel.post {
-                panel.setPadding(0, sitio, 0, 0)
-                // El tiempo cabe en esa franja, así que nunca pisa el texto.
-                tiempo.layoutParams = tiempo.layoutParams.apply { height = sitio }
-            }
+            if (panel.paddingTop != sitio) panel.post { panel.setPadding(0, sitio, 0, 0) }
+        }
+        // Suelto, baja hasta justo encima de los botones, para no taparlos nunca.
+        Mover.preparar(panel, findViewById(R.id.ventana)) {
+            pausa.getLocationOnScreen(lugar)
+            (lugar[1] - aire - panel.height).toFloat()
         }
     }
 
@@ -571,7 +564,9 @@ class GrabarActivity : ComponentActivity() {
             if (inicio == 0L) pintarDestello(ahoraMs - inicioVideo)
             val lineas = texto.layout
             if (lineas != null && inicio != 0L) {
-                val avance = (ahoraMs - inicio) / 1000f *
+                // Con el texto parado, el vídeo y el tiempo siguen.
+                val hasta = if (pausadaDesde != 0L) pausadaDesde else ahoraMs
+                val avance = (hasta - inicio) / 1000f *
                     lineasPorSegundo(texto.lineCount, palabras) * velocidad.factor * texto.lineHeight
                 val ultima = lineas.getLineTop(lineas.lineCount - 1).toFloat()
                 moverTexto(-avance.coerceAtMost(ultima))
@@ -582,10 +577,12 @@ class GrabarActivity : ComponentActivity() {
     }
 
     private fun pintarReloj(segundos: Int) {
-        val nuevo = textoReloj(segundos)
-        if (reloj.text.toString() == nuevo) return
-        reloj.text = nuevo
-        punto.backgroundTintList = ColorStateList.valueOf(getColor(colorTiempo(guion, segundos)))
+        val nuevo = segundos to (estado == Estado.GRABANDO)
+        if (relojPintado == nuevo) return
+        relojPintado = nuevo
+        reloj.text = textoReloj(segundos)
+        punto.backgroundTintList =
+            ColorStateList.valueOf(getColor(colorTiempo(guion, segundos, nuevo.second)))
     }
 
     private fun ponerBoton(parar: Boolean) {

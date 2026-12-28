@@ -19,6 +19,10 @@
     <string name="cancelar">Cancelar</string>
     <string name="aceptar">Aceptar</string>
     <string name="tiempo">Tiempo del guion</string>
+    <string name="minutos">Minutos</string>
+    <string name="segundos">Segundos</string>
+    <string name="mover_bloqueado">Teleprompter bloqueado</string>
+    <string name="mover_activado">Mover el teleprompter activado</string>
     <string name="titulo">Nombre para guardar</string>
     <string name="texto_guion">Escribe o pega aquí el guion</string>
     <string name="guion_ejemplo">#MyPrompter</string>

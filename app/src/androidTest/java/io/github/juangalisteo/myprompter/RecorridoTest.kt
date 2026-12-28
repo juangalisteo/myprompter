@@ -192,18 +192,20 @@ class RecorridoTest {
 
         ver("titulo").click()
         ver("listo")
-        assertEquals("Lo que dura", "1:00", ver("ritmo").text)
-        // El tiempo: un minuto de fábrica, y se cambia al tocar el reloj.
-        assertEquals("1:00", ver("tiempo").text)
+        // El tiempo: un minuto de fábrica, y se cambia con las ruedas.
         foto("18_editor")
         ver("reloj").click()
-        Thread.sleep(1500)
-        for (n in listOf(1, 3, 0)) movil.pressKeyCode(android.view.KeyEvent.KEYCODE_0 + n)
-        Thread.sleep(500)
-        assertEquals("1:30", ver("tiempo").text)
-        foto("18_tiempo")
-        movil.pressEnter()
+        val (ruedaMin, ruedaSeg) = ver("minutos").visibleBounds to ver("segundos").visibleBounds
         Thread.sleep(800)
+        foto("18_tiempo")
+        // El de debajo del 1 es el 2, y el de encima del 00, el 59.
+        movil.click(ruedaMin.centerX(), ruedaMin.bottom - 30)
+        Thread.sleep(800)
+        movil.click(ruedaSeg.centerX(), ruedaSeg.top + 30)
+        Thread.sleep(800)
+        foto("18_tiempo_girado")
+        ver("aceptar").click()
+        Thread.sleep(500)
         ver("titulo").text = "Un nombre muy largo que no cabe entero al lado del tiempo"
         ver("texto").click()
         Thread.sleep(1200)
@@ -212,7 +214,7 @@ class RecorridoTest {
         Thread.sleep(800)
         ver("volver").click()
         ver("nuevo")
-        assertEquals(90, BaseDatos.de(app).listar().single().segundos)
+        assertEquals(179, BaseDatos.de(app).listar().single().segundos)
 
         // Deslizar a «Hechos» y volver.
         movil.swipe(900, 1300, 150, 1300, 20)
@@ -252,7 +254,8 @@ class RecorridoTest {
         // El tiempo, arriba a la derecha y sin pisar el texto; el botón, a mano.
         val sitioReloj = ver("reloj").visibleBounds
         assertTrue("El tiempo no está arriba a la derecha", sitioReloj.left > movil.displayWidth * 2 / 3)
-        assertTrue("El tiempo pisa el texto", sitioReloj.bottom <= ver("ventana").visibleBounds.top)
+        assertTrue("El tiempo no está a la altura de la marca", sitioReloj.top in ver("ventana").visibleBounds.let { it.top..it.top + 90 })
+        assertTrue("El texto pisa el tiempo", bordeTexto() < ver("punto").visibleBounds.left)
         // La pausa, encima del botón de parar y centrada con él.
         val (sitioPausa, sitioParar) = ver("pausa").visibleBounds to ver("boton").visibleBounds
         assertTrue("La pausa no está encima", sitioPausa.bottom < sitioParar.top)
@@ -262,31 +265,28 @@ class RecorridoTest {
         assertTrue("El reloj no corre", marcado > 0)
         assertFalse("Volver debería estar escondido", movil.hasObject(By.res(app.packageName, "volver")))
 
-        // En pausa no se mueven ni el texto ni el reloj; después sigue por donde iba, dos veces.
-        var enPausa = 0L
+        // La pausa para solo el texto: el tiempo y el vídeo siguen. Después sigue por donde iba, dos veces.
         repeat(2) { vez ->
             ver("pausa").click()
             hayBoton(R.string.continuar)
-            val parada = SystemClock.elapsedRealtime()
             Thread.sleep(500)
             val (antes, altura) = ver("reloj").text to alturaTexto()
             Thread.sleep(6000)
             if (vez == 0) foto("13_pausa")
-            assertEquals("El reloj corre en pausa", antes, ver("reloj").text)
+            assertNotEquals("El reloj se para en pausa", antes, ver("reloj").text)
             assertEquals("El texto se mueve en pausa", altura, alturaTexto(), 0f)
-            enPausa += SystemClock.elapsedRealtime() - parada
             ver("pausa").click()
             hayBoton(R.string.pausa)
             assertTrue("El texto da un salto al seguir", altura - alturaTexto() < 400)
             comprobarRitmo(1.125f)
         }
         ver("boton").click()
-        val sinPausas = (SystemClock.elapsedRealtime() - empieza - enPausa) / 1000.0
+        val tope = (SystemClock.elapsedRealtime() - empieza) / 1000.0
 
         val guardar = ver("guardar", 20000)
         Thread.sleep(1500)
         foto("14_revision")
-        comprobarToma(marcado + 8, sinPausas + 1.5)
+        comprobarToma(marcado + 20, tope + 1.5)
         assertTrue("La barra del móvil tapa Guardar", guardar.visibleBounds.bottom < movil.displayHeight - 130)
         comprobarSegundoPlano()
         ver("guardar").click()
@@ -380,7 +380,7 @@ class RecorridoTest {
         val hora = ver("reloj").text
         Thread.sleep(1500)
         assertEquals("El texto no se para", parado, subida(), 0.5f)
-        assertEquals("El reloj no se para", hora, ver("reloj").text)
+        assertNotEquals("El reloj se para con el texto", hora, ver("reloj").text)
         ver("boton").click()
         Thread.sleep(1500)
         assertTrue("El texto no sigue", subida() > parado)
@@ -661,7 +661,7 @@ class RecorridoTest {
         return altura
     }
 
-    /** La toma tiene imagen y sonido, dura lo que marcaba el reloj y no lleva las pausas dentro. */
+    /** La toma tiene imagen y sonido, dura lo que marcaba el reloj. */
     private fun comprobarToma(marcado: Int, tope: Double) {
         val toma = File(app.noBackupFilesDir, "tomas").listFiles()!!.single()
         val lector = MediaExtractor().apply { setDataSource(toma.path) }
@@ -673,6 +673,59 @@ class RecorridoTest {
         val duracion = pistas.first { it.getString(MediaFormat.KEY_MIME)!!.startsWith("video/") }
             .getLong(MediaFormat.KEY_DURATION) / 1_000_000.0
         assertTrue("Dura $duracion s y tocaba entre $marcado y $tope", duracion in marcado - 1.0..tope)
+    }
+
+    /** Hasta dónde llega la línea más larga, en la pantalla. */
+    private fun bordeTexto(): Float {
+        var borde = 0f
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val guion = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED).first().findViewById<TextView>(R.id.guion)
+            borde = guion.paddingLeft + (0 until guion.lineCount).maxOf { guion.layout.getLineWidth(it) }
+        }
+        return borde
+    }
+
+    /** Se activa antes de grabar, se arrastra y se queda donde se deja; bloqueado, vuelve arriba. */
+    @Test
+    fun c_moverElTeleprompter() {
+        val abrir = {
+            hay(texto(R.string.guion_ejemplo)).click()
+            ver("mover")
+        }
+        val alGrabar = {
+            ver("listo").click()
+            ver("nuevo")
+            ver("grabar").click()
+            movil.wait(Until.findObject(By.res(app.packageName, "boton").enabled(true)), 20000)
+            Thread.sleep(1500)
+            ver("panel").visibleBounds
+        }
+        app.getSharedPreferences("mover", 0).edit().clear().commit()
+        ver("logo").click()
+        assertEquals(texto(R.string.mover_bloqueado), abrir().contentDescription)
+        val arriba = alGrabar()
+        movil.swipe(500, arriba.centerY(), 500, arriba.centerY() + 500, 30)
+        assertEquals("Bloqueado y se mueve", arriba, ver("panel").visibleBounds)
+        ver("volver").click()
+
+        abrir().click()
+        assertEquals(texto(R.string.mover_activado), ver("mover").contentDescription)
+        foto("26_mover_activado")
+        val suelto = alGrabar()
+        movil.swipe(500, suelto.centerY(), 500, suelto.centerY() + 500, 30)
+        Thread.sleep(500)
+        val movido = ver("panel").visibleBounds
+        assertEquals("No se mueve con el dedo", 500f, (movido.top - suelto.top).toFloat(), 60f)
+        foto("26_movido")
+        movil.swipe(500, movido.centerY(), 500, movil.displayHeight - 20, 30)
+        Thread.sleep(500)
+        assertTrue("Tapa los botones", ver("panel").visibleBounds.bottom < ver("boton").visibleBounds.top - 100)
+        foto("26_abajo")
+        ver("volver").click()
+        abrir().click()
+        assertEquals("Bloqueado no vuelve arriba", arriba, alGrabar())
+        ver("volver").click()
     }
 
     private fun comprobarGaleria() {

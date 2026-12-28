@@ -64,10 +64,10 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | **En horizontal** | Tumba el móvil en la pantalla de grabar y el guion se lee a pantalla completa, sin cámara ni grabación. De pie, vuelve la cámara. |
 | **Con el PC** | Un programa para Windows con el mismo teleprompter. Los guiones que guardas en el PC salen solos en el móvil, y un icono manda los vídeos al PC por wifi. |
 | **Tiempo** | Un minuto de fábrica. Se cambia con el reloj rojo, a la derecha del nombre: al llegar, el punto pasa a rojo. En la tarjeta sale lo que dura el texto. |
-| **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. Cuenta con la velocidad que tengas puesta. |
-| **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo al llegar al tiempo del guion y gris en pausa. |
+| **Reloj con color** | Lo que dura ya el vídeo, con un punto: gris antes de empezar, verde si vas a tiempo y rojo al llegar al tiempo del guion. |
 | **Cuenta atrás** | 3, 2, 1. Empieza a grabar durante el 1, que lo avisa con un destello rojo, y deja un poco de aire al principio. |
-| **Pausa** | El botón de la derecha para a la vez el vídeo, el texto y el reloj, y al pulsarlo otra vez siguen por donde iban. Sale todo en un solo vídeo. |
+| **Pausa** | El botón de encima del de parar detiene solo el texto, y al pulsarlo otra vez sigue por donde iba. El vídeo y el tiempo no se paran.
+| **Mover el teleprompter** | Con el icono de las cuatro flechas, al lado del reloj, en la pantalla del guion. En gris está bloqueado arriba; en verde, al grabar lo arrastras con el dedo. |
 | **Grabación** | Vertical, con la cámara frontal, sonido y hasta Full HD. |
 | **Revisión** | Ves la toma y decides: repetirla (flecha) o guardarla en la galería (disquete). |
 | **Pegar de un toque** | Un icono mete en el guion el texto que tengas copiado. |
@@ -92,7 +92,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 ## Cómo se usa
 
 1. **01 · Guion**: pulsa **Vídeo**, ponle un nombre y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
-2. **02 · Tiempo**: un minuto, si no dices otra cosa. Para cambiarlo, toca el reloj rojo y escribe otro: 1, 3 y 0 son 1:30.
+2. **02 · Tiempo**: un minuto, si no dices otra cosa. Para cambiarlo, toca el reloj rojo y gira las ruedas de minutos y segundos.
 3. **03 · Grabar**: elige la velocidad con el botón de la izquierda y pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
 4. Vuelve a pulsar el botón para parar. Al llegar al tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
 5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`, con el nombre del guion, la fecha y la hora.
