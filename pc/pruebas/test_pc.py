@@ -342,9 +342,23 @@ class ConElMovil(unittest.TestCase):
         self.assertEqual(self.pc.ajustes.leer("hechos"), ["a.md"])
         self.assertEqual(mandar({"b.md": True}), 200)  # De «a» no dice nada: se queda como estaba.
         self.assertEqual(self.pc.ajustes.leer("hechos"), ["a.md", "b.md"])
+        # Otro móvil que no lo ha grabado no lo deshace.
         self.assertEqual(mandar({"a.md": False}), 200)
-        self.assertEqual(self.pc.ajustes.leer("hechos"), ["b.md"])
+        self.assertEqual(self.pc.ajustes.leer("hechos"), ["a.md", "b.md"])
         self.assertEqual(mandar(["a.md"]), 400)
+
+    def test_dos_moviles(self):
+        """Los dos se unen con su código, y lo que hace uno lo ve el otro."""
+        uno, dos = self.unir(), self.unir()
+        ver = lambda llave: [(g["archivo"], g["hecho"]) for g in self.pedir("GET", "/guiones", llave=llave)[1]]
+        self.pedir("POST", "/guion", json.dumps(dict(titulo="Desde uno", texto="Hola")), uno)
+        self.assertEqual(ver(dos), [("Desde uno.md", False)])
+        self.pedir("POST", "/hechos", json.dumps({"Desde uno.md": True}), dos)
+        self.pedir("POST", "/hechos", json.dumps({"Desde uno.md": False}), uno)
+        self.assertEqual((ver(uno), ver(dos)), ([("Desde uno.md", True)],) * 2)
+        for llave, nombre in ((uno, "a.mp4"), (dos, "b.mp4")):
+            self.assertEqual(self.pedir("PUT", "/videos/" + nombre, b"x" * 9, llave)[0], 200)
+        self.assertEqual(sorted(self.pc.videos()), ["a.mp4", "b.mp4"])
 
     def test_videos(self):
         llave = self.unir()

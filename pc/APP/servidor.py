@@ -216,7 +216,10 @@ class Conexion:
     def escribir_guion(self, archivo, titulo, texto, segundos):
         """Desde la ventana de aquí. Si lo han borrado mientras se escribía, es uno nuevo."""
         with self.escribir:
-            nuevo = guiones.guardar(self.carpeta_guiones, archivo if self._hallar(archivo) else "", titulo, texto)
+            estaba = self._hallar(archivo) is not None
+            nuevo = guiones.guardar(self.carpeta_guiones, archivo if estaba else "", titulo, texto)
+            if not estaba:
+                self.poner_hechos({nuevo: False})  # Uno nuevo empieza por grabar.
             self._renombrado(archivo, nuevo)
             self._poner_tiempo(self.carpeta_guiones / nuevo, segundos)
             return nuevo
@@ -426,7 +429,8 @@ class Peticion(BaseHTTPRequestHandler):
             return self.responder(400)
         try:
             if self.path == "/hechos":
-                self.conexion.poner_hechos(datos)
+                # Si un móvil no lo ha grabado, puede haberlo grabado otro: eso no lo deshace.
+                self.conexion.poner_hechos({a: True for a, si in datos.items() if si is True})
                 self.responder(200)
             elif self.path == "/guion":
                 self.responder(*self.conexion.guardar_guion(datos))

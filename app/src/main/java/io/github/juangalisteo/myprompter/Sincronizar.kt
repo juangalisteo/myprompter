@@ -60,7 +60,8 @@ class Sincronizar private constructor(private val contexto: Context) {
             Thread.sleep(VOLVER_A_MIRAR_MS)
             igualar(datos, faltan)
         }
-        val hechos = datos.listar().mapNotNull { g -> g.archivo?.let { it to g.hecho } }.toMap()
+        // Solo los hechos: de los demás no dice nada, porque puede haberlos grabado otro móvil.
+        val hechos = datos.listar().filter { it.hecho }.mapNotNull { it.archivo }.associateWith { true }
         if (hechos.isNotEmpty()) pc.hechos(hechos)
     }
 
@@ -84,6 +85,12 @@ class Sincronizar private constructor(private val contexto: Context) {
                     is Paso.Olvidar -> datos.olvidarEliminado(paso.archivo)
                     else -> if (datos.aplicar(paso)) cambios = true
                 }
+            }
+            // Lo grabado con otro móvil también está hecho aquí.
+            val hechos = delPc.filter { it.hecho }.map { it.archivo }.toSet()
+            for (guion in datos.listar().filter { !it.hecho && it.archivo in hechos }) {
+                datos.marcarHecho(guion.id)
+                cambios = true
             }
         } finally {
             if (cambios) pantalla.post { alLlegarGuiones?.invoke() }

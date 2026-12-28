@@ -31,6 +31,15 @@ adb logcat -s Girar:I | while read -r linea; do
     *pcborra*)
       printf 'Otro texto.\n' > "$PC/GUIONES/¿Qué ha dicho ahora.md"
       mv "$PC/GUIONES/Desde el móvil.md" "$PC/del_movil.md" ;;
+    *pcotro*)
+      # Hace de segundo móvil: ha grabado uno y no sabe nada de los demás.
+      python3 - "$PC/ajustes.json" <<'FIN'
+import json, sys, urllib.request
+llave = json.load(open(sys.argv[1], encoding="utf-8"))["llave"]
+datos = json.dumps({"¿Cambiado aquí.md": True, "¿Qué ha dicho ahora.md": False}).encode()
+urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:47811/hechos", datos, {"Authorization": "Bearer " + llave}))
+FIN
+      ;;
     *pcapaga*) pkill -f servidor_prueba.py ;;
   esac
 done &

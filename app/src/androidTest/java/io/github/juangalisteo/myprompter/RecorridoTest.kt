@@ -497,6 +497,12 @@ class RecorridoTest {
         assertEquals("Otro texto.", BaseDatos.de(app).buscar(llegado.id)!!.texto)
         foto("35_iguales")
 
+        // Otro móvil graba uno: aquí también pasa a Hechos, y lo de aquí sigue hecho.
+        android.util.Log.i("Girar", "pcotro")
+        assertNotNull("No sabe lo grabado con otro móvil", movil.wait(Until.findObject(By.text("Hechos (2)")), 25000))
+        Thread.sleep(8000)
+        assertTrue("Se ha deshecho", BaseDatos.de(app).listar().all { it.hecho })
+
         // El icono manda los vídeos.
         assertTrue("No hay vídeos que mandar", Galeria.videos(app).isNotEmpty())
         ver("sincronizar").click()

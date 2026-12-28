@@ -32,7 +32,7 @@ UNIR EL MOVIL (solo la primera vez)
 Desde entonces los guiones son los mismos en el movil, en el programa y en la carpeta:
 lo que creas, cambias o eliminas en un sitio pasa a los otros, con la app abierta. El icono manda tambien los videos a la carpeta
 VIDEOS. Los videos no se borran de un sitio a otro. "Carpeta", abajo a la izquierda, la abre.
-Para unir otro movil, haz clic en "Movil": sale otro codigo.
+Para unir otro movil, haz clic en "Movil": sale otro codigo. Puedes tener varios unidos a la vez.
 
 SI EL PUNTO DEL MOVIL SIGUE EN GRIS
 - Mira que los dos esten en el mismo wifi, no en el de invitados.

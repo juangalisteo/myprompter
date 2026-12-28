@@ -13,7 +13,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Horizontal teleprompter on the phone: turn it sideways on the recording screen to read the script in full screen, with no camera and no recording. Turn it upright to go back to the camera.
 - MyPrompter for PC: horizontal, full-screen teleprompter that reads the `.md` scripts in a folder. You can write them in the window and watch the videos that arrive. Each card has a menu: edit, copy text and delete, with undo.
 - **Hechos** (done) on the PC too: a script recorded on the phone moves there on its own.
-- The phone and the PC pair over Wi-Fi with a code. Scripts are the same on both: what you create, edit or delete on one carries over to the other. The sync icon sends the videos to the PC.
+- The phone and the PC pair over Wi-Fi with a code. Scripts are the same on both: what you create, edit or delete on one carries over to the other. The sync icon sends the videos to the PC. You can pair several phones.
 - The title of a script is the name of its `.md` file: change one and the other changes, in the folder, the program and the phone.
 - In horizontal, lines break by meaning: no single words left alone, and no lines ending in a short linking word.
 - While reading, the text is aligned to the left, next to the mark, and the key word of each sentence is shown in red.
