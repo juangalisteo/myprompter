@@ -17,6 +17,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - The title of a script is the name of its `.md` file: change one and the other changes, in the folder, the program and the phone.
 - In horizontal, lines break by meaning: no single words left alone, and no lines ending in a short linking word.
 - While reading, the text is aligned to the left, next to the mark, and the key word of each sentence is shown in red.
+- While recording, the teleprompter background lets a little of the camera show through.
 - While recording, a small timer sits at the top right, by the camera, and the buttons are higher up.
 - Pause button while recording, above the stop button: it pauses only the text and carries on from there. The video and the timer keep going.
 - The teleprompter can be moved around the screen while recording: turn it on beforehand, on the script screen, with the four-arrow icon.

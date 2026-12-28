@@ -11,6 +11,8 @@
     <color name="tiempo_pasado">#FF3B30</color>
     <color name="tiempo_libre">#8E8E93</color>
     <color name="ficha">#151516</color>
+    <!-- El teleprompter al grabar: deja ver un poco la cámara. Las letras, no. -->
+    <color name="panel_camara">#C7151516</color>
     <color name="pelo">#14FFFFFF</color>
     <color name="menu">#29292C</color>
     <color name="peligro">#FF7A6B</color>

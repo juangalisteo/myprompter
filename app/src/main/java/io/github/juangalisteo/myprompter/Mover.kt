@@ -25,7 +25,7 @@ object Mover {
         fun poner(altura: Float) {
             panel.translationY = altura.coerceIn(0f, tope().coerceAtLeast(0f))
             // Suelto, lleva las cuatro esquinas redondas.
-            val fondo = if (panel.translationY > 0f) R.drawable.panel_suelto else R.drawable.panel_lectura
+            val fondo = if (panel.translationY > 0f) R.drawable.panel_suelto else R.drawable.panel_camara
             if (panel.tag != fondo) {
                 panel.tag = fondo
                 val (arriba, abajo) = panel.paddingTop to panel.paddingBottom

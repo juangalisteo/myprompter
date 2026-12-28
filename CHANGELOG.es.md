@@ -17,6 +17,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 - El título de un guion es el nombre de su archivo `.md`: si cambia uno, cambia el otro, en la carpeta, en el programa y en el móvil.
 - En horizontal, las líneas se cortan por el sentido: no quedan palabras sueltas ni acaban en «el», «de» o «a».
 - Al leer, el texto va pegado a la izquierda, junto a la marca, y la palabra de más peso de cada frase sale en rojo.
+- Al grabar, el fondo del teleprompter deja ver un poco la cámara.
 - Al grabar, el tiempo sale pequeño arriba a la derecha, junto a la cámara, y los botones quedan más arriba.
 - Botón de pausa al grabar, encima del de parar: para solo el texto y lo sigue por donde iba. El vídeo y el tiempo no se paran.
 - El teleprompter se puede mover por la pantalla al grabar: se activa antes, en la pantalla del guion, con el icono de las cuatro flechas.

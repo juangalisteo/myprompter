@@ -20,13 +20,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="top"
-            android:background="@drawable/panel_lectura">
+            android:background="@drawable/panel_camara">
 
-            <ScrollView
+            <!-- El texto se desvanece por abajo, como en las tarjetas. -->
+            <io.github.juangalisteo.myprompter.VentanaTexto
                 android:id="@+id/ventana"
                 android:layout_width="match_parent"
                 android:layout_height="133dp"
+                android:fadingEdgeLength="84dp"
                 android:overScrollMode="never"
+                android:requiresFadingEdge="vertical"
                 android:scrollbars="none">
 
                 <TextView
@@ -37,17 +40,10 @@
                     android:gravity="start"
                     android:lineSpacingMultiplier="1.15"
                     android:paddingStart="36dp"
-                    android:paddingEnd="58dp"
+                    android:paddingEnd="64dp"
                     android:textColor="@color/texto"
                     android:textSize="30sp" />
-            </ScrollView>
-
-            <!-- El texto se desvanece por abajo, como en las tarjetas. -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="84dp"
-                android:layout_gravity="bottom"
-                android:background="@drawable/desvanecer_panel" />
+            </io.github.juangalisteo.myprompter.VentanaTexto>
 
             <!-- Raya del final: sube con el texto, debajo de la última línea. -->
             <View
@@ -71,7 +67,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|end"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="14dp"
                 android:gravity="center_vertical">
 
                 <!-- Gris: aún no ha empezado. Verde: a tiempo. Rojo: ha llegado a su tiempo. -->

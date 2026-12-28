@@ -708,6 +708,12 @@ class RecorridoTest {
             peor = guion.text.lines().map { it.toString() to guion.paddingLeft + guion.paint.measureText(it.toString()) }.maxByOrNull { it.second }!!
             tiempo = pantalla.findViewById<android.view.View>(R.id.tiempo).left.toFloat()
         }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val pantalla = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).first()
+            val hora = pantalla.findViewById<android.view.View>(R.id.tiempo)
+            val panel = pantalla.findViewById<android.view.View>(R.id.panel)
+            assertEquals("El tiempo y la raya, con el mismo hueco", pantalla.findViewById<android.view.View>(R.id.marca).left, panel.width - hora.right)
+        }
         assertTrue("«${peor.first}» llega a ${peor.second} y el tiempo empieza en $tiempo", peor.second + 6 < tiempo)
     }
 
