@@ -6,7 +6,7 @@ Todos los cambios importantes de MyPrompter se apuntan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
-## [2.0.0] · En pruebas
+## [2.0.0] · 28-12-2026
 
 ### Añadido
 
