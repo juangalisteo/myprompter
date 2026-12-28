@@ -13,3 +13,4 @@ pc/APP/ajustes.json
 pc/APP/errores.log
 __pycache__/
 pc/APP/ventana/
+pc/APP/icono_*.ico

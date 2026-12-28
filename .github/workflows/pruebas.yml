@@ -33,6 +33,7 @@ jobs:
           $icono = Join-Path ([Environment]::GetFolderPath('Desktop')) 'MyPrompter.lnk'
           if (-not (Test-Path $icono)) { exit 1 }
           (New-Object -ComObject WScript.Shell).CreateShortcut($icono) | Format-List TargetPath, Arguments, IconLocation
+          if ((Get-ChildItem pc/APP -Filter 'icono_*.ico').Count -ne 1) { exit 1 }
           Start-Process $icono
           Start-Sleep 6
           $r = Invoke-WebRequest -Method Post -Uri http://127.0.0.1:47811/mostrar -UseBasicParsing

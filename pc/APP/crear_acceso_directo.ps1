@@ -46,7 +46,11 @@ public static class AppIdLink {
 
 $py = (Get-Command pythonw.exe -ErrorAction SilentlyContinue |
        Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1).Source
-$ico = Join-Path $app ($name.ToLower() + '.ico')
+$dibujo = Join-Path $app ($name.ToLower() + '.ico')
+# Windows guarda cada icono por su nombre: con otro dibujo, otro nombre, y asi se ve el nuevo.
+$ico = Join-Path $app ('icono_' + (Get-FileHash $dibujo -Algorithm MD5).Hash.Substring(0, 6).ToLower() + '.ico')
+Get-ChildItem $app -Filter 'icono_*.ico' | Where-Object { $_.FullName -ne $ico } | Remove-Item -Force -ErrorAction SilentlyContinue
+Copy-Item $dibujo $ico -Force
 $places = @([Environment]::GetFolderPath('Desktop'))
 $ws = New-Object -ComObject WScript.Shell
 Write-Host ''
