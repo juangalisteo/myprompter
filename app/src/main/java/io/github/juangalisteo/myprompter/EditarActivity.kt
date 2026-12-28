@@ -147,7 +147,7 @@ class EditarActivity : ComponentActivity() {
     private fun dejarEscribir(rueda: Rueda, cuadro: EditText, alAcabar: (View) -> Unit) {
         var abierto = 0L
         rueda.alTocarElCentro = {
-            abierto = SystemClock.elapsedRealtime()
+            abierto = SystemClock.uptimeMillis()
             cuadro.setText(rueda.valor.toString())
             cuadro.visibility = View.VISIBLE
             rueda.visibility = View.INVISIBLE
@@ -163,9 +163,10 @@ class EditarActivity : ComponentActivity() {
             }
         }
         cuadro.setOnFocusChangeListener { _, dentro -> if (!dentro) dejar() }
-        cuadro.setOnEditorActionListener { _, _, _ ->
+        cuadro.setOnEditorActionListener { _, _, tecla ->
             // El mismo toque que pasa de los minutos a los segundos no cuenta también para estos.
-            if (SystemClock.elapsedRealtime() - abierto > REBOTE_MS) {
+            val cuando = tecla?.downTime ?: SystemClock.uptimeMillis()
+            if (cuando - abierto > REBOTE_MS) {
                 alAcabar(cuadro)
                 dejar()
             }
