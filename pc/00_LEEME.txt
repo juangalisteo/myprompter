@@ -32,7 +32,7 @@ Desde entonces los guiones pasan solos. El icono manda tambien los videos a la c
 VIDEOS. En el movil no se borra nada. El icono de la carpeta, arriba a la derecha, la abre.
 Para unir otro movil, haz clic en "Movil conectado" o "Movil sin conectar": sale otro codigo.
 
-SI EL MOVIL PONE "PC SIN CONECTAR"
+SI EL PUNTO DEL MOVIL SIGUE EN GRIS
 - Mira que los dos esten en el mismo wifi, no en el de invitados.
 - En Windows: Configuracion, Red e Internet, propiedades de tu wifi: "Red privada".
 - En Windows: Seguridad de Windows, Firewall, "Permitir una aplicacion": marca Python

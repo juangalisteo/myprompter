@@ -90,13 +90,17 @@ class ListaActivity : ComponentActivity() {
             }
         )
         findViewById<View>(R.id.puntoPc).backgroundTintList = ColorStateList.valueOf(color)
-        findViewById<TextView>(R.id.textoPc).setText(
-            when (estado) {
-                Sincronizar.Estado.APAGADO -> R.string.pc_sin_conectar
-                Sincronizar.Estado.CONECTADO -> R.string.pc_conectado
-                Sincronizar.Estado.PASANDO -> R.string.pc_pasando
-            }
-        )
+        findViewById<TextView>(R.id.textoPc).apply {
+            // El color del punto ya dice si está; en palabras, solo para quien usa el lector.
+            setText(if (pasando) R.string.pc_pasando else R.string.pc)
+            contentDescription = getString(
+                when (estado) {
+                    Sincronizar.Estado.APAGADO -> R.string.pc_sin_conectar
+                    Sincronizar.Estado.CONECTADO -> R.string.pc_conectado
+                    Sincronizar.Estado.PASANDO -> R.string.pc_pasando
+                }
+            )
+        }
         val icono = findViewById<ImageView>(R.id.iconoPc)
         icono.imageTintList = ColorStateList.valueOf(color)
         if (!pasando) {

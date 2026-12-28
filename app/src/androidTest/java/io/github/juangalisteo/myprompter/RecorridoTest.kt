@@ -322,7 +322,8 @@ class RecorridoTest {
     /** Con el programa del PC de verdad, que «probar.sh» arranca fuera del móvil virtual. */
     @Test
     fun f_conElPc() {
-        assertEquals("PC sin conectar", ver("textoPc").text)
+        pcEsta("PC sin conectar", 5000)
+        assertEquals("PC", ver("textoPc").text)
         // El móvil virtual ve el equipo que lo mueve en esta dirección.
         app.getSharedPreferences("pc", 0).edit().putString("ip", "10.0.2.2").commit()
         ver("sincronizar").click()
@@ -335,7 +336,7 @@ class RecorridoTest {
         hay(texto(R.string.aceptar).uppercase()).click()
 
         // Los guiones llegan solos.
-        hay("PC conectado", 15000)
+        pcEsta("PC conectado", 15000)
         hay("¿Qué ha dicho?")
         hay("Sin título")
         foto("31_conectado")
@@ -359,13 +360,17 @@ class RecorridoTest {
         ver("sincronizar").click()
         assertTrue(movil.wait(Until.hasObject(By.text("Sincronizando")), 5000))
         foto("32_pasando")
-        hay("PC conectado", 60000)
+        pcEsta("PC conectado", 60000)
         foto("33_pasado")
 
         android.util.Log.i("Girar", "pcapaga")
-        hay("PC sin conectar", 25000)
+        pcEsta("PC sin conectar", 25000)
         foto("34_pc_apagado")
     }
+
+    private fun pcEsta(como: String, espera: Long) = assertNotNull(
+        "No pone «$como»", movil.wait(Until.findObject(By.desc(como)), espera)
+    )
 
     /** Lo hace «probar.sh» desde fuera, con el sensor del móvil virtual. */
     private fun girar(como: String) {
