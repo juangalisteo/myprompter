@@ -14,7 +14,7 @@
     <string name="pc_conectado">PC conectado</string>
     <string name="pc_sin_conectar">PC sin conectar</string>
     <string name="pc_pasando">Sincronizando</string>
-    <string name="codigo_pc">Pulsa «Móvil sin conectar» en el PC y escribe el código</string>
+    <string name="codigo_pc">Código del PC</string>
     <string name="codigo_mal">Ese no es. Mira el código en el PC</string>
     <string name="cancelar">Cancelar</string>
     <string name="aceptar">Aceptar</string>

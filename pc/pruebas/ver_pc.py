@@ -34,12 +34,8 @@ def foto(nombre):
 
 
 esperar(1)
-assert ventana.conexion.codigo is None and ventana.estado()[1] == "Móvil sin conectar"
-foto("0_sin_unir")
-ventana.tocar_estado()
-codigo = ventana.conexion.codigo
-assert ventana.estado()[1] == f"CÓDIGO {codigo[:3]} {codigo[3:]}"
 foto("1_codigo")
+assert ventana.conexion.codigo in ventana.estado()[1].replace(" ", "")
 for nombre, texto in (("dicho", "# ¿Qué ha dicho?\n\nMañana por la noche\nveremos One Piece."),
                       ("Era de Acuario", "Texto"), ("largo", "# " + "Un título larguísimo " * 8 + "\nHola")):
     (raiz / "GUIONES" / f"{nombre}.md").write_text(texto, "utf-8")

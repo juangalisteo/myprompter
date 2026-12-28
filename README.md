@@ -111,7 +111,7 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 3. Save your scripts in the `GUIONES` folder, each one in a `.md` file. The first line, with `#`, is the title; the rest is the text.
 4. The round button opens the teleprompter in full screen. The space bar starts and stops it, and Escape goes back to the list.
 
-**Pairing the phone** (only once): with both on the same Wi-Fi, tap the sync icon on the phone, click «Móvil sin conectar» (phone not connected) in the PC window and type the code it shows. If Windows asks about the network, allow private networks.
+**Pairing the phone** (only once): with both on the same Wi-Fi, tap the sync icon on the phone and type the code shown in the PC window. If Windows asks about the network, allow private networks.
 
 From then on, scripts arrive when you open the app. The icon also sends the videos to the `VIDEOS` folder. Nothing is deleted on either side, and a script deleted on the phone does not come back unless it changes on the PC.
 

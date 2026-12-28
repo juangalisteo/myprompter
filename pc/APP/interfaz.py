@@ -95,6 +95,8 @@ class Ventana:
             self.conexion.limpiar()
         except OSError:
             self.hay_red = False
+        if self.hay_red and not self.conexion.emparejado:
+            self.conexion.ensenar_codigo()
 
         self.guiones, self.pintado, self.mostrar_ya, self.leyendo = [], None, False, None
         self.lienzo = tk.Canvas(self.raiz, bg=d.FONDO, highlightthickness=0, bd=0)
@@ -169,19 +171,18 @@ class Ventana:
             return d.SIN_TIEMPO, "Sin conexión con el móvil"
         if self.conexion.codigo:
             codigo = self.conexion.codigo
-            return d.ACENTO, f"CÓDIGO {codigo[:3]} {codigo[3:]}"
+            return d.ACENTO, f"Código: {codigo[:3]} {codigo[3:]}"
         if self.conexion.conectado:
             return d.VERDE, "Móvil conectado"
-        # En rojo mientras no se haya unido ninguno.
-        return d.SIN_TIEMPO if self.conexion.emparejado else d.ACENTO, "Móvil sin conectar"
+        return d.SIN_TIEMPO, "Móvil sin conectar"
 
     def tocar_estado(self, _=None):
-        """Enseña el código para unir un móvil, o lo esconde."""
+        """Enseña el código, para unir otro móvil, o lo quita."""
         if not self.hay_red:
             return
-        if self.conexion.codigo:
+        if self.conexion.codigo and self.conexion.emparejado:
             self.conexion.quitar_codigo()
-        else:
+        elif not self.conexion.codigo:
             self.conexion.ensenar_codigo()
         self.pintar()
 
