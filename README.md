@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.4.0-FF6B57?style=flat-square&labelColor=121214" alt="Version 1.4.0">
+  <img src="https://img.shields.io/badge/version-2.0.0%20beta-FF6B57?style=flat-square&labelColor=121214" alt="Version 2.0.0 beta">
   <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 or later">
   <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
   <img src="https://img.shields.io/badge/license-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="GPL-3.0 license">
@@ -69,7 +69,7 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 | **Time** | One minute by default. Change it with the red clock, to the right of the name: when it is reached, the dot turns red. The card shows how long the text takes. |
 | **Colour-coded timer** | The current length of the video, with a dot: grey before you start, green if you are on time and red once the script's time is reached. |
 | **Countdown** | 3, 2, 1. Recording starts during the 1, which flashes red to let you know, and leaves a short lead-in. |
-| **Pause** | The button above the stop button pauses only the text; press it again to carry on. The video and the timer keep going.
+| **Pause** | The button above the stop button pauses only the text; press it again to carry on. The video and the timer keep going. |
 | **Move the teleprompter** | With the four-arrow icon, next to the clock, on the script screen. Grey means locked at the top; green lets you drag it with your finger while recording. |
 | **Recording** | Vertical, with the front camera, sound and up to Full HD. |
 | **Review** | Watch the take and decide: repeat it (arrow) or save it to the gallery (floppy disk). |
@@ -164,6 +164,16 @@ MYPROMPTER
 │       │   │   ├── BaseDatos.kt        Scripts in SQLite
 │       │   │   ├── Galeria.kt          Saves the video
 │       │   │   ├── Guion.kt            Data and time calculation
+│       │   │   ├── LeerActivity.kt      Horizontal teleprompter
+│       │   │   ├── Giro.kt              Detects when the phone is turned
+│       │   │   ├── Mover.kt             Locked or movable teleprompter
+│       │   │   ├── VentanaTexto.kt      The window the text is read through
+│       │   │   ├── Rojas.kt             Words in red
+│       │   │   ├── Punto.kt             Coloured time dot
+│       │   │   ├── Rueda.kt             Wheels to set the time
+│       │   │   ├── Pc.kt                Talks to the PC
+│       │   │   ├── Sincronizar.kt       Syncs scripts and sends videos
+│       │   │   ├── Reparto.kt           Works out which script changed
 │       │   │   └── Velocidad.kt        Text speeds
 │       │   └── res/              Screens, colours, texts and icons
 │       ├── test/                 Calculation tests
@@ -182,6 +192,7 @@ MYPROMPTER
 |---|---|
 | **Kotlin** | App language, with native Android views |
 | **CameraX** | Camera and video recording |
+| **Python** | Windows program, with nothing else to install |
 | **ViewPager2** | Swipeable tabs |
 | **SQLite** | Script database |
 | **UI Automator** | Tests that use the app the way a person would |
@@ -189,7 +200,7 @@ MYPROMPTER
 
 ## Build and test
 
-Every change to `main` first goes through a virtual phone with Android 10 and a 1080 × 2340 screen. If anything fails, the APK is not published. Pull requests are tested too. The tests cover the whole app:
+Every code change to `main` first goes through a virtual phone with Android 10 and a 1080 × 2340 screen. If anything fails, the APK is not published. Pull requests are tested too. The tests cover the whole app:
 
 - Writing, pasting, clearing, undoing and saving a script.
 - The press-and-hold menus, also with a full list, and switching tabs by swiping.
@@ -216,15 +227,15 @@ Dark background and a single signal colour, coral red. It follows the same idea 
 
 | Colour | Use |
 |---|---|
-| ![#121417](https://img.shields.io/badge/%20-121417-121417?style=flat-square) `#121417` | Background |
-| ![#1E2126](https://img.shields.io/badge/%20-1E2126-1E2126?style=flat-square) `#1E2126` | Cards |
-| ![#F5F6F7](https://img.shields.io/badge/%20-F5F6F7-F5F6F7?style=flat-square) `#F5F6F7` | Text |
-| ![#A6ADB8](https://img.shields.io/badge/%20-A6ADB8-A6ADB8?style=flat-square) `#A6ADB8` | Secondary text |
+| ![#0B0B0C](https://img.shields.io/badge/%20-0B0B0C-0B0B0C?style=flat-square) `#0B0B0C` | Background |
+| ![#151516](https://img.shields.io/badge/%20-151516-151516?style=flat-square) `#151516` | Cards |
+| ![#EEEEF0](https://img.shields.io/badge/%20-EEEEF0-EEEEF0?style=flat-square) `#EEEEF0` | Text |
+| ![#ABABB2](https://img.shields.io/badge/%20-ABABB2-ABABB2?style=flat-square) `#ABABB2` | Secondary text |
 | ![#FF6B57](https://img.shields.io/badge/%20-FF6B57-FF6B57?style=flat-square) `#FF6B57` | Accent: *Grabar* button, reading mark and selected options |
 
 ## Roadmap
 
-- [ ] Text size and pause
+- [ ] Text size
 - [ ] Rear camera
 
 ## Authors
@@ -242,4 +253,4 @@ You may use, study, share and modify MyPrompter. If you distribute a modified ve
 
 Copyright © 2026 Juan Bautista Galisteo Marqués and juanmacasado.
 
-<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués and juanmacasado</sub></p>
+<p align="center"><sub>MyPrompter v2.0.0 beta · Juan Bautista Galisteo Marqués and juanmacasado</sub></p>

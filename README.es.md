@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versi%C3%B3n-1.4.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 1.4.0">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-2.0.0%20beta-FF6B57?style=flat-square&labelColor=121214" alt="Versión 2.0.0 beta">
   <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 o posterior">
   <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
   <img src="https://img.shields.io/badge/licencia-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="Licencia GPL-3.0">
@@ -66,7 +66,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | **Tiempo** | Un minuto de fábrica. Se cambia con el reloj rojo, a la derecha del nombre: al llegar, el punto pasa a rojo. En la tarjeta sale lo que dura el texto. |
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: gris antes de empezar, verde si vas a tiempo y rojo al llegar al tiempo del guion. |
 | **Cuenta atrás** | 3, 2, 1. Empieza a grabar durante el 1, que lo avisa con un destello rojo, y deja un poco de aire al principio. |
-| **Pausa** | El botón de encima del de parar detiene solo el texto, y al pulsarlo otra vez sigue por donde iba. El vídeo y el tiempo no se paran.
+| **Pausa** | El botón de encima del de parar detiene solo el texto, y al pulsarlo otra vez sigue por donde iba. El vídeo y el tiempo no se paran. |
 | **Mover el teleprompter** | Con el icono de las cuatro flechas, al lado del reloj, en la pantalla del guion. En gris está bloqueado arriba; en verde, al grabar lo arrastras con el dedo. |
 | **Grabación** | Vertical, con la cámara frontal, sonido y hasta Full HD. |
 | **Revisión** | Ves la toma y decides: repetirla (flecha) o guardarla en la galería (disquete). |
@@ -161,6 +161,16 @@ MYPROMPTER
 │       │   │   ├── BaseDatos.kt        Guiones en SQLite
 │       │   │   ├── Galeria.kt          Guarda el vídeo
 │       │   │   ├── Guion.kt            Datos y cálculo del tiempo
+│       │   │   ├── LeerActivity.kt      Teleprompter en horizontal
+│       │   │   ├── Giro.kt              Avisa al tumbar el móvil
+│       │   │   ├── Mover.kt             Teleprompter fijo o suelto
+│       │   │   ├── VentanaTexto.kt      El hueco por el que se lee
+│       │   │   ├── Rojas.kt             Palabras en rojo
+│       │   │   ├── Punto.kt             Punto de color del tiempo
+│       │   │   ├── Rueda.kt             Ruedas para poner el tiempo
+│       │   │   ├── Pc.kt                Habla con el PC
+│       │   │   ├── Sincronizar.kt       Une los guiones y manda los vídeos
+│       │   │   ├── Reparto.kt           Decide qué guion ha cambiado
 │       │   │   └── Velocidad.kt        Velocidades del texto
 │       │   └── res/              Pantallas, colores, textos e iconos
 │       ├── test/                 Pruebas de los cálculos
@@ -179,6 +189,7 @@ MYPROMPTER
 |---|---|
 | **Kotlin** | Lenguaje de la aplicación, con vistas nativas de Android |
 | **CameraX** | Cámara y grabación de vídeo |
+| **Python** | Programa para Windows, sin nada más que instalar |
 | **ViewPager2** | Pestañas que se deslizan |
 | **SQLite** | Base de datos de los guiones |
 | **UI Automator** | Pruebas que tocan la app como una persona |
@@ -186,7 +197,7 @@ MYPROMPTER
 
 ## Compilar y probar
 
-Cada cambio en `main` pasa primero por un móvil virtual con Android 10 y pantalla de 1080 × 2340. Si algo falla, la APK no se publica. Las propuestas (*pull requests*) también se prueban. Las pruebas recorren la app entera:
+Cada cambio del programa en `main` pasa primero por un móvil virtual con Android 10 y pantalla de 1080 × 2340. Si algo falla, la APK no se publica. Las propuestas (*pull requests*) también se prueban. Las pruebas recorren la app entera:
 
 - Escribir, pegar, vaciar, deshacer y guardar un guion.
 - Los menús al mantener pulsado, también con la lista llena, y el cambio de pestaña deslizando.
@@ -213,15 +224,15 @@ Fondo oscuro y un solo color de señal, el rojo coral. Sigue la misma idea que m
 
 | Color | Uso |
 |---|---|
-| ![#121417](https://img.shields.io/badge/%20-121417-121417?style=flat-square) `#121417` | Fondo |
-| ![#1E2126](https://img.shields.io/badge/%20-1E2126-1E2126?style=flat-square) `#1E2126` | Tarjetas |
-| ![#F5F6F7](https://img.shields.io/badge/%20-F5F6F7-F5F6F7?style=flat-square) `#F5F6F7` | Texto |
-| ![#A6ADB8](https://img.shields.io/badge/%20-A6ADB8-A6ADB8?style=flat-square) `#A6ADB8` | Texto secundario |
+| ![#0B0B0C](https://img.shields.io/badge/%20-0B0B0C-0B0B0C?style=flat-square) `#0B0B0C` | Fondo |
+| ![#151516](https://img.shields.io/badge/%20-151516-151516?style=flat-square) `#151516` | Tarjetas |
+| ![#EEEEF0](https://img.shields.io/badge/%20-EEEEF0-EEEEF0?style=flat-square) `#EEEEF0` | Texto |
+| ![#ABABB2](https://img.shields.io/badge/%20-ABABB2-ABABB2?style=flat-square) `#ABABB2` | Texto secundario |
 | ![#FF6B57](https://img.shields.io/badge/%20-FF6B57-FF6B57?style=flat-square) `#FF6B57` | Acento: botón *Grabar*, marca de lectura y opciones elegidas |
 
 ## Próximamente
 
-- [ ] Tamaño de letra y pausa
+- [ ] Tamaño de letra
 - [ ] Cámara trasera
 
 ## Autores
@@ -239,4 +250,4 @@ Puedes usar, estudiar, compartir y modificar MyPrompter. Si repartes una versió
 
 Copyright © 2026 Juan Bautista Galisteo Marqués y juanmacasado.
 
-<p align="center"><sub>MyPrompter v1.4.0 · Juan Bautista Galisteo Marqués y juanmacasado</sub></p>
+<p align="center"><sub>MyPrompter v2.0.0 beta · Juan Bautista Galisteo Marqués y juanmacasado</sub></p>
