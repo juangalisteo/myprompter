@@ -157,10 +157,10 @@
                 <!-- Solo sale mientras se graba, en el sitio de Volver. -->
                 <ImageButton
                     android:id="@+id/pausa"
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/boton_camara"
+                    android:background="@drawable/boton_pausa"
                     android:contentDescription="@string/pausa"
                     android:scaleType="center"
                     android:src="@drawable/ic_pausa"
