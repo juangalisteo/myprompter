@@ -103,6 +103,11 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 
 ## MyPrompter para PC
 
+<p align="center">
+  <img src="docs/capturas/pc.png" alt="Ventana de MyPrompter para PC" width="420">
+  <img src="docs/capturas/pc_leer.png" alt="Teleprompter a pantalla completa" width="260">
+</p>
+
 1. Descarga `MyPrompter-PC.zip` de **[Releases](../../releases)** y descomprímelo. Necesita Windows y [Python 3.13](https://www.python.org/downloads/), con *Add Python to PATH* marcado.
 2. Abre `02_CREAR_ACCESO_DIRECTO.cmd` para tener el icono en el escritorio.
 3. Pulsa **Guion nuevo** para escribir, arrastra un `.md` a la ventana o guárdalo en la carpeta `GUIONES`. La primera línea, con `#`, es el título; lo de debajo, el texto.
