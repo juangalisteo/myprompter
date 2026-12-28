@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El teleprompter cuando se ha movido: redondeado por los cuatro lados. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/panel_camara" />
+    <corners android:radius="24dp" />
+</shape>
