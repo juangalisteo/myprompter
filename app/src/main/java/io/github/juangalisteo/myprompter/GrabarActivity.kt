@@ -583,6 +583,8 @@ class GrabarActivity : ComponentActivity() {
         estado = Estado.GUARDANDO
         video.pause()
         val botonGuardar = findViewById<TextView>(R.id.guardar)
+        val disquete = botonGuardar.foreground
+        botonGuardar.foreground = null
         botonGuardar.setText(R.string.guardando)
         disco.execute {
             val bien = try {
@@ -600,7 +602,8 @@ class GrabarActivity : ComponentActivity() {
                     finish()
                 } else {
                     estado = Estado.REVISION
-                    botonGuardar.setText(R.string.guardar_video)
+                    botonGuardar.text = ""
+                    botonGuardar.foreground = disquete
                     avisar(R.string.error_guardar)
                 }
             }

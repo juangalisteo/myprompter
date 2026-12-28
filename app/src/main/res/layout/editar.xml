@@ -130,7 +130,10 @@
             android:layout_width="0dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
-            android:text="@string/listo" />
+            android:contentDescription="@string/listo"
+            android:foreground="@drawable/ic_guardar"
+            android:foregroundGravity="center"
+            android:foregroundTint="@color/texto" />
 
         <TextView android:id="@+id/grabar" style="@style/Boton.Principal"
             android:layout_width="0dp"

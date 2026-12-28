@@ -182,12 +182,18 @@
                 android:layout_width="0dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="@string/repetir" />
+                android:contentDescription="@string/repetir"
+                android:foreground="@drawable/ic_repetir"
+                android:foregroundGravity="center"
+                android:foregroundTint="@color/texto" />
 
             <TextView android:id="@+id/guardar" style="@style/Boton.Principal"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:text="@string/guardar_video" />
+                android:contentDescription="@string/guardar_video"
+                android:foreground="@drawable/ic_guardar"
+                android:foregroundGravity="center"
+                android:foregroundTint="@color/sobre_acento" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -68,7 +68,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
 | **Cuenta atrás** | 3, 2, 1. Empieza a grabar durante el 1, que lo avisa con un destello rojo, y deja un poco de aire al principio. |
 | **Grabación** | Vertical, con la cámara frontal, sonido y hasta Full HD. |
-| **Revisión** | Ves la toma y decides: **Repetir** o **Guardar** en la galería. |
+| **Revisión** | Ves la toma y decides: repetirla (flecha) o guardarla en la galería (disquete). |
 | **Pegar de un toque** | Un icono mete en el guion el texto que tengas copiado. |
 | **Menús al mantener pulsado** | En un guion: editar, copiar su texto, eliminarlo o devolverlo a Por grabar. En el texto: copiarlo entero, seleccionar un trozo o eliminarlo. |
 | **Deslizar para eliminar** | Desliza una tarjeta a la izquierda y aparece la papelera. Para cambiar de pestaña con el dedo, desliza por la zona libre. |

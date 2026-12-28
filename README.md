@@ -71,7 +71,7 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 | **Colour-coded timer** | The current length of the video, with a dot: green if you are on time, red if you have gone over and grey if there is no limit. |
 | **Countdown** | 3, 2, 1. Recording starts during the 1, which flashes red to let you know, and leaves a short lead-in. |
 | **Recording** | Vertical, with the front camera, sound and up to Full HD. |
-| **Review** | Watch the take and decide: **Repetir** (repeat) or **Guardar** (save) to the gallery. |
+| **Review** | Watch the take and decide: repeat it (arrow) or save it to the gallery (floppy disk). |
 | **One-tap paste** | An icon adds the text you have copied to the script. |
 | **Press-and-hold menus** | On a script: edit it, copy its text, delete it or move it back to Por grabar. On the text: copy all of it, select a part or delete it. |
 | **Swipe to delete** | Swipe a card to the left to reveal the bin. To switch tabs with your finger, swipe on the empty area. |
