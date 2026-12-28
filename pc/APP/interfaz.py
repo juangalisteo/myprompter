@@ -173,8 +173,8 @@ class Ventana:
             codigo = self.conexion.codigo
             return d.ACENTO, f"Código: {codigo[:3]} {codigo[3:]}"
         if self.conexion.conectado:
-            return d.VERDE, "Móvil conectado"
-        return d.SIN_TIEMPO, "Móvil sin conectar"
+            return d.VERDE, "Móvil"
+        return d.SIN_TIEMPO, "Móvil"
 
     def tocar_estado(self, _=None):
         """Enseña el código, para unir otro móvil, o lo quita."""

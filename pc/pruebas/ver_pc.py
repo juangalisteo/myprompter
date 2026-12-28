@@ -44,7 +44,7 @@ esperar(2)
 assert len(ventana.guiones) == 4
 assert ventana.conexion.emparejar(ventana.conexion.codigo)
 esperar(1.2)
-assert ventana.estado()[1] == "Móvil conectado"
+assert ventana.estado() == (interfaz.d.VERDE, "Móvil")
 foto("2_conectado")
 for n in range(12):
     (raiz / "GUIONES" / f"lleno{n}.md").write_text(f"Texto {n}", "utf-8")

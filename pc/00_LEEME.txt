@@ -30,7 +30,7 @@ UNIR EL MOVIL (solo la primera vez)
 3. Escribe el codigo que sale arriba a la derecha en la ventana del PC.
 Desde entonces los guiones pasan solos. El icono manda tambien los videos a la carpeta
 VIDEOS. En el movil no se borra nada. El icono de la carpeta, arriba a la derecha, la abre.
-Para unir otro movil, haz clic en "Movil conectado" o "Movil sin conectar": sale otro codigo.
+Para unir otro movil, haz clic en "Movil": sale otro codigo.
 
 SI EL PUNTO DEL MOVIL SIGUE EN GRIS
 - Mira que los dos esten en el mismo wifi, no en el de invitados.
