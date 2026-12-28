@@ -270,6 +270,8 @@ class RecorridoTest {
         assertTrue("No se pone en horizontal", esperarPantalla("LeerActivity"))
         Thread.sleep(1500)
         foto("25_horizontal")
+        val redondo = ver("boton").visibleBounds
+        assertEquals("Algo tapa el botón: $redondo", 76f, redondo.width() / app.resources.displayMetrics.density, 1f)
         ver("velocidad").click()
         ver("velocidad").click()
         ver("velocidad").click()

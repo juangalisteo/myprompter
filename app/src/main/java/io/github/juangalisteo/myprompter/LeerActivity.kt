@@ -57,6 +57,12 @@ class LeerActivity : ComponentActivity() {
             }
         }
         setContentView(R.layout.leer)
+        quitarBarras()
+        // Al girar, Android puede volver a sacarlas: se quitan otra vez.
+        @Suppress("DEPRECATION")
+        window.decorView.setOnSystemUiVisibilityChangeListener { visibles ->
+            if (visibles and View.SYSTEM_UI_FLAG_HIDE_NAVIGATION == 0) espera.post { quitarBarras() }
+        }
         texto.text = guion.texto.trimEnd()
         palabras = contarPalabras(guion.texto).coerceAtLeast(1)
 
@@ -90,7 +96,9 @@ class LeerActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::giro.isInitialized) giro.escuchar()
+        if (!::giro.isInitialized) return
+        giro.escuchar()
+        espera.postDelayed({ quitarBarras() }, 300)
     }
 
     override fun onPause() {
@@ -100,10 +108,14 @@ class LeerActivity : ComponentActivity() {
         parar()
     }
 
-    @Suppress("DEPRECATION")
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) return
+        if (hasFocus) quitarBarras()
+    }
+
+    /** Pantalla completa: las barras del móvil taparían los botones. */
+    @Suppress("DEPRECATION")
+    private fun quitarBarras() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
             View.SYSTEM_UI_FLAG_FULLSCREEN or
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
