@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MyPrompter</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="/icono.svg">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<!-- Iconos: Lucide (licencia ISC). -->
+<svg hidden>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-guiones" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
+  <symbol id="i-videos" viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  <symbol id="i-carpeta" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></symbol>
+  <symbol id="i-volver" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-guardar" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.600l3.8 3.8a2 2 0 0 1 .600 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <nav>
+    <div class="marca"><img src="/icono.svg" alt=""><b>MyPrompter</b></div>
+    <button data-ver="inicio"><svg><use href="#i-inicio"/></svg>Inicio</button>
+    <button data-ver="guiones"><svg><use href="#i-guiones"/></svg>Guiones</button>
+    <button data-ver="videos"><svg><use href="#i-videos"/></svg>Vídeos</button>
+    <button id="carpeta" class="abajo"><svg><use href="#i-carpeta"/></svg>Carpeta</button>
+    <button id="movil"><i class="punto"></i><span></span></button>
+  </nav>
+  <main id="hoja"></main>
+</div>
+
+<section id="editor" hidden>
+  <header>
+    <button class="redondo" id="ed-volver" title="Volver"><svg><use href="#i-volver"/></svg></button>
+    <span id="ed-dura"></span>
+    <button class="boton suave" id="ed-guardar"><svg><use href="#i-guardar"/></svg>Guardar</button>
+    <button class="boton" id="ed-leer"><svg><use href="#i-play"/></svg>Leer</button>
+  </header>
+  <div class="papel">
+    <input id="ed-titulo" placeholder="Título" maxlength="120" autocomplete="off">
+    <textarea id="ed-texto" placeholder="Escribe o pega aquí el guion"></textarea>
+  </div>
+</section>
+
+<section id="lector" hidden>
+  <div id="rollo"></div>
+  <div class="velo arriba"></div><div class="velo abajo"></div>
+  <div id="marca"></div>
+  <div id="reloj"><i></i><span>0:00</span></div>
+  <div id="cuenta"></div>
+  <div id="mandos">
+    <button id="rapidez" title="Velocidad"></button>
+    <button id="marcha" title="Empezar o parar"><i></i></button>
+    <button id="salir" title="Volver"><svg viewBox="0 0 52 52"><path d="M29 17.5 21.5 26 29 34.5"/></svg></button>
+  </div>
+</section>
+
+<dialog id="cine"><button class="redondo" title="Cerrar"><svg><use href="#i-cerrar"/></svg></button><video controls playsinline></video></dialog>
+<dialog id="dudas"><p>¿Guardar los cambios?</p><div><button class="boton suave" value="no">No guardar</button><button class="boton" value="si">Guardar</button></div></dialog>
+<div id="soltar" hidden><svg><use href="#i-guiones"/></svg><b>Suelta aquí el guion</b></div>
+<div id="aviso" role="status"></div>
+<script src="/lectura.js"></script>
+<script src="/ventana.js"></script>
+</body>
+</html>

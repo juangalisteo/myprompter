@@ -105,8 +105,8 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 
 1. Descarga `MyPrompter-PC.zip` de **[Releases](../../releases)** y descomprímelo. Necesita Windows y [Python 3.13](https://www.python.org/downloads/), con *Add Python to PATH* marcado.
 2. Abre `02_CREAR_ACCESO_DIRECTO.cmd` para tener el icono en el escritorio.
-3. Guarda tus guiones en la carpeta `GUIONES`, cada uno en un archivo `.md`. La primera línea, con `#`, es el título; lo de debajo, el texto.
-4. El botón redondo abre el teleprompter a pantalla completa. La barra espaciadora lo pone en marcha y lo para, y Escape vuelve a la lista.
+3. Pulsa **Guion nuevo** para escribir, arrastra un `.md` a la ventana o guárdalo en la carpeta `GUIONES`. La primera línea, con `#`, es el título; lo de debajo, el texto.
+4. El triángulo de cada guion abre el teleprompter a pantalla completa. La barra espaciadora lo pone en marcha y lo para, y Escape vuelve a la lista.
 
 **Unir el móvil** (solo la primera vez): con los dos en el mismo wifi, toca el icono de sincronizar del móvil y escribe el código que sale en la ventana del PC. Si Windows pregunta por la red, permite las redes privadas.
 
@@ -158,7 +158,7 @@ MYPROMPTER
 │       │   └── res/              Pantallas, colores, textos e iconos
 │       ├── test/                 Pruebas de los cálculos
 │       └── androidTest/          Pruebas en el móvil virtual
-├── pc/                           Programa para Windows (Python y Tkinter)
+├── pc/                           Programa para Windows (Python y una página web local)
 ├── docs/                         Banner y capturas
 ├── firma/                        Firma de pruebas de la APK
 ├── README.md / README.es.md     Este documento (inglés / español)

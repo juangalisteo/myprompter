@@ -1,4 +1,4 @@
-"""Abre la ventana y el teleprompter de verdad, los usa y hace capturas en la carpeta indicada."""
+"""Abre la ventana de verdad en Edge o Chrome, la usa y hace capturas en la carpeta indicada."""
 import shutil
 import sys
 import tempfile
@@ -9,94 +9,124 @@ sys.dont_write_bytecode = True
 PC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PC / "APP"))
 import interfaz
-from PIL import ImageGrab
+from ventana import WINDOWS
+from playwright.sync_api import sync_playwright
 
 salida = Path(sys.argv[1])
 salida.mkdir(exist_ok=True)
-errores = []
-interfaz.apuntar_error = lambda *error: (errores.append(error), sys.excepthook(*error))
 raiz = Path(tempfile.mkdtemp())
 shutil.copytree(PC / "GUIONES", raiz / "GUIONES")
-ventana = interfaz.Ventana(raiz, 0)
-ventana.raiz.report_callback_exception = interfaz.apuntar_error
-
-
-def esperar(segundos=60.0, hasta=lambda: False):
-    fin = time.perf_counter() + segundos
-    while time.perf_counter() < fin and not hasta():
-        ventana.raiz.update()
-        time.sleep(.002)
-
-
-def foto(nombre):
-    esperar(.3)
-    ImageGrab.grab().save(salida / f"{nombre}.png")
-
-
-esperar(1)
-foto("1_codigo")
-assert ventana.conexion.codigo in ventana.estado()[1].replace(" ", "")
-for nombre, texto in (("dicho", "# ¿Qué ha dicho?\n\nMañana por la noche\nveremos One Piece."),
-                      ("Era de Acuario", "Texto"), ("largo", "# " + "Un título larguísimo " * 8 + "\nHola")):
-    (raiz / "GUIONES" / f"{nombre}.md").write_text(texto, "utf-8")
+ventana = interfaz.preparar(raiz, raiz / "ajustes.json", 0)
+c = ventana.conexion
+for video in map(Path, sys.argv[2:]):
+    shutil.copy(video, raiz / "VIDEOS")
     time.sleep(.05)
-esperar(2)
-assert len(ventana.guiones) == 4
-assert ventana.conexion.emparejar(ventana.conexion.codigo)
-esperar(1.2)
-assert ventana.estado() == (interfaz.d.VERDE, "Móvil")
-foto("2_conectado")
-for n in range(12):
-    (raiz / "GUIONES" / f"lleno{n}.md").write_text(f"Texto {n}", "utf-8")
-esperar(1.5)
-ventana.rodar(1)
-foto("3_lista_llena")
 
-ventana.leer(next(g for g in ventana.guiones if g["titulo"] == "#MyPrompter"))
-esperar(1)
-lector = ventana.leyendo
-lector.tapa.attributes("-topmost", True)
-pantalla = (lector.tapa.winfo_width(), lector.tapa.winfo_height())
-print("Pantalla", pantalla)
-assert pantalla == (ventana.raiz.winfo_screenwidth(), ventana.raiz.winfo_screenheight()), pantalla
-foto("4_antes")
-lector.tapa.event_generate("<space>")
-esperar(.4)
-foto("5_tres")
-esperar(5, lambda: lector.pasado > lector.GRABA + .05)
-ImageGrab.grab().save(salida / "6_uno.png")
-esperar(5, lambda: lector.fase == "leyendo")
-esperar(.2)
-desde, subido, vistas, antes = time.perf_counter(), lector.avance, 0, None
-while time.perf_counter() - desde < 4:
-    ventana.raiz.update()
-    if lector.puesto != antes:
-        antes, vistas = lector.puesto, vistas + 1
-ritmo = (lector.avance - subido) / lector.paso / (time.perf_counter() - desde)
-print(f"Renglones por segundo: {ritmo:.3f} (tocan {lector.renglones:.3f}); movimientos por segundo: {vistas / 4:.0f}")
-assert abs(ritmo - lector.renglones) < .05
-foto("7_leyendo")
-lector.tapa.event_generate("<space>")
-esperar(.2)
-parado, hora = lector.avance, lector.segundos
-esperar(.6)
-assert (lector.avance, lector.segundos) == (parado, hora) and lector.fase == "parado"
-lector.cambiar()
-foto("8_lento")
-lector.cambiar()
-foto("9_rapido")
-lector.cambiar()
-lector.pulsar()
-esperar(.5)
-assert lector.fase == "leyendo" and lector.avance > parado
-lector.avance = lector.final - 5
-esperar(.8)
-assert lector.fase == "parado"
-foto("10_final")
-lector.tapa.event_generate("<Escape>")
-esperar(.5)
-assert ventana.leyendo is None and ventana.raiz.winfo_viewable()
-foto("11_vuelta")
-ventana.cerrar()
-assert not errores
+
+def esperar(que, segundos=8):
+    fin = time.time() + segundos
+    while not que():
+        assert time.time() < fin, "Ha tardado demasiado"
+        p.wait_for_timeout(50)
+
+
+with sync_playwright() as pw:
+    nav = pw.chromium.launch(channel="msedge" if WINDOWS else "chrome",
+                             args=["--no-sandbox"] if not WINDOWS else [])
+    p = nav.new_page(viewport=dict(width=1440, height=880))
+    errores = []
+    p.on("pageerror", lambda e: errores.append(str(e)))
+    p.on("console", lambda m: m.type == "error" and errores.append(m.text))
+    foto = lambda nombre: (p.wait_for_timeout(350), p.screenshot(path=salida / f"{nombre}.png"))
+    p.goto(ventana.direccion)
+    codigo = f"{c.codigo[:3]} {c.codigo[3:]}"
+    p.get_by_text(f"Código: {codigo}", exact=True).wait_for()
+    foto("1_codigo")
+    assert c.emparejar(c.codigo)
+    p.wait_for_selector("#movil.si")
+    assert p.inner_text("#movil") == "Móvil"
+
+    # Escribir uno nuevo.
+    p.get_by_text("Guion nuevo").click()
+    assert p.is_disabled("#ed-guardar")
+    p.fill("#ed-titulo", "¿Qué ha dicho?")
+    p.fill("#ed-texto", "Mañana por la **noche**\nveremos One Piece.")
+    foto("2_editor")
+    p.click("#ed-guardar")
+    p.locator(".pie b", has_text="¿Qué ha dicho?").wait_for()
+    nuevo = raiz / "GUIONES" / "¿Qué ha dicho.md"
+    assert nuevo.read_text("utf-8") == "# ¿Qué ha dicho?\n\nMañana por la **noche**\nveremos One Piece.\n"
+    # Cambiarlo: no se pierden las marcas y avisa si se sale sin guardar.
+    p.locator(".guiones .tapa").first.click()
+    assert "**noche**" in p.input_value("#ed-texto")
+    p.fill("#ed-texto", "La conciencia no se busca fuera: se despierta dentro. Cuando observas tus pensamientos sin pelearte con ellos, descubres que tú no eres el ruido, sino quien lo escucha.")
+    p.keyboard.press("Escape")
+    p.click("#dudas [value=si]")
+    esperar(lambda: "La conciencia" in nuevo.read_text("utf-8"))
+    # Soltar un archivo.
+    suelta = """([nombre, texto]) => { const d = new DataTransfer(); d.items.add(new File([texto], nombre));
+        dispatchEvent(new DragEvent('drop', {dataTransfer: d})) }"""
+    p.evaluate(suelta, ["Era de Acuario.md", "# Era de Acuario\n\nVivimos un cambio de era. La pregunta no es cuándo empieza, "
+                        "sino qué vas a hacer tú con él. Despertar no es un destino, es una decisión de cada mañana."])
+    p.locator(".pie b", has_text="Era de Acuario").wait_for()
+    p.evaluate(suelta, ["foto.txt", "x"])
+    p.get_by_text("Solo valen archivos .md").wait_for()
+    p.wait_for_timeout(3200)
+    if c.carpeta_videos.glob("*.mp4") and sys.argv[2:]:
+        esperar(lambda: p.evaluate("document.querySelectorAll('.videos .tapa[style]').length") == len(sys.argv[2:]), 30)
+        p.locator(".videos .tapa").first.click()
+        esperar(lambda: p.evaluate("document.querySelector('#cine video').currentTime") > .3)
+        foto("5_video")
+        p.click("#cine .redondo")
+    foto("3_inicio")
+    p.click("[data-ver=videos]")
+    foto("4_videos")
+    p.click("[data-ver=inicio]")
+    p.set_viewport_size(dict(width=2472 * 2 // 3, height=960))
+    foto("6_grande")
+    p.set_viewport_size(dict(width=820, height=620))
+    foto("7_pequena")
+    p.set_viewport_size(dict(width=1440, height=810))
+
+    # El teleprompter.
+    p.locator(".ficha", has_text="#MyPrompter").get_by_title("Leer").click()
+    esperar(lambda: p.evaluate("!!(lector && lector.lineas)"), 20)
+    lector = lambda que: p.evaluate("lector." + que)
+    foto("8_antes")
+    p.keyboard.press("Space")
+    p.wait_for_timeout(300)
+    foto("9_tres")
+    esperar(lambda: p.evaluate("lector.fase === 'leyendo'"), 20)
+    a = p.evaluate("[performance.now(), lector.avance]")
+    p.wait_for_timeout(3000)
+    b = p.evaluate("[performance.now(), lector.avance]")
+    ritmo, toca = (b[1] - a[1]) / (b[0] - a[0]) * 1000, lector("ritmo")
+    print(f"Líneas por segundo: {ritmo:.3f} (tocan {toca:.3f})")
+    assert abs(ritmo - toca) < .03
+    foto("10_leyendo")
+    p.keyboard.press("Space")
+    quieto = lector("avance")
+    p.wait_for_timeout(400)
+    assert lector("avance") == quieto and lector("fase") == "parado"
+    p.click("#rapidez")
+    foto("11_lento")
+    p.click("#rapidez")
+    esperar(lambda: ventana.ajustes.leer("velocidad") == 2)
+    foto("12_rapido")
+    p.click("#rapidez")
+    p.click("#marcha")
+    p.wait_for_timeout(300)
+    assert lector("avance") > quieto
+    p.evaluate("lector.avance = lector.final - .05")
+    esperar(lambda: p.evaluate("lector.fase === 'parado'"), 20)
+    foto("13_final")
+    p.click("#salir")
+    esperar(lambda: p.evaluate("!lector"), 20)
+    assert not ventana.nadie()
+    ventana.ultima = 0
+    p.goto("about:blank")
+    esperar(lambda: ventana.abiertas == 0)
+    esperar(ventana.nadie, 12)
+    nav.close()
+assert not errores, errores
 print("Todo bien")

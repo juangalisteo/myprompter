@@ -108,8 +108,8 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 
 1. Download `MyPrompter-PC.zip` from **[Releases](../../releases)** and unzip it. It needs Windows and [Python 3.13](https://www.python.org/downloads/), with *Add Python to PATH* ticked.
 2. Run `02_CREAR_ACCESO_DIRECTO.cmd` (create shortcut) to get the icon on your desktop.
-3. Save your scripts in the `GUIONES` folder, each one in a `.md` file. The first line, with `#`, is the title; the rest is the text.
-4. The round button opens the teleprompter in full screen. The space bar starts and stops it, and Escape goes back to the list.
+3. Press **Guion nuevo** (new script) to write one, drag a `.md` onto the window or save it in the `GUIONES` folder. The first line, with `#`, is the title; the rest is the text.
+4. The triangle on each script opens the teleprompter in full screen. The space bar starts and stops it, and Escape goes back to the list.
 
 **Pairing the phone** (only once): with both on the same Wi-Fi, tap the sync icon on the phone and type the code shown in the PC window. If Windows asks about the network, allow private networks.
 
@@ -161,7 +161,7 @@ MYPROMPTER
 │       │   └── res/              Screens, colours, texts and icons
 │       ├── test/                 Calculation tests
 │       └── androidTest/          Tests on the virtual phone
-├── pc/                           Windows program (Python and Tkinter)
+├── pc/                           Windows program (Python and a local web page)
 ├── docs/                         Banners and screenshots
 ├── firma/                        Test signature for the APK
 ├── README.md / README.es.md     This document (English / Spanish)

@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "APP"))
 import guiones
 import servidor
 from servidor import Ajustes, Conexion
+from ventana import Ventana
 
 
 class Guiones(unittest.TestCase):
@@ -47,20 +48,62 @@ class Guiones(unittest.TestCase):
             (sitio / "c.txt").write_text("No es un guion")
             self.assertEqual({g["titulo"] for g in guiones.listar(sitio)}, {"Ñu", "Be"})
 
-    def test_lineas_que_se_leen_bien(self):
-        # Los mismos casos que en la app. Cada letra mide 1.
-        frase = "¿De qué sirve comprender el mundo si todavía no has aprendido a comprenderte a ti mismo?"
-        self.assertEqual(guiones.repartir(frase, len, 34), [
-            "¿De qué sirve comprender el mundo", "si todavía no has aprendido", "a comprenderte a ti mismo?"])
-        self.assertEqual(guiones.repartir(frase, len, 28), [
-            "¿De qué sirve comprender", "el mundo si todavía", "no has aprendido", "a comprenderte a ti mismo?"])
-        self.assertEqual(guiones.repartir("Uno\n\nDos", len, 30), ["Uno", "", "Dos"])
-        self.assertEqual(guiones.repartir("Supercalifragilístico", len, 5), ["Supercalifragilístico"])
+    def test_guardar(self):
+        with tempfile.TemporaryDirectory() as sitio:
+            sitio = Path(sitio)
+            self.assertEqual(guiones.guardar(sitio, "", "¿Qué/ha: dicho?", "Hola **ya**"), "¿Quéha dicho.md")
+            self.assertEqual(guiones.leer(sitio / "¿Quéha dicho.md"), ("¿Qué/ha: dicho?", "Hola **ya**"))
+            self.assertEqual(guiones.guardar(sitio, "", "¿Qué/ha: dicho?", "Otro"), "¿Quéha dicho 2.md")
+            self.assertEqual(guiones.guardar(sitio, "¿Quéha dicho.md", "Nuevo", "Hola"), "¿Quéha dicho.md")
+            self.assertEqual(guiones.leer(sitio / "¿Quéha dicho.md"), ("Nuevo", "Hola"))
+            self.assertEqual(guiones.guardar(sitio, "", "", "Uno dos tres cuatro cinco seis"), "Uno dos tres cuatro cinco.md")
+            self.assertEqual(guiones.nombre_libre(sitio, "../CON").name, "CON guion.md")
+            self.assertEqual(guiones.nombre_libre(sitio, "???").name, "Guion.md")
 
-    def test_tiempos(self):
-        self.assertEqual([guiones.limite("hola " * n) for n in (150, 151, 750, 751)], [60, 120, 300, 0])
-        self.assertEqual(guiones.lineas_por_segundo(60, 150), 1)
-        self.assertEqual(guiones.texto_reloj(75.9), "1:15")
+
+class LaVentana(unittest.TestCase):
+    def setUp(self):
+        self.sitio = tempfile.TemporaryDirectory()
+        raiz = Path(self.sitio.name)
+        self.pc = Conexion(raiz, Ajustes(raiz / "ajustes.json"), puerto=0)
+        self.ventana = Ventana(self.pc)
+        self.ventana.arrancar()
+        (raiz / "VIDEOS" / "a b.mp4").write_bytes(bytes(range(100)))
+
+    def tearDown(self):
+        self.ventana.parar()
+        self.sitio.cleanup()
+
+    def pedir(self, forma, ruta, datos=None, **cabeceras):
+        c = http.client.HTTPConnection(self.ventana.sitio, timeout=5)
+        c.request(forma, ruta, datos and json.dumps(datos), {n.replace("_", "-"): v for n, v in cabeceras.items()})
+        r = c.getresponse()
+        cuerpo = r.read()
+        c.close()
+        return r.status, cuerpo
+
+    def test_solo_contesta_a_su_pagina(self):
+        self.assertEqual(self.pedir("GET", "/")[0], 200)
+        self.assertEqual(self.pedir("GET", "/", Host="malo.com")[0], 403)
+        self.assertEqual(self.pedir("GET", "/", Sec_Fetch_Site="cross-site")[0], 403)
+        guion = dict(titulo="Uno", texto="Hola")
+        self.assertEqual(self.pedir("POST", "/guion", guion)[0], 403)
+        self.assertEqual(self.pedir("POST", "/guion", guion, Origin="http://malo.com")[0], 403)
+        self.assertEqual(self.pedir("POST", "/guion", guion, Origin="http://" + self.ventana.sitio)[0], 200)
+
+    def test_no_se_sale_de_la_carpeta(self):
+        for ruta in ("/..%2Fajustes.json", "/guion?archivo=..%2Fajustes.json", "/video/..%2Fajustes.json", "/ajustes.json"):
+            self.assertEqual(self.pedir("GET", ruta)[0], 404, ruta)
+        malo = dict(archivo="../a.md", titulo="a", texto="a")
+        self.assertEqual(self.pedir("POST", "/guion", malo, Origin="http://" + self.ventana.sitio)[0], 400)
+
+    def test_video_a_trozos(self):
+        todo = bytes(range(100))
+        self.assertEqual(self.pedir("GET", "/video/a%20b.mp4"), (200, todo))
+        self.assertEqual(self.pedir("GET", "/video/a%20b.mp4", Range="bytes=10-19"), (206, todo[10:20]))
+        self.assertEqual(self.pedir("GET", "/video/a%20b.mp4", Range="bytes=90-"), (206, todo[90:]))
+        self.assertEqual(self.pedir("GET", "/video/a%20b.mp4", Range="bytes=-5"), (206, todo[95:]))
+        self.assertEqual(self.pedir("GET", "/video/a%20b.mp4", Range="bytes=100-")[0], 416)
 
 
 class ConElMovil(unittest.TestCase):

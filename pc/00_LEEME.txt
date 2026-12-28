@@ -10,7 +10,8 @@ LA PRIMERA VEZ
    acceso. Sin eso, el movil no encuentra el PC.
 
 LOS GUIONES
-Son archivos .md en la carpeta GUIONES. Un archivo es un guion:
+"Guion nuevo" para escribirlo aqui mismo, o arrastra un .md a la ventana. Haz clic en un
+guion para cambiarlo. Son archivos .md en la carpeta GUIONES, y cada archivo es un guion:
 
    # El titulo
 
@@ -20,16 +21,16 @@ La primera linea, con #, es el titulo. Lo de debajo, el texto. Al guardar el arc
 el guion sale solo en la lista.
 
 LEER
-Boton redondo de un guion: se abre a pantalla completa.
+El triangulo de un guion: se abre a pantalla completa.
 Barra espaciadora o boton del centro: poner en marcha y parar.
 Escape o la flecha: volver.
 
 UNIR EL MOVIL (solo la primera vez)
 1. El movil y el PC, en el mismo wifi, con MyPrompter abierto en los dos.
 2. En el movil, toca el icono de sincronizar, arriba a la derecha.
-3. Escribe el codigo que sale arriba a la derecha en la ventana del PC.
+3. Escribe el codigo que sale abajo a la izquierda en la ventana del PC.
 Desde entonces los guiones pasan solos. El icono manda tambien los videos a la carpeta
-VIDEOS. En el movil no se borra nada. El icono de la carpeta, arriba a la derecha, la abre.
+VIDEOS. En el movil no se borra nada. "Carpeta", abajo a la izquierda, la abre.
 Para unir otro movil, haz clic en "Movil": sale otro codigo.
 
 SI EL PUNTO DEL MOVIL SIGUE EN GRIS

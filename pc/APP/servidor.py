@@ -63,6 +63,7 @@ class Conexion:
         self.codigo = None
         self.fallos = 0
         self.ultima = 0.0
+        self.recibiendo = 0
         self.cerrojo = threading.Lock()
         self.web = self.udp = None
 
@@ -165,6 +166,8 @@ class Conexion:
     def recibir(self, nombre, entrada, bytes_):
         destino = self.carpeta_videos / nombre
         medias = self.carpeta_videos / f"{nombre}.{secrets.token_hex(4)}.part"
+        with self.cerrojo:
+            self.recibiendo += 1
         try:
             with medias.open("wb") as salida:
                 faltan = bytes_
@@ -181,6 +184,8 @@ class Conexion:
                 self.ajustes.poner("videos", sorted({*self.ajustes.leer("videos", []), nombre}))
         finally:
             medias.unlink(missing_ok=True)
+            with self.cerrojo:
+                self.recibiendo -= 1
 
     def limpiar(self):
         """Quita lo que se quedó a medias la última vez."""

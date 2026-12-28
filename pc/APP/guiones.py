@@ -7,9 +7,6 @@ import hashlib
 import re
 from pathlib import Path
 
-PALABRAS_POR_MINUTO = 150
-SIN_LIMITE = 0
-
 
 def limpiar(texto):
     """Quita las marcas de Markdown, para que no salgan al leer."""
@@ -67,68 +64,32 @@ def listar(carpeta):
     return sorted(encontrados, key=lambda g: (-g["fecha"], g["archivo"]))
 
 
-# Palabras que piden la siguiente: una línea no debe acabar en ellas.
-ENLACES = set("""a ante bajo con contra de del desde durante en entre hacia hasta para por según sin
-sobre tras al el la los las lo un una unos unas y e o u ni que si no mi mis tu tus su sus me te se le les
-nos os muy más tan como cuando donde pero aunque porque es son ha he has han hay este esta estos estas
-ese esa esos esas cada todo toda todos todas qué cómo cuál quién""".split())
+def leer(ruta):
+    """El título y el texto tal como están escritos, para cambiarlos sin perder las marcas."""
+    contenido = abrir(ruta).replace("\r\n", "\n").replace("\r", "\n").strip()
+    primera, _, resto = contenido.partition("\n")
+    marca = re.match(r"#(?!#)\s*(\S.*)", primera)
+    return (marca.group(1).strip(), resto.strip()) if marca else (ruta.stem, contenido)
 
 
-def repartir(texto, mide, ancho):
-    """Parte el texto en líneas que quepan y se lean bien: parecidas de largo, sin palabras
-    sueltas y sin acabar en «el», «de» o «a». Respeta los saltos y las líneas vacías."""
-    lineas = []
-    for parrafo in texto.split("\n"):
-        lineas += partir(parrafo.split(), mide, ancho)
-    return lineas
+def nombre_libre(carpeta, nombre):
+    """Un nombre que Windows admita y que no pise ningún otro guion."""
+    nombre = re.sub(r'[\\/:*?"<>|#\x00-\x1f]', "", nombre).strip(" .")[:60].strip(" .") or "Guion"
+    if re.fullmatch(r"(?i)con|prn|aux|nul|com\d|lpt\d", nombre):
+        nombre += " guion"
+    ruta, veces = Path(carpeta) / f"{nombre}.md", 1
+    while ruta.exists():
+        veces += 1
+        ruta = Path(carpeta) / f"{nombre} {veces}.md"
+    return ruta
 
 
-def partir(palabras, mide, ancho):
-    if not palabras:
-        return [""]
-    total = len(palabras)
-    # mejor[i]: lo que cuesta repartir desde la palabra i, y dónde acaba esa línea.
-    mejor = [(0.0, total)] * (total + 1)
-    for i in range(total - 1, -1, -1):
-        opciones = []
-        for fin in range(i + 1, total + 1):
-            largo = mide(" ".join(palabras[i:fin]))
-            if largo > ancho and fin > i + 1:
-                break
-            hueco = max(0.0, 1 - largo / ancho)
-            coste = 0.3 + hueco * hueco
-            ultima = palabras[fin - 1]
-            if fin < total:
-                if ultima.lower().strip("¿¡«\"'(") in ENLACES:
-                    coste += 0.5
-                elif ultima[-1] in ".,;:?!…»)":
-                    coste -= 0.12
-            elif i > 0 and fin - i == 1:
-                coste += 0.6
-            opciones.append((coste + mejor[fin][0], fin))
-        mejor[i] = min(opciones)
-    lineas, i = [], 0
-    while i < total:
-        fin = mejor[i][1]
-        lineas.append(" ".join(palabras[i:fin]))
-        i = fin
-    return lineas
-
-
-def contar_palabras(texto):
-    return sum(any(letra.isalnum() for letra in palabra) for palabra in texto.split())
-
-
-def limite(texto):
-    """El tiempo del guion: 1, 2 o 5 minutos, el primero en el que quepa."""
-    segundos = contar_palabras(texto) * 60 / PALABRAS_POR_MINUTO
-    return next((fijo for fijo in (60, 120, 300) if segundos <= fijo), SIN_LIMITE)
-
-
-def lineas_por_segundo(lineas, palabras):
-    """Lo que sube el texto para leer 150 palabras por minuto, sean largas o cortas las líneas."""
-    return lineas * PALABRAS_POR_MINUTO / 60 / max(1, palabras)
-
-
-def texto_reloj(segundos):
-    return f"{int(segundos) // 60}:{int(segundos) % 60:02d}"
+def guardar(carpeta, archivo, titulo, texto):
+    """Escribe el guion. Sin «archivo» es nuevo; sin título, valen sus primeras palabras."""
+    texto = texto.replace("\r\n", "\n").strip()
+    titulo = " ".join(titulo.split()) or " ".join(limpiar(texto).split()[:5])
+    ruta = Path(carpeta) / archivo if archivo else nombre_libre(carpeta, titulo)
+    medias = ruta.with_name(ruta.name + ".nuevo")
+    medias.write_text(f"# {titulo}\n\n{texto}\n", "utf-8")
+    medias.replace(ruta)
+    return ruta.name

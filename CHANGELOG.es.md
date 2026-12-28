@@ -11,7 +11,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 ### Añadido
 
 - Teleprompter en horizontal en el móvil: al tumbarlo en la pantalla de grabar, el guion se lee a pantalla completa, sin cámara ni grabación. Al ponerlo de pie vuelve la cámara.
-- MyPrompter para PC: teleprompter en horizontal, a pantalla completa, con los guiones `.md` de una carpeta.
+- MyPrompter para PC: teleprompter en horizontal, a pantalla completa, con los guiones `.md` de una carpeta. Se pueden escribir en la propia ventana y ver los vídeos que llegan.
 - El móvil y el PC se unen por wifi con un código. Los guiones llegan solos, y el icono de sincronizar manda los vídeos al PC.
 - En horizontal, las líneas se cortan por el sentido: no quedan palabras sueltas ni acaban en «el», «de» o «a».
 - Iconos en los botones de guardar y de repetir la toma.

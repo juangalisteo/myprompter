@@ -1,0 +1,204 @@
+/* MyPrompter para PC · cómo se parte el texto y el teleprompter en horizontal.
+   Copyright (C) 2026 Juan Bautista Galisteo Marqués y juanmacasado. Licencia GPL-3.0 o posterior. */
+"use strict";
+
+const POR_MINUTO = 150;
+// Palabras que piden la siguiente: una línea no debe acabar en ellas.
+const ENLACES = new Set(`a ante bajo con contra de del desde durante en entre hacia hasta para por según sin
+sobre tras al el la los las lo un una unos unas y e o u ni que si no mi mis tu tus su sus me te se le les
+nos os muy más tan como cuando donde pero aunque porque es son ha he has han hay este esta estos estas
+ese esa esos esas cada todo toda todos todas qué cómo cuál quién`.split(/\s+/));
+
+/** Parte el texto en líneas que quepan y se lean bien: parecidas de largo, sin palabras
+    sueltas y sin acabar en «el», «de» o «a». Respeta los saltos y las líneas vacías. */
+function repartir(texto, mide, ancho) {
+  return texto.split("\n").flatMap(p => partir(p.split(/\s+/).filter(Boolean), mide, ancho));
+}
+
+function partir(palabras, mide, ancho) {
+  const total = palabras.length;
+  if (!total) return [""];
+  // mejor[i]: lo que cuesta repartir desde la palabra i, y dónde acaba esa línea.
+  const mejor = Array(total + 1).fill([0, total]);
+  for (let i = total - 1; i >= 0; i--) {
+    let elegida = null;
+    for (let fin = i + 1; fin <= total; fin++) {
+      const largo = mide(palabras.slice(i, fin).join(" "));
+      if (largo > ancho && fin > i + 1) break;
+      let coste = .3 + Math.max(0, 1 - largo / ancho) ** 2;
+      const ultima = palabras[fin - 1];
+      if (fin < total) {
+        if (ENLACES.has(ultima.toLowerCase().replace(/^[¿¡«"'(]+|[¿¡«"'(]+$/g, ""))) coste += .5;
+        else if (/[.,;:?!…»)]$/.test(ultima)) coste -= .12;
+      } else if (i > 0 && fin - i === 1) coste += .6;
+      coste += mejor[fin][0];
+      if (!elegida || coste < elegida[0]) elegida = [coste, fin];
+    }
+    mejor[i] = elegida;
+  }
+  const lineas = [];
+  for (let i = 0; i < total; i = mejor[i][1]) lineas.push(palabras.slice(i, mejor[i][1]).join(" "));
+  return lineas;
+}
+
+const contarPalabras = texto => texto.split(/\s+/).filter(p => /[\p{L}\p{N}]/u.test(p)).length;
+const segundosDe = texto => contarPalabras(texto) * 60 / POR_MINUTO;
+/** El tiempo del guion: 1, 2 o 5 minutos, el primero en el que quepa. */
+const limiteDe = texto => [60, 120, 300].find(fijo => segundosDe(texto) <= fijo) || 0;
+const reloj = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/** A pantalla completa y sin grabar. Cuenta y sube como el móvil. */
+class Teleprompter {
+  static GRABA = 2 + 1 / 3;    // Cuando el 1 da el destello y arranca el reloj.
+  static SIN_CUENTA = 3;       // Cuando se va el 1.
+  static AIRE = 2 + 1 / 3 + 1.5; // Cuando empieza a subir el texto.
+  static VELOCIDADES = [1, .75, 1.125];
+
+  constructor(guion, velocidad, alCambiar, alSalir) {
+    Object.assign(this, { guion, velocidad, alCambiar, alSalir });
+    this.fase = "parado";
+    this.avance = this.segundos = this.pasado = 0;
+    this.palabras = Math.max(1, contarPalabras(guion.texto));
+    this.limite = limiteDe(guion.texto);
+    this.caja = document.getElementById("lector");
+    this.rollo = document.getElementById("rollo");
+    this.teclas = e => {
+      if (e.key === " ") { e.preventDefault(); if (!e.repeat) this.pulsar(); }
+      if (e.key === "Escape") this.salir();
+    };
+    this.medir = () => this.colocar();
+    this.pantalla = () => { if (!document.fullscreenElement && this.estuvo) this.salir(); };
+    addEventListener("keydown", this.teclas);
+    addEventListener("resize", this.medir);
+    document.addEventListener("fullscreenchange", this.pantalla);
+    document.getElementById("marcha").onclick = () => this.pulsar();
+    document.getElementById("rapidez").onclick = () => this.cambiar();
+    document.getElementById("salir").onclick = () => this.salir();
+    this.caja.hidden = false;
+    document.activeElement?.blur();
+    document.documentElement.requestFullscreen({ navigationUI: "hide" }).then(() => { this.estuvo = true; }, () => {});
+    // Mientras se lee, la pantalla no se apaga.
+    navigator.wakeLock?.request("screen").then(luz => { this.fuera ? luz.release() : this.luz = luz; }, () => {});
+    document.fonts.load("76px Lectura").then(() => this.colocar(), () => this.colocar());
+  }
+
+  colocar() {
+    if (this.fuera) return;
+    const u = Math.min(innerWidth / 1480, innerHeight / 832), letra = 76 * u;
+    this.caja.style.setProperty("--u", u + "px");
+    const lienzo = document.createElement("canvas").getContext("2d");
+    lienzo.font = `${letra}px Lectura`;
+    this.lineas = repartir(this.guion.texto, t => lienzo.measureText(t).width, innerWidth - 192 * u);
+    this.paso = letra * 1.172 * 1.3;
+    this.tope = (this.lineas.length - 1) * this.paso;
+    this.rollo.replaceChildren(...this.lineas.map((linea, i) => {
+      const div = document.createElement("div");
+      div.textContent = linea;
+      div.style.top = i * this.paso + "px";
+      return div;
+    }));
+    const raya = document.createElement("div");
+    raya.className = "raya";
+    raya.innerHTML = "<i></i><i></i><i></i>";
+    raya.style.top = this.tope + letra * 1.172 + 34 * u + "px";
+    this.rollo.append(raya);
+    this.pintar();
+  }
+
+  /** Líneas que sube cada segundo, para leer 150 palabras por minuto. */
+  get ritmo() {
+    return this.lineas.length * POR_MINUTO / 60 / this.palabras * Teleprompter.VELOCIDADES[this.velocidad];
+  }
+
+  // El avance va en líneas. Al final sube una más, para que dé tiempo a leer la última.
+  get final() { return this.lineas.length; }
+
+  cambiar() {
+    if (this.fase !== "parado") return;
+    this.velocidad = (this.velocidad + 1) % 3;
+    this.alCambiar(this.velocidad);
+    this.pintar();
+  }
+
+  pulsar() {
+    if (!this.lineas) return;
+    if (this.fase !== "parado") return this.parar();
+    this.antes = performance.now() / 1000;
+    if (this.avance > 0 && this.avance < this.final) {
+      this.fase = "leyendo"; // Estaba parado a medias: sigue por donde iba.
+    } else {
+      this.avance = this.segundos = this.pasado = 0;
+      this.fase = "cuenta";
+      this.empezo = this.antes;
+    }
+    this.latido = requestAnimationFrame(() => this.latir());
+    this.pintar();
+  }
+
+  parar() {
+    cancelAnimationFrame(this.latido);
+    if (!this.avance) this.segundos = 0;
+    this.fase = "parado";
+    this.pintar();
+  }
+
+  salir() {
+    if (this.fuera) return;
+    this.fuera = true;
+    cancelAnimationFrame(this.latido);
+    removeEventListener("keydown", this.teclas);
+    removeEventListener("resize", this.medir);
+    document.removeEventListener("fullscreenchange", this.pantalla);
+    this.luz?.release();
+    this.caja.hidden = true;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    this.alSalir();
+  }
+
+  // El movimiento, siempre con el tiempo real.
+  latir() {
+    const ahora = performance.now() / 1000;
+    if (this.fase === "cuenta") {
+      this.pasado = ahora - this.empezo;
+      this.segundos = Math.max(0, this.pasado - Teleprompter.GRABA);
+      if (this.pasado >= Teleprompter.AIRE) this.fase = "leyendo";
+    } else {
+      this.segundos += ahora - this.antes;
+      this.avance += (ahora - this.antes) * this.ritmo;
+      if (this.avance >= this.final) {
+        this.avance = this.final;
+        return this.parar();
+      }
+    }
+    this.antes = ahora;
+    this.pintar();
+    this.latido = requestAnimationFrame(() => this.latir());
+  }
+
+  pintar() {
+    if (!this.lineas) return;
+    this.rollo.style.transform = `translate3d(0, ${-Math.min(this.avance * this.paso, this.tope)}px, 0)`;
+    const contando = this.fase === "cuenta" && this.pasado < Teleprompter.SIN_CUENTA;
+    const anda = this.fase !== "parado";
+    this.caja.className = (contando ? "contando " : "") + (anda ? "anda " : "") + (anda && !contando ? "quieto" : "");
+
+    const cuenta = document.getElementById("cuenta");
+    const numero = contando ? String(Math.max(1, 3 - Math.floor(this.pasado))) : "";
+    if (cuenta.textContent !== numero) cuenta.textContent = numero;
+    // En el 1, un destello rojo y otra vez blanco.
+    const destello = this.pasado - Teleprompter.GRABA;
+    const rojo = contando && destello >= 0 ? 100 - 100 * Math.min(1, Math.max(0, (destello - .35) / .2)) : 0;
+    cuenta.style.color = `color-mix(in srgb, #ff3b30 ${rojo}%, #f5f6f7)`;
+
+    const caja = document.getElementById("reloj"), hora = reloj(this.segundos);
+    if (caja.lastElementChild.textContent !== hora) caja.lastElementChild.textContent = hora;
+    caja.className = !this.limite ? "" : Math.floor(this.segundos) > this.limite ? "pasado" : "bien";
+
+    const boton = document.getElementById("rapidez"), cual = ["", "lento", "rapido"][this.velocidad];
+    if (boton.className !== cual || !boton.firstChild) {
+      boton.className = cual;
+      const punta = cual === "rapido" ? "31.8 21.9" : "20.2 21.9";
+      boton.innerHTML = !cual ? "1×" : `<svg viewBox="0 0 52 52"><path d="M17.3 32.4a10.5 10.5 0 1 1 17.4 0M26 27.2 ${punta}"/><circle cx="26" cy="27.2" r="2.5" fill="currentColor" stroke="none"/></svg>`;
+    }
+  }
+}
