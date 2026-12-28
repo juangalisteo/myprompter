@@ -37,6 +37,7 @@
 - [Requisitos](#requisitos)
 - [Instalación](#instalación)
 - [Cómo se usa](#cómo-se-usa)
+- [MyPrompter para PC](#myprompter-para-pc)
 - [Cómo funciona por dentro](#cómo-funciona-por-dentro)
 - [Permisos y privacidad](#permisos-y-privacidad)
 - [Estructura del proyecto](#estructura-del-proyecto)
@@ -60,6 +61,8 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | **Tus guiones** | Dos pestañas, **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos, y desde ahí puedes editarlo o volver a grabarlo. |
 | **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. No sale en el vídeo. |
 | **Velocidad** | El texto sube a un ritmo constante, unas 150 palabras por minuto. Con el botón **1×** de la pantalla de grabar lo pones más lento (borde rojo, unas 112 palabras) o más rápido (borde verde, unas 169). Se recuerda para la próxima vez. |
+| **En horizontal** | Tumba el móvil en la pantalla de grabar y el guion se lee a pantalla completa, sin cámara ni grabación. De pie, vuelve la cámara. |
+| **Con el PC** | Un programa para Windows con el mismo teleprompter. Los guiones que guardas en el PC salen solos en el móvil, y un icono manda los vídeos al PC por wifi. |
 | **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
 | **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. Cuenta con la velocidad que tengas puesta. |
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
@@ -98,6 +101,17 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 > [!TIP]
 > No grabes la pantalla a la vez que usas MyPrompter: las dos aplicaciones piden el micrófono y una puede quedarse sin sonido.
 
+## MyPrompter para PC
+
+1. Descarga `MyPrompter-PC.zip` de **[Releases](../../releases)** y descomprímelo. Necesita Windows y [Python 3.13](https://www.python.org/downloads/), con *Add Python to PATH* marcado.
+2. Abre `02_CREAR_ACCESO_DIRECTO.cmd` para tener el icono en el escritorio.
+3. Guarda tus guiones en la carpeta `GUIONES`, cada uno en un archivo `.md`. La primera línea, con `#`, es el título; lo de debajo, el texto.
+4. El botón redondo abre el teleprompter a pantalla completa. La barra espaciadora lo pone en marcha y lo para, y Escape vuelve a la lista.
+
+**Unir el móvil** (solo la primera vez): con los dos en el mismo wifi, toca el icono de sincronizar del móvil y escribe el código que sale en la ventana del PC. Si Windows pregunta por la red, permite las redes privadas.
+
+Desde entonces los guiones llegan solos al abrir la app. El icono manda además los vídeos a la carpeta `VIDEOS`. No se borra nada en ninguno de los dos, y un guion eliminado en el móvil no vuelve a salir mientras no cambie en el PC.
+
 ## Cómo funciona por dentro
 
 | | |
@@ -115,8 +129,9 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 |---|---|
 | **Cámara y micrófono** | Grabar el vídeo |
 | **Almacenamiento** | Guardar en la galería. Solo se pide en Android 9 o anterior |
+| **Red** | Hablar con tu PC dentro del wifi |
 
-MyPrompter no usa internet ni pide cuenta: los guiones y los vídeos se quedan en el móvil. Tampoco entran en la copia de seguridad de Android, así que no pasan solos a un móvil nuevo. El icono de pegar solo lee el texto copiado cuando lo tocas.
+MyPrompter no pide cuenta ni manda nada a internet: los guiones y los vídeos se quedan en el móvil y, si los unes, en tu PC. La conexión pide una llave, pero no va cifrada: úsala en el wifi de casa y no en uno público. Tampoco entran en la copia de seguridad de Android, así que no pasan solos a un móvil nuevo. El icono de pegar solo lee el texto copiado cuando lo tocas.
 
 ## Estructura del proyecto
 
@@ -143,6 +158,7 @@ MYPROMPTER
 │       │   └── res/              Pantallas, colores, textos e iconos
 │       ├── test/                 Pruebas de los cálculos
 │       └── androidTest/          Pruebas en el móvil virtual
+├── pc/                           Programa para Windows (Python y Tkinter)
 ├── docs/                         Banner y capturas
 ├── firma/                        Firma de pruebas de la APK
 ├── README.md / README.es.md     Este documento (inglés / español)
@@ -198,10 +214,8 @@ Fondo oscuro y un solo color de señal, el rojo coral. Sigue la misma idea que m
 
 ## Próximamente
 
-- [ ] Grabación en horizontal, con el texto pegado al lado de la cámara (v2.0.0)
 - [ ] Tamaño de letra y pausa
 - [ ] Cámara trasera
-- [ ] Envío del vídeo al ordenador por wifi
 
 ## Autores
 

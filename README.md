@@ -40,6 +40,7 @@
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [How to use it](#how-to-use-it)
+- [MyPrompter for PC](#myprompter-for-pc)
 - [How it works inside](#how-it-works-inside)
 - [Permissions and privacy](#permissions-and-privacy)
 - [Project structure](#project-structure)
@@ -63,6 +64,8 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 | **Your scripts** | Two tabs, **Por grabar** (to record) and **Hechos** (done). Tap or swipe to switch. When you save a video, its script moves to Hechos, where you can edit it or record it again. |
 | **Text next to the camera** | 3 lines are shown at the top, near the lens, so your eyes stay on the camera and your face is not covered. They do not appear in the video. |
 | **Speed** | The text scrolls at a constant pace, about 150 words per minute. The **1×** button on the recording screen makes it slower (red border, about 112 words) or faster (green border, about 169). Your choice is remembered. |
+| **Horizontal** | Turn the phone sideways on the recording screen to read the script in full screen, with no camera and no recording. Upright, the camera is back. |
+| **With your PC** | A Windows program with the same teleprompter. Scripts you save on the PC show up on the phone, and an icon sends the videos to the PC over Wi-Fi. |
 | **Length** | 1, 2 or 5 minutes, any time you like (clock icon) or **Sin límite** (no limit). |
 | **Time warning** | While you write you can see how long the script lasts, and you are warned if it is over the chosen time. It takes the current speed into account. |
 | **Colour-coded timer** | The current length of the video, with a dot: green if you are on time, red if you have gone over and grey if there is no limit. |
@@ -101,6 +104,17 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 > [!TIP]
 > Do not record the screen while you use MyPrompter: both apps ask for the microphone and one of them may end up with no sound.
 
+## MyPrompter for PC
+
+1. Download `MyPrompter-PC.zip` from **[Releases](../../releases)** and unzip it. It needs Windows and [Python 3.13](https://www.python.org/downloads/), with *Add Python to PATH* ticked.
+2. Run `02_CREAR_ACCESO_DIRECTO.cmd` (create shortcut) to get the icon on your desktop.
+3. Save your scripts in the `GUIONES` folder, each one in a `.md` file. The first line, with `#`, is the title; the rest is the text.
+4. The round button opens the teleprompter in full screen. The space bar starts and stops it, and Escape goes back to the list.
+
+**Pairing the phone** (only once): with both on the same Wi-Fi, tap the sync icon on the phone and type the code shown in the PC window. If Windows asks about the network, allow private networks.
+
+From then on, scripts arrive when you open the app. The icon also sends the videos to the `VIDEOS` folder. Nothing is deleted on either side, and a script deleted on the phone does not come back unless it changes on the PC.
+
 ## How it works inside
 
 | | |
@@ -118,8 +132,9 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 |---|---|
 | **Camera and microphone** | Recording the video |
 | **Storage** | Saving to the gallery. Only requested on Android 9 or earlier |
+| **Network** | Talking to your PC over Wi-Fi |
 
-MyPrompter does not use the Internet or ask for an account: scripts and videos stay on your phone. They are not part of the Android backup either, so they do not move to a new phone on their own. The paste icon only reads the copied text when you tap it.
+MyPrompter does not ask for an account or send anything to the Internet: scripts and videos stay on your phone and, if you pair them, on your PC. The connection needs a key, but it is not encrypted: use it on your home Wi-Fi, not on a public one. They are not part of the Android backup either, so they do not move to a new phone on their own. The paste icon only reads the copied text when you tap it.
 
 ## Project structure
 
@@ -146,6 +161,7 @@ MYPROMPTER
 │       │   └── res/              Screens, colours, texts and icons
 │       ├── test/                 Calculation tests
 │       └── androidTest/          Tests on the virtual phone
+├── pc/                           Windows program (Python and Tkinter)
 ├── docs/                         Banners and screenshots
 ├── firma/                        Test signature for the APK
 ├── README.md / README.es.md     This document (English / Spanish)
@@ -201,10 +217,8 @@ Dark background and a single signal colour, coral red. It follows the same idea 
 
 ## Roadmap
 
-- [ ] Horizontal recording, with the text right beside the camera (v2.0.0)
 - [ ] Text size and pause
 - [ ] Rear camera
-- [ ] Sending the video to a computer over Wi-Fi
 
 ## Authors
 

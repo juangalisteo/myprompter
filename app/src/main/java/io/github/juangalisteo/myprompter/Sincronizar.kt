@@ -3,6 +3,7 @@ package io.github.juangalisteo.myprompter
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import java.io.IOException
 import java.util.concurrent.Executors
 
@@ -27,6 +28,7 @@ class Sincronizar private constructor(private val contexto: Context) {
 
     private var mirando = false
     private var ocupado = false
+    private var desde = 0L
 
     // --- Los guiones, solos ---
 
@@ -61,6 +63,7 @@ class Sincronizar private constructor(private val contexto: Context) {
     fun tocar(pedirCodigo: () -> Unit) {
         if (ocupado) return
         ocupado = true
+        desde = SystemClock.elapsedRealtime()
         poner(Estado.PASANDO)
         enOtroHilo {
             var final = Estado.APAGADO
@@ -71,7 +74,7 @@ class Sincronizar private constructor(private val contexto: Context) {
                     final = Estado.CONECTADO
                 } else if (pc.buscar(cualquiera = true)) {
                     // La primera vez, o si el programa del PC es nuevo.
-                    pantalla.post(pedirCodigo)
+                    pantalla.postDelayed(pedirCodigo, MINIMO_MS)
                 }
             } finally {
                 acabar(final)
@@ -83,6 +86,7 @@ class Sincronizar private constructor(private val contexto: Context) {
     fun unir(codigo: String, alFallar: () -> Unit) {
         if (ocupado) return
         ocupado = true
+        desde = SystemClock.elapsedRealtime()
         poner(Estado.PASANDO)
         enOtroHilo {
             var final = Estado.APAGADO
@@ -91,7 +95,7 @@ class Sincronizar private constructor(private val contexto: Context) {
                     traerGuiones()
                     final = Estado.CONECTADO
                 } else {
-                    pantalla.post(alFallar)
+                    pantalla.postDelayed(alFallar, MINIMO_MS)
                 }
             } finally {
                 acabar(final)
@@ -123,10 +127,12 @@ class Sincronizar private constructor(private val contexto: Context) {
     }
 
     private fun acabar(final: Estado) {
-        pantalla.post {
+        // Al menos un momento en rojo, para que se note que ha hecho algo.
+        val falta = MINIMO_MS - (SystemClock.elapsedRealtime() - desde)
+        pantalla.postDelayed({
             ocupado = false
             cambiar(final)
-        }
+        }, falta.coerceAtLeast(0))
     }
 
     private fun poner(nuevo: Estado) {
@@ -141,6 +147,7 @@ class Sincronizar private constructor(private val contexto: Context) {
 
     companion object {
         private const val CADA_MS = 8000L
+        private const val MINIMO_MS = 900L
 
         @Volatile
         private var unica: Sincronizar? = null
