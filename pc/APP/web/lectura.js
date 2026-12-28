@@ -103,7 +103,7 @@ class Teleprompter {
     this.caja.style.setProperty("--u", u + "px");
     const lienzo = document.createElement("canvas").getContext("2d");
     lienzo.font = `${letra}px Lectura`;
-    this.lineas = repartir(this.guion.texto, t => lienzo.measureText(t).width, innerWidth - 192 * u);
+    this.lineas = repartir(this.guion.texto, t => lienzo.measureText(t).width, innerWidth - 176 * u);
     this.paso = letra * 1.172 * 1.3;
     this.tope = (this.lineas.length - 1) * this.paso;
     // Las rojas se buscan en el texto entero, porque una frase ocupa varias líneas.

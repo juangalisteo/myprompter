@@ -34,10 +34,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:gravity="center_horizontal"
+                    android:gravity="start"
                     android:lineSpacingMultiplier="1.15"
                     android:paddingStart="36dp"
-                    android:paddingEnd="36dp"
+                    android:paddingEnd="16dp"
                     android:textColor="@color/texto"
                     android:textSize="30sp" />
             </ScrollView>
@@ -54,7 +54,8 @@
                 android:id="@+id/raya"
                 android:layout_width="244dp"
                 android:layout_height="12dp"
-                android:layout_gravity="top|center_horizontal"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="36dp"
                 android:background="@drawable/raya" />
 
             <!-- Marca de lectura: la línea que toca leer. -->
