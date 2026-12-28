@@ -5,8 +5,8 @@ LA PRIMERA VEZ
 1. Copia la carpeta MYPROMPTER completa donde quieras.
 2. Necesitas Python 3.13 (python.org), con "Add Python to PATH" marcado.
    Si ya usas VideoFetch o StreamFetch, lo tienes.
-3. Doble clic en 02_CREAR_ACCESO_DIRECTO.cmd: pone el icono en el escritorio.
-4. Abre MyPrompter. Si Windows pregunta por la red, marca "Redes privadas" y permite el
+3. Doble clic en 01_ABRIR.cmd. El icono sale solo en el escritorio.
+4. Si Windows pregunta por la red, marca "Redes privadas" y permite el
    acceso. Sin eso, el movil no encuentra el PC.
 
 LOS GUIONES

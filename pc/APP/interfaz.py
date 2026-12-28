@@ -3,6 +3,8 @@
 Proyecto:  MyPrompter (https://github.com/juangalisteo/myprompter)
 Copyright (C) 2026 Juan Bautista Galisteo Marqués y juanmacasado. Licencia GPL-3.0 o posterior.
 """
+import hashlib
+import subprocess
 import sys
 import threading
 import time
@@ -52,6 +54,21 @@ def preparar(raiz, ajustes, puerto=PUERTO):
     return ventana
 
 
+def poner_en_el_escritorio():
+    """El icono del escritorio se crea la primera vez, y se cambia solo si cambia el dibujo."""
+    if sys.platform != "win32":
+        return
+    try:
+        dibujo = hashlib.md5((APP / "myprompter.ico").read_bytes()).hexdigest()[:6]
+        if not (APP / f"icono_{dibujo}.ico").exists():
+            subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                            str(APP / "crear_acceso_directo.ps1")], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           creationflags=subprocess.CREATE_NO_WINDOW, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        pass  # Sin icono, el programa funciona igual.
+
+
 def principal():
     if ya_abierto():
         al_frente()
@@ -61,6 +78,7 @@ def principal():
         (APP / vieja).unlink(missing_ok=True)
     ventana = preparar(APP.parent, APP / "ajustes.json")
     threading.Thread(target=cuidar_icono, daemon=True).start()
+    threading.Thread(target=poner_en_el_escritorio, daemon=True).start()
     ventana.abrir()
     while not ventana.nadie():
         time.sleep(1)

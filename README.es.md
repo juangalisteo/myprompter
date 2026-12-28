@@ -110,7 +110,7 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 </p>
 
 1. Descarga `MyPrompter-PC.zip` de **[Releases](../../releases)** y descomprímelo. Necesita Windows y [Python 3.13](https://www.python.org/downloads/), con *Add Python to PATH* marcado.
-2. Abre `02_CREAR_ACCESO_DIRECTO.cmd` para tener el icono en el escritorio.
+2. Abre `01_ABRIR.cmd`: el icono sale solo en el escritorio.
 3. Pulsa **Guion nuevo** para escribir, arrastra un `.md` a la ventana o guárdalo en la carpeta `GUIONES`. El nombre del archivo es el título; dentro va solo el texto.
 4. Con los tres puntos de una tarjeta, o con el botón derecho, sale el menú: editar, copiar el texto o eliminar. Lo eliminado va a la papelera de Windows.
 5. El triángulo de cada guion abre el teleprompter a pantalla completa. La barra espaciadora lo pone en marcha y lo para, y Escape vuelve a la lista.

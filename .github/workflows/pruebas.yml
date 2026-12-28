@@ -29,9 +29,12 @@ jobs:
       - name: Crear el acceso directo
         shell: pwsh
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File pc/APP/crear_acceso_directo.ps1
+          # Basta con abrir el programa: el icono del escritorio lo pone él.
+          Start-Process pc\01_ABRIR.cmd
           $icono = Join-Path ([Environment]::GetFolderPath('Desktop')) 'MyPrompter.lnk'
+          foreach ($i in 1..40) { if (Test-Path $icono) { break }; Start-Sleep 1 }
           if (-not (Test-Path $icono)) { exit 1 }
+          Start-Sleep 3
           (New-Object -ComObject WScript.Shell).CreateShortcut($icono) | Format-List TargetPath, Arguments, IconLocation
           if ((Get-ChildItem pc/APP -Filter 'icono_*.ico').Count -ne 1) { exit 1 }
           Start-Process $icono

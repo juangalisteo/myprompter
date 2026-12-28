@@ -56,7 +56,6 @@ $ws = New-Object -ComObject WScript.Shell
 Write-Host ''
 foreach ($dir in $places) {
     $path = Join-Path $dir ($name + '.lnk')
-    if (Test-Path $path) { Remove-Item $path -Force }
     $lnk = $ws.CreateShortcut($path)
     if ($py) {
         $lnk.TargetPath = $py
