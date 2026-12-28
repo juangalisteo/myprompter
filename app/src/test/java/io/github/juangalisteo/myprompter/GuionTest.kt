@@ -41,7 +41,7 @@ class GuionTest {
         assertEquals(120, segundosLectura(300, Velocidad.NORMAL))
         assertEquals(30, segundosLectura(76, Velocidad.NORMAL))
         assertEquals(80, segundosLectura(150, Velocidad.LENTA))
-        assertEquals(50, segundosLectura(150, Velocidad.RAPIDA))
+        assertEquals(55, segundosLectura(150, Velocidad.RAPIDA))
     }
 
     @Test

@@ -6,7 +6,7 @@ import android.content.Context
 enum class Velocidad(val factor: Float, val icono: Int?, val nombre: Int) {
     NORMAL(1f, null, R.string.velocidad_normal),
     LENTA(0.75f, R.drawable.ic_lento, R.string.velocidad_lenta),
-    RAPIDA(1.25f, R.drawable.ic_rapido, R.string.velocidad_rapida);
+    RAPIDA(1.125f, R.drawable.ic_rapido, R.string.velocidad_rapida);
 
     fun siguiente(): Velocidad = values()[(ordinal + 1) % values().size]
 

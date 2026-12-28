@@ -180,13 +180,13 @@ class RecorridoTest {
             ver("velocidad").click()
             assertNotNull("No está la velocidad $paso",
                 movil.wait(Until.findObject(By.desc("Velocidad del texto: $paso")), 5000))
-            if (paso == "lenta") foto("11_velocidad_075")
+            if (paso == "lenta") foto("11_velocidad_lenta")
         }
-        foto("11_velocidad_125")
+        foto("11_velocidad_rapida")
         ver("boton").click()
         ver("cuenta")
         comprobarDestello()
-        comprobarRitmo(1.2f * 1.25f)
+        comprobarRitmo(1.2f * 1.125f)
         Thread.sleep(3000)
         foto("13_grabando")
         assertFalse("Velocidad debería estar escondida", movil.hasObject(By.res(app.packageName, "velocidad")))
@@ -219,7 +219,7 @@ class RecorridoTest {
         ver("titulo").click()
         ver("listo")
         hay(texto(R.string.volver_a_grabar))
-        assertTrue("El tiempo no usa la velocidad elegida", ver("ritmo").text.contains("Dura 45 s, más o menos"))
+        assertTrue("El tiempo no usa la velocidad elegida", ver("ritmo").text.contains("Dura 50 s, más o menos"))
         assertFalse("Sobra un botón", movil.hasObject(By.text(texto(R.string.devolver))))
         foto("16_editar_hecho")
         ver("volver").click()
@@ -300,7 +300,7 @@ class RecorridoTest {
         Thread.sleep(4000)
         val despues = lineas()
         val ritmo = (despues.second - antes.second) / ((despues.first - antes.first) / 1000f)
-        assertEquals("Líneas por segundo", esperado, ritmo, 0.1f)
+        assertEquals("Líneas por segundo", esperado, ritmo, 0.07f)
     }
 
     /** Al salir de la app, la revisión se calla; al volver, sigue ahí y se reproduce. */
