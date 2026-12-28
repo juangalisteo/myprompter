@@ -77,6 +77,7 @@
             android:paddingTop="16dp"
             android:paddingEnd="16dp"
             android:paddingBottom="16dp"
+            android:scrollbarStyle="outsideOverlay"
             android:scrollbars="vertical"
             android:textColor="@color/texto"
             android:textColorHint="@color/suave"
@@ -89,6 +90,22 @@
             android:layout_marginStart="13dp"
             android:layout_marginTop="19dp"
             android:background="@color/acento" />
+
+        <!-- Lo que dura, en la misma esquina que en las tarjetas. -->
+        <TextView
+            android:id="@+id/ritmo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="10dp"
+            android:background="@drawable/etiqueta_tiempo"
+            android:fontFamily="@font/geist"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:textColor="@android:color/white"
+            android:textSize="14sp" />
 
         <!-- Solo se ve con el recuadro vacío, para no tapar el texto. -->
         <ImageButton
@@ -103,17 +120,6 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_pegar" />
     </FrameLayout>
-
-    <TextView
-        android:id="@+id/ritmo"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="20dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="20dp"
-        android:fontFamily="@font/geist"
-        android:textColor="@color/suave"
-        android:textSize="13sp" />
 
     <LinearLayout
         android:layout_width="match_parent"

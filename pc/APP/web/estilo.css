@@ -86,11 +86,15 @@ em { font-style: normal; color: var(--acento); }
 .redondo:hover { background: var(--encima); }
 
 #editor { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--fondo); }
+#ed-volver { margin-right: auto; }
 #editor header { display: flex; align-items: center; gap: 10px; padding: 16px 20px; }
-#ed-dura { margin-right: auto; padding-left: 4px; color: var(--tenue); font-variant-numeric: tabular-nums; }
 .papel { flex: 1; display: flex; flex-direction: column; width: min(760px, 100% - 48px); margin: 0 auto; padding-top: 3vh; }
 #ed-titulo { font-size: 30px; font-weight: 600; letter-spacing: -.025em; user-select: text; }
-#ed-texto { flex: 1; margin-top: 18px; padding: 0 12px 40px 0; resize: none; font-size: 18px; line-height: 1.65; color: #d9d9de; user-select: text; }
+.escribir { position: relative; flex: 1; min-height: 0; margin: 18px 0 32px; overflow: hidden; border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--pelo); }
+.escribir::before { content: ""; position: absolute; left: 18px; top: 27px; width: 4px; height: 21px; background: var(--acento); }
+#ed-texto { display: block; width: 100%; height: 100%; padding: 22px 26px 40px 38px; resize: none; font: 18px/1.65 Lectura; color: #d9d9de; user-select: text; }
+#ed-dura { position: absolute; right: 14px; bottom: 14px; padding: 3px 10px; border-radius: 8px; background: rgb(0 0 0 / .85); color: #fff; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+#ed-dura:empty { display: none; }
 ::placeholder { color: #5f5f68; }
 
 dialog { margin: auto; border: 0; color: inherit; background: none; padding: 0; outline: 0; }

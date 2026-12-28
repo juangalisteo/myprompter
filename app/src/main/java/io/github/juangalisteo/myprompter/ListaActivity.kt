@@ -164,11 +164,12 @@ class ListaActivity : ComponentActivity() {
         pestana(HECHOS).text = "Hechos (${hechos.size})"
         marcarPestana(paginas.currentItem)
 
-        // En el botón «Vídeo» asoman los dos primeros guiones o, si faltan, el de ejemplo.
-        val textos = (pendientes + hechos).map { it.texto }.filter { it.isNotBlank() }
-        val ejemplo = BaseDatos.de(this).textoEjemplo()
-        findViewById<TextView>(R.id.hoja1).text = principio(textos.getOrElse(0) { ejemplo })
-        findViewById<TextView>(R.id.hoja2).text = principio(textos.getOrElse(1) { ejemplo })
+        // En el botón «Vídeo» asoman dos guiones, de los que llenan la hoja; si faltan, el de ejemplo.
+        val textos = (pendientes + hechos).map { it.texto }.filter { it.length > 90 } +
+            BaseDatos.de(this).textoEjemplo().split("\n\n").filter { it.length > 60 }
+        val asoman = textos.distinctBy { it.take(40) }
+        findViewById<TextView>(R.id.hoja1).text = principio(asoman[0])
+        findViewById<TextView>(R.id.hoja2).text = principio(asoman[1])
     }
 
     /** Cómo empieza un guion, con alguna palabra en rojo. */

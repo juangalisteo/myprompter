@@ -59,7 +59,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | | |
 |---|---|
 | **Tus guiones** | Dos pestañas, **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos, y desde ahí puedes editarlo o volver a grabarlo. |
-| **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. No sale en el vídeo. |
+| **Texto junto a la cámara** | Se ven 4 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. No sale en el vídeo. |
 | **Velocidad** | El texto sube a un ritmo constante, unas 150 palabras por minuto. Con el botón **1×** de la pantalla de grabar lo pones más lento (borde rojo, unas 112 palabras) o más rápido (borde verde, unas 169). Se recuerda para la próxima vez. |
 | **En horizontal** | Tumba el móvil en la pantalla de grabar y el guion se lee a pantalla completa, sin cámara ni grabación. De pie, vuelve la cámara. |
 | **Con el PC** | Un programa para Windows con el mismo teleprompter. Los guiones que guardas en el PC salen solos en el móvil, y un icono manda los vídeos al PC por wifi. |
@@ -91,7 +91,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 ## Cómo se usa
 
 1. **01 · Guion**: pulsa **Vídeo**, ponle un nombre y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
-2. **02 · Duración**: no hay que ponerla. Debajo del texto ves lo que dura, y se ajusta sola.
+2. **02 · Duración**: no hay que ponerla. En la esquina del texto ves lo que dura, y se ajusta sola.
 3. **03 · Grabar**: elige la velocidad con el botón de la izquierda y pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
 4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
 5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`, con el nombre del guion, la fecha y la hora.

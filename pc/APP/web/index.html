@@ -36,13 +36,15 @@
 <section id="editor" hidden>
   <header>
     <button class="redondo" id="ed-volver" title="Volver"><svg><use href="#i-volver"/></svg></button>
-    <span id="ed-dura"></span>
     <button class="boton suave" id="ed-guardar"><svg><use href="#i-guardar"/></svg>Guardar</button>
     <button class="boton" id="ed-leer"><svg><use href="#i-play"/></svg>Leer</button>
   </header>
   <div class="papel">
     <input id="ed-titulo" placeholder="Título" maxlength="120" autocomplete="off">
-    <textarea id="ed-texto" placeholder="Escribe o pega aquí el guion"></textarea>
+    <div class="escribir">
+      <textarea id="ed-texto" placeholder="Escribe o pega aquí el guion"></textarea>
+      <small id="ed-dura"></small>
+    </div>
   </div>
 </section>
 

@@ -62,7 +62,7 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 | | |
 |---|---|
 | **Your scripts** | Two tabs, **Por grabar** (to record) and **Hechos** (done). Tap or swipe to switch. When you save a video, its script moves to Hechos, where you can edit it or record it again. |
-| **Text next to the camera** | 3 lines are shown at the top, near the lens, so your eyes stay on the camera and your face is not covered. They do not appear in the video. |
+| **Text next to the camera** | 4 lines are shown at the top, near the lens, so your eyes stay on the camera and your face is not covered. They do not appear in the video. |
 | **Speed** | The text scrolls at a constant pace, about 150 words per minute. The **1×** button on the recording screen makes it slower (red border, about 112 words) or faster (green border, about 169). Your choice is remembered. |
 | **Horizontal** | Turn the phone sideways on the recording screen to read the script in full screen, with no camera and no recording. Upright, the camera is back. |
 | **With your PC** | A Windows program with the same teleprompter. Scripts you save on the PC show up on the phone, and an icon sends the videos to the PC over Wi-Fi. |
@@ -94,7 +94,7 @@ To update, install the new APK over the old one: your scripts are kept.
 ## How to use it
 
 1. **01 · Script**: press **Vídeo** (video), give it a name and write the text, or tap the paste icon if you have already copied it.
-2. **02 · Length**: nothing to set. Below the text you can see how long it lasts, and it adjusts itself.
+2. **02 · Length**: nothing to set. The corner of the text shows how long it lasts, and it adjusts itself.
 3. **03 · Record**: choose the speed with the button on the left and press the round button. After 3, 2, 1, read the line next to the red mark.
 4. Press the button again to stop. If you go over the time, the timer's dot turns red, but the recording does not stop on its own.
 5. **04 · Save**: watch the take and save it, or repeat it. Videos go to `Movies/MyPrompter`, named with the script name, date and time.

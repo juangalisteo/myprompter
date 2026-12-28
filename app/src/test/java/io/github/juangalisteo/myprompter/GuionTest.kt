@@ -89,10 +89,10 @@ class GuionTest {
     }
 
     @Test
-    fun resumenDelTiempo() {
-        assertEquals("", resumenTiempo("  "))
-        assertEquals("1 palabra · 0:01", resumenTiempo("Hola."))
-        assertEquals("150 palabras · 1:00", resumenTiempo("hola ".repeat(150)))
+    fun elTiempoSaleDelTexto() {
+        assertEquals(0, segundosGuion("  "))
+        assertEquals(1, segundosGuion("Hola."))
+        assertEquals(60, segundosGuion("hola ".repeat(150)))
         assertEquals(120, Guion(texto = "hola ".repeat(151)).segundos)
     }
 }

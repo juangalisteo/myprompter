@@ -155,7 +155,7 @@ class RecorridoTest {
 
         ver("titulo").click()
         ver("listo")
-        assertTrue("No sale lo que dura", ver("ritmo").text.contains(" · "))
+        assertEquals("Lo que dura", "1:00", ver("ritmo").text)
         foto("18_editor")
         ver("volver").click()
         ver("nuevo")
@@ -331,10 +331,10 @@ class RecorridoTest {
         hay(texto(R.string.codigo_pc), 15000)
         foto("30_codigo")
         ver("codigo").text = "000000"
-        hay(texto(R.string.aceptar).uppercase()).click()
+        hay(texto(R.string.aceptar)).click()
         hay(texto(R.string.codigo_mal), 10000)
         ver("codigo").text = "123456"
-        hay(texto(R.string.aceptar).uppercase()).click()
+        hay(texto(R.string.aceptar)).click()
 
         // Los guiones llegan solos.
         pcEsta("PC conectado", 15000)

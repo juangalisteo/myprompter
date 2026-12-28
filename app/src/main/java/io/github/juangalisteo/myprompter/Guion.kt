@@ -111,10 +111,3 @@ fun tiempoParaTexto(texto: String): Int {
 /** Lo que sube el texto para leer 150 palabras por minuto, sean largas o cortas las líneas. */
 fun lineasPorSegundo(lineas: Int, palabras: Int): Float =
     lineas * PALABRAS_POR_MINUTO / 60f / palabras
-
-/** Lo que se ve debajo del texto al escribirlo: «148 palabras · 1:00». */
-fun resumenTiempo(texto: String): String {
-    val palabras = contarPalabras(texto)
-    if (palabras == 0) return ""
-    return "$palabras ${if (palabras == 1) "palabra" else "palabras"} · ${textoReloj(segundosGuion(texto))}"
-}

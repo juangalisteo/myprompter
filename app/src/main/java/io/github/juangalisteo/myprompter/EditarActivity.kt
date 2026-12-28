@@ -172,7 +172,10 @@ class EditarActivity : ComponentActivity() {
 
     /** Lo que dura el texto, y los botones que dependen de él. */
     private fun refrescar() {
-        findViewById<TextView>(R.id.ritmo).text = resumenTiempo(texto.text.toString())
+        findViewById<TextView>(R.id.ritmo).apply {
+            text = textoReloj(segundosGuion(this@EditarActivity.texto.text.toString()))
+            visibility = if (this@EditarActivity.texto.text.isEmpty()) View.GONE else View.VISIBLE
+        }
         findViewById<View>(R.id.pegar).visibility =
             if (texto.text.isEmpty()) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.grabar)
