@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La bola roja del botón grande de grabar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="60dp"
+    android:height="60dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <group
+        android:name="bola"
+        android:pivotX="30"
+        android:pivotY="30">
+        <path
+            android:fillColor="@color/acento"
+            android:pathData="M3,30a27,27 0,1 0,54 0a27,27 0,1 0,-54 0" />
+    </group>
+</vector>

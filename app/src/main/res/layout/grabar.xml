@@ -77,10 +77,10 @@
                 <!-- Gris: aún no ha empezado. Verde: a tiempo. Rojo: ha llegado a su tiempo. -->
                 <View
                     android:id="@+id/punto"
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/punto" />
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bola_punto_late" />
 
                 <TextView
                     android:id="@+id/reloj"
@@ -136,6 +136,8 @@
                     android:layout_height="76dp"
                     android:layout_gravity="center"
                     android:background="@drawable/boton_grabar"
+                    android:padding="0dp"
+                    android:scaleType="center"
                     android:contentDescription="@string/grabar_descripcion" />
 
                 <!-- Cada toque cambia la velocidad del texto: normal, lenta y rápida. -->

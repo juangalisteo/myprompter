@@ -3,7 +3,6 @@ package io.github.juangalisteo.myprompter
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.drawable.Animatable
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -95,7 +94,7 @@ class ListaActivity : ComponentActivity() {
         )
         findViewById<View>(R.id.puntoPc).apply {
             backgroundTintList = ColorStateList.valueOf(color)
-            (background as? Animatable)?.start()
+            latir()
         }
         findViewById<TextView>(R.id.textoPc).apply {
             // El color del punto ya dice si está; en palabras, solo para quien usa el lector.
@@ -261,7 +260,7 @@ class ListaActivity : ComponentActivity() {
             }
             // El nombre lleva a editar; el botón redondo, directo a grabar.
             val grabar = fila.findViewById<ImageButton>(R.id.grabar)
-            (grabar.drawable as? Animatable)?.start()
+            grabar.latir()
             grabar.contentDescription =
                 getString(if (cual == HECHOS) R.string.volver_a_grabar else R.string.grabar)
             grabar.setOnClickListener { abrir(GrabarActivity::class.java, guion.id) }

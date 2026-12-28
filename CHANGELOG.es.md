@@ -20,7 +20,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 - Al grabar, el tiempo sale pequeño arriba a la derecha, junto a la cámara, y los botones quedan más arriba.
 - Botón de pausa al grabar, encima del de parar: para solo el texto y lo sigue por donde iba. El vídeo y el tiempo no se paran.
 - El teleprompter se puede mover por la pantalla al grabar: se activa antes, en la pantalla del guion, con el icono de las cuatro flechas.
-- La bola roja de cada guion y el punto del PC laten despacio.
+- Las bolas rojas y los puntos de color laten despacio.
 - Iconos en los botones de guardar y de repetir la toma.
 - Pantalla principal nueva, igual que la del PC: guiones en tarjetas, con el principio del texto y lo que duran.
 

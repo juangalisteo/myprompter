@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- El punto del PC: el color se lo pone la lista. -->
+<!-- El punto del PC y el del tiempo: el color se lo pone cada pantalla. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="10dp"
     android:height="10dp"

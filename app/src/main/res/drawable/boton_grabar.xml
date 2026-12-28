@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Solo el aro: la bola roja va aparte, porque late. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
             <solid android:color="#66000000" />
             <stroke android:width="4dp" android:color="@color/texto" />
         </shape>
-    </item>
-    <item android:bottom="11dp" android:left="11dp" android:right="11dp" android:top="11dp">
-        <shape android:shape="oval"><solid android:color="@color/acento" /></shape>
     </item>
 </layer-list>

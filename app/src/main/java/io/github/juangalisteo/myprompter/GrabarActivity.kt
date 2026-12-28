@@ -146,6 +146,8 @@ class GrabarActivity : ComponentActivity() {
         camara.scaleType = PreviewView.ScaleType.FIT_CENTER
         prepararTexto()
         pintarReloj(0)
+        punto.latir()
+        ponerBoton(parar = false)
 
         boton.isEnabled = false
         boton.setOnClickListener { pulsarBoton() }
@@ -586,7 +588,7 @@ class GrabarActivity : ComponentActivity() {
     }
 
     private fun ponerBoton(parar: Boolean) {
-        boton.setBackgroundResource(if (parar) R.drawable.boton_parar else R.drawable.boton_grabar)
+        boton.pintarMarcha(parar)
         boton.contentDescription =
             getString(if (parar) R.string.parar_descripcion else R.string.grabar_descripcion)
     }
