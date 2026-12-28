@@ -59,7 +59,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 |---|---|
 | **Tus guiones** | Dos pestañas, **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos, y desde ahí puedes editarlo o volver a grabarlo. |
 | **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. No sale en el vídeo. |
-| **Velocidad** | El texto sube a un ritmo constante, unas 150 palabras por minuto. Con el botón **1×** de la pantalla de grabar lo pones más lento: **0,75×** o **0,5×**. Se recuerda para la próxima vez. |
+| **Velocidad** | El texto sube a un ritmo constante, unas 150 palabras por minuto. Con el botón **1×** de la pantalla de grabar lo pones más lento, **0,75×**, o más rápido, **1,25×**. Se recuerda para la próxima vez. |
 | **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
 | **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. Cuenta con la velocidad que tengas puesta. |
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |

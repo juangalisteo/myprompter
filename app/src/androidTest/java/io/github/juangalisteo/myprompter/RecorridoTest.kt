@@ -176,16 +176,16 @@ class RecorridoTest {
         movil.wait(Until.findObject(By.res(app.packageName, "boton").enabled(true)), 20000)
         Thread.sleep(1500)
         foto("11_antes_de_grabar")
-        for (paso in listOf("0,75×", "0,5×", "1×", "0,75×", "0,5×")) {
+        for (paso in listOf("0,75×", "1,25×", "1×", "0,75×", "1,25×")) {
             ver("velocidad").click()
             hay(paso)
             if (paso == "0,75×") foto("11_velocidad_075")
         }
-        foto("11_velocidad_05")
+        foto("11_velocidad_125")
         ver("boton").click()
         ver("cuenta")
         comprobarDestello()
-        comprobarRitmo(1.2f * 0.5f)
+        comprobarRitmo(1.2f * 1.25f)
         Thread.sleep(3000)
         foto("13_grabando")
         assertFalse("Velocidad debería estar escondida", movil.hasObject(By.res(app.packageName, "velocidad")))
@@ -218,7 +218,7 @@ class RecorridoTest {
         ver("titulo").click()
         ver("listo")
         hay(texto(R.string.volver_a_grabar))
-        assertTrue("El tiempo no usa la velocidad elegida", ver("ritmo").text.contains("Dura 2 min, más o menos"))
+        assertTrue("El tiempo no usa la velocidad elegida", ver("ritmo").text.contains("Dura 45 s, más o menos"))
         assertFalse("Sobra un botón", movil.hasObject(By.text(texto(R.string.devolver))))
         foto("16_editar_hecho")
         ver("volver").click()

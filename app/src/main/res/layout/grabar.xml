@@ -110,7 +110,7 @@
                     android:background="@drawable/boton_grabar"
                     android:contentDescription="@string/grabar_descripcion" />
 
-                <!-- Cada toque cambia la velocidad del texto: 1×, 0,75× y 0,5×. -->
+                <!-- Cada toque cambia la velocidad del texto: 1×, 0,75× y 1,25×. -->
                 <TextView
                     android:id="@+id/velocidad"
                     android:layout_width="52dp"
