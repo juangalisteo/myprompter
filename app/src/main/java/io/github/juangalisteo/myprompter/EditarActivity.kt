@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
@@ -163,6 +164,10 @@ class EditarActivity : ComponentActivity() {
             }
         }
         cuadro.setOnFocusChangeListener { _, dentro -> if (!dentro) dejar() }
+        // Al soltar la tecla ya se está en el siguiente número: que no lo cierre.
+        cuadro.setOnKeyListener { _, tecla, evento ->
+            tecla == KeyEvent.KEYCODE_ENTER && evento.action == KeyEvent.ACTION_UP
+        }
         cuadro.setOnEditorActionListener { _, _, tecla ->
             // El mismo toque que pasa de los minutos a los segundos no cuenta también para estos.
             val cuando = tecla?.downTime ?: SystemClock.uptimeMillis()
