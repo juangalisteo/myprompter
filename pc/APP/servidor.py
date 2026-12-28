@@ -1,0 +1,282 @@
+"""MyPrompter para PC · la conexión con el móvil, dentro del wifi de casa.
+
+El móvil pregunta por UDP dónde está el PC y después habla con él por HTTP. La primera vez
+tiene que decir el código que sale en la ventana; a cambio recibe una llave que ya no caduca.
+El PC demuestra que es él firmando un reto con esa misma llave, así que el móvil no le manda
+nada a otro equipo que se haga pasar por este.
+Copyright (C) 2026 Juan Bautista Galisteo Marqués y juanmacasado. Licencia GPL-3.0 o posterior.
+"""
+import hashlib
+import hmac
+import json
+import re
+import secrets
+import socket
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote
+
+import guiones
+
+PUERTO = 47811
+FALLOS = 5
+CONECTADO = 25  # Segundos sin noticias del móvil hasta darlo por desconectado.
+
+
+class Ajustes:
+    """Lo que se recuerda: la llave, la velocidad y los vídeos que ya han llegado."""
+
+    def __init__(self, ruta):
+        self.ruta = Path(ruta)
+        self.cerrojo = threading.RLock()
+        try:
+            self.datos = json.loads(self.ruta.read_text("utf-8"))
+        except (OSError, ValueError):
+            self.datos = {}
+        if not self.datos.get("llave"):
+            self.poner("llave", secrets.token_hex(32))
+
+    def leer(self, clave, defecto=None):
+        with self.cerrojo:
+            return self.datos.get(clave, defecto)
+
+    def poner(self, clave, valor):
+        with self.cerrojo:
+            self.datos[clave] = valor
+            nuevo = self.ruta.with_suffix(".nuevo")
+            nuevo.write_text(json.dumps(self.datos, ensure_ascii=False, indent=1), "utf-8")
+            nuevo.replace(self.ruta)
+
+
+class Conexion:
+    def __init__(self, raiz, ajustes, puerto=PUERTO, al_llamar=lambda: None):
+        self.carpeta_guiones = Path(raiz) / "GUIONES"
+        self.carpeta_videos = Path(raiz) / "VIDEOS"
+        for carpeta in (self.carpeta_guiones, self.carpeta_videos):
+            carpeta.mkdir(parents=True, exist_ok=True)
+        self.ajustes = ajustes
+        self.puerto = puerto
+        self.al_llamar = al_llamar
+        self.codigo = None
+        self.fallos = 0
+        self.ultima = 0.0
+        self.cerrojo = threading.Lock()
+        self.web = self.udp = None
+
+    # --- Estado, para la ventana ---
+
+    @property
+    def emparejado(self):
+        return bool(self.ajustes.leer("emparejado"))
+
+    @property
+    def conectado(self):
+        return time.monotonic() - self.ultima < CONECTADO if self.ultima else False
+
+    def ensenar_codigo(self):
+        """El código solo vale mientras está en pantalla."""
+        self.fallos = 0
+        self.codigo = f"{secrets.randbelow(1_000_000):06d}"
+        return self.codigo
+
+    def quitar_codigo(self):
+        self.codigo = None
+
+    # --- Marcha ---
+
+    def arrancar(self):
+        conexion = self
+
+        class Servidor(ThreadingHTTPServer):
+            daemon_threads = True
+            # En Windows, esta opción dejaría que dos programas usaran el mismo puerto.
+            allow_reuse_address = sys.platform != "win32"
+
+            def handle_error(self, peticion, direccion):
+                pass  # El móvil se ha ido a medias: no es un fallo del programa.
+
+        class Respuesta(Peticion):
+            pass
+
+        Respuesta.conexion = conexion
+        self.web = Servidor(("", self.puerto), Respuesta)
+        self.puerto = self.web.server_address[1]
+        threading.Thread(target=self.web.serve_forever, daemon=True).start()
+        self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.udp.bind(("", self.puerto))
+        threading.Thread(target=self._escuchar, daemon=True).start()
+
+    def parar(self):
+        if self.udp:
+            self.udp.close()
+        if self.web:
+            self.web.shutdown()
+            self.web.server_close()
+
+    def _escuchar(self):
+        """Contesta al móvil que pregunta dónde está el PC."""
+        while True:
+            try:
+                datos, quien = self.udp.recvfrom(1024)
+            except ConnectionResetError:
+                continue  # Windows avisa así de que el que preguntaba ya no está.
+            except OSError:
+                return
+            try:
+                pregunta = json.loads(datos)
+                reto = pregunta["reto"] if pregunta["app"] == "MyPrompter" else None
+            except (ValueError, KeyError, TypeError):
+                continue
+            if not isinstance(reto, str) or not 16 <= len(reto) <= 128:
+                continue
+            respuesta = dict(app="MyPrompter", puerto=self.puerto, prueba=self.firmar(reto))
+            try:
+                self.udp.sendto(json.dumps(respuesta).encode(), quien)
+            except OSError:
+                pass
+
+    def firmar(self, reto):
+        return hmac.new(self.ajustes.leer("llave").encode(), reto.encode(), hashlib.sha256).hexdigest()
+
+    def emparejar(self, codigo):
+        with self.cerrojo:
+            if not self.codigo:
+                return None
+            if hmac.compare_digest(self.codigo.encode(), codigo.encode()):
+                self.codigo = None
+                self.ajustes.poner("emparejado", True)
+                self.ultima = time.monotonic()
+                return self.ajustes.leer("llave")
+            self.fallos += 1
+            if self.fallos >= FALLOS:
+                self.ensenar_codigo()  # Demasiados intentos: ese código ya no vale.
+            return None
+
+    # --- Vídeos ---
+
+    def videos(self):
+        """Los que ya han llegado, aunque después se hayan movido a otra carpeta."""
+        hay = {ruta.name for ruta in self.carpeta_videos.glob("*") if ruta.suffix.lower() == ".mp4"}
+        return sorted(hay | set(self.ajustes.leer("videos", [])))
+
+    def recibir(self, nombre, entrada, bytes_):
+        destino = self.carpeta_videos / nombre
+        medias = self.carpeta_videos / f"{nombre}.{secrets.token_hex(4)}.part"
+        try:
+            with medias.open("wb") as salida:
+                faltan = bytes_
+                while faltan:
+                    trozo = entrada.read(min(1 << 18, faltan))
+                    if not trozo:
+                        raise ConnectionError("El vídeo ha llegado a medias")
+                    salida.write(trozo)
+                    faltan -= len(trozo)
+                    self.ultima = time.monotonic()
+            with self.cerrojo:
+                if not destino.exists():
+                    medias.replace(destino)
+                self.ajustes.poner("videos", sorted({*self.ajustes.leer("videos", []), nombre}))
+        finally:
+            medias.unlink(missing_ok=True)
+
+    def limpiar(self):
+        """Quita lo que se quedó a medias la última vez."""
+        for resto in self.carpeta_videos.glob("*.mp4.*.part"):
+            try:
+                resto.unlink()
+            except OSError:
+                pass
+
+
+NOMBRE = re.compile(r"[^\\/:*?\"<>|\x00-\x1f]{1,120}\.mp4")
+
+
+class Peticion(BaseHTTPRequestHandler):
+    conexion = None
+    protocol_version = "HTTP/1.1"
+    timeout = 30
+
+    def log_message(self, *_):
+        pass
+
+    def responder(self, codigo, datos=None):
+        cuerpo = json.dumps(datos if datos is not None else {}, ensure_ascii=False).encode()
+        self.send_response(codigo)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(cuerpo)))
+        if codigo >= 400:
+            self.send_header("Connection", "close")
+            self.close_connection = True
+        self.end_headers()
+        self.wfile.write(cuerpo)
+
+    def permitido(self):
+        dada = self.headers.get("Authorization", "")
+        buena = "Bearer " + self.conexion.ajustes.leer("llave")
+        if self.conexion.emparejado and hmac.compare_digest(dada.encode(), buena.encode()):
+            self.conexion.ultima = time.monotonic()
+            return True
+        self.responder(401)
+        return False
+
+    def largo(self, maximo):
+        try:
+            valor = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            valor = -1
+        if 0 <= valor <= maximo:
+            return valor
+        self.responder(400)
+        return None
+
+    def do_GET(self):
+        if not self.permitido():
+            return
+        if self.path == "/guiones":
+            lista = guiones.listar(self.conexion.carpeta_guiones)
+            campos = ("archivo", "titulo", "texto", "huella")
+            self.responder(200, [{c: g[c] for c in campos} for g in lista if g["texto"]])
+        elif self.path == "/videos":
+            self.responder(200, self.conexion.videos())
+        else:
+            self.responder(404)
+
+    def do_POST(self):
+        largo = self.largo(200)
+        if largo is None:
+            return
+        cuerpo = self.rfile.read(largo)
+        if self.path == "/mostrar" and self.client_address[0] == "127.0.0.1":
+            self.conexion.al_llamar()
+            self.responder(200)
+        elif self.path == "/emparejar":
+            try:
+                codigo = str(json.loads(cuerpo)["codigo"])
+            except (ValueError, KeyError, TypeError):
+                return self.responder(400)
+            llave = self.conexion.emparejar(codigo)
+            self.responder(200, dict(llave=llave)) if llave else self.responder(403)
+        else:
+            self.responder(404)
+
+    def do_PUT(self):
+        if not self.permitido():
+            return
+        nombre = unquote(self.path.removeprefix("/videos/"))
+        if not self.path.startswith("/videos/") or not NOMBRE.fullmatch(nombre) or nombre.startswith("."):
+            return self.responder(400)
+        largo = self.largo(64 << 30)
+        if largo is None:
+            return
+        if nombre in self.conexion.videos():
+            self.close_connection = True
+            return self.responder(200)
+        try:
+            self.conexion.recibir(nombre, self.rfile, largo)
+        except OSError:
+            self.close_connection = True
+            return self.responder(500)
+        self.responder(200)

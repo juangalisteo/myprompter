@@ -1,0 +1,146 @@
+"""Pruebas del programa del PC. Se pasan con: python pc/pruebas/test_pc.py"""
+import http.client
+import json
+import socket
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from urllib.parse import quote
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "APP"))
+import guiones
+import servidor
+from servidor import Ajustes, Conexion
+
+
+class Guiones(unittest.TestCase):
+    def test_titulo_y_texto(self):
+        self.assertEqual(guiones.separar("# ¿Qué ha dicho?\n\nHola.\nAdiós.", "x"), ("¿Qué ha dicho?", "Hola.\nAdiós."))
+        self.assertEqual(guiones.separar("Hola.", "One Piece"), ("One Piece", "Hola."))
+        self.assertEqual(guiones.separar("#Pegado\r\nHola.", "x"), ("Pegado", "Hola."))
+        self.assertEqual(guiones.separar("# #MyPrompter\n\nHola.", "x"), ("#MyPrompter", "Hola."))
+        self.assertEqual(guiones.separar("## Apartado\nHola.", "x"), ("x", "Apartado\nHola."))
+
+    def test_marcas_fuera(self):
+        casos = {
+            "**Negrita** y *cursiva* y _otra_": "Negrita y cursiva y otra",
+            "- Uno\n- Dos": "Uno\nDos",
+            "> Cita": "Cita",
+            "[Mi web](https://x.es)": "Mi web",
+            "Uno\n\n---\n\nDos": "Uno\n\nDos",
+            "mi_archivo_nuevo y 2 * 3 * 4": "mi_archivo_nuevo y 2 * 3 * 4",
+            "5 - 3 = 2": "5 - 3 = 2",
+            "¿Sí? ¡No! #hashtag @yo": "¿Sí? ¡No! #hashtag @yo",
+            "1. Primero": "1. Primero",
+        }
+        for antes, despues in casos.items():
+            self.assertEqual(guiones.limpiar(antes), despues)
+
+    def test_carpeta(self):
+        with tempfile.TemporaryDirectory() as sitio:
+            sitio = Path(sitio)
+            (sitio / "a.md").write_bytes("# Ñu\nAño".encode("cp1252"))
+            (sitio / "b.MD").write_bytes(b"\xef\xbb\xbf# Be\nTexto")
+            (sitio / "c.txt").write_text("No es un guion")
+            self.assertEqual({g["titulo"] for g in guiones.listar(sitio)}, {"Ñu", "Be"})
+
+    def test_tiempos(self):
+        self.assertEqual([guiones.limite("hola " * n) for n in (150, 151, 750, 751)], [60, 120, 300, 0])
+        self.assertEqual(guiones.lineas_por_segundo(60, 150), 1)
+        self.assertEqual(guiones.texto_reloj(75.9), "1:15")
+
+
+class ConElMovil(unittest.TestCase):
+    def setUp(self):
+        self.sitio = tempfile.TemporaryDirectory()
+        self.raiz = Path(self.sitio.name)
+        self.pc = Conexion(self.raiz, Ajustes(self.raiz / "ajustes.json"), puerto=0)
+        self.pc.arrancar()
+
+    def tearDown(self):
+        self.pc.parar()
+        self.sitio.cleanup()
+
+    def pedir(self, forma, ruta, cuerpo=None, llave=None, cabeceras=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.pc.puerto, timeout=5)
+        cabeceras = dict(cabeceras or {})
+        if llave:
+            cabeceras["Authorization"] = "Bearer " + llave
+        c.request(forma, ruta, cuerpo, cabeceras)
+        r = c.getresponse()
+        datos = json.loads(r.read())
+        c.close()
+        return r.status, datos
+
+    def unir(self):
+        return self.pedir("POST", "/emparejar", json.dumps(dict(codigo=self.pc.ensenar_codigo())))[1]["llave"]
+
+    def test_firma_igual_que_en_el_movil(self):
+        self.pc.ajustes.poner("llave", "llave de prueba")
+        self.assertEqual(self.pc.firmar("reto de prueba"), "1765a82a976240f2d58397aaf57bb6d18b38c27b2a7c0d3604a197feb5fd1989")
+
+    def test_contesta_a_quien_pregunta(self):
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.settimeout(3)
+        s.sendto(b"basura", ("127.0.0.1", self.pc.puerto))
+        s.sendto(json.dumps(dict(app="MyPrompter", reto="a" * 32)).encode(), ("127.0.0.1", self.pc.puerto))
+        datos = json.loads(s.recv(1024))
+        s.close()
+        self.assertEqual(datos["puerto"], self.pc.puerto)
+        self.assertEqual(datos["prueba"], self.pc.firmar("a" * 32))
+
+    def test_sin_codigo_no_se_entra(self):
+        for ruta in ("/guiones", "/videos"):
+            self.assertEqual(self.pedir("GET", ruta)[0], 401)
+        self.assertEqual(self.pedir("POST", "/emparejar", json.dumps(dict(codigo="000000")))[0], 403)
+        # Ni con la llave buena, si nadie ha dicho todavía el código.
+        self.assertEqual(self.pedir("GET", "/guiones", llave=self.pc.ajustes.leer("llave"))[0], 401)
+
+    def test_a_los_cinco_fallos_cambia_el_codigo(self):
+        codigo = self.pc.ensenar_codigo()
+        malo = "000000" if codigo != "000000" else "111111"
+        for _ in range(servidor.FALLOS):
+            self.assertEqual(self.pedir("POST", "/emparejar", json.dumps(dict(codigo=malo)))[0], 403)
+        self.assertNotEqual(self.pc.codigo, codigo)
+
+    def test_guiones(self):
+        llave = self.unir()
+        (self.raiz / "GUIONES" / "uno.md").write_text("# Uno\nHola ñ", "utf-8")
+        (self.raiz / "GUIONES" / "vacio.md").write_text("# Vacío", "utf-8")
+        codigo, lista = self.pedir("GET", "/guiones", llave=llave)
+        self.assertEqual([(g["archivo"], g["titulo"], g["texto"]) for g in lista], [("uno.md", "Uno", "Hola ñ")])
+        self.assertTrue(self.pc.conectado)
+
+    def test_videos(self):
+        llave = self.unir()
+        nombre, datos = "¿Qué_ha_20261228.mp4".replace("¿", ""), bytes(range(256)) * 5000
+        ruta = "/videos/" + quote(nombre)
+        self.assertEqual(self.pedir("PUT", ruta, datos, llave)[0], 200)
+        guardado = self.raiz / "VIDEOS" / nombre
+        self.assertEqual(guardado.read_bytes(), datos)
+        # Si se mueve a otra carpeta, no se vuelve a pedir.
+        guardado.unlink()
+        self.assertEqual(self.pedir("GET", "/videos", llave=llave)[1], [nombre])
+
+    def test_video_a_medias(self):
+        llave = self.unir()
+        s = socket.create_connection(("127.0.0.1", self.pc.puerto))
+        s.sendall(f"PUT /videos/a.mp4 HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {llave}\r\n"
+                  "Content-Length: 1000\r\n\r\nabc".encode())
+        time.sleep(.3)
+        s.close()
+        time.sleep(.5)
+        self.assertEqual(list((self.raiz / "VIDEOS").iterdir()), [])
+        self.assertEqual(self.pedir("GET", "/videos", llave=llave)[1], [])
+
+    def test_no_se_sale_de_la_carpeta(self):
+        llave = self.unir()
+        for malo in ("..%2Fa.mp4", "..%5Ca.mp4", "C%3Aa.mp4", "a.exe", ".mp4", "%00.mp4"):
+            self.assertEqual(self.pedir("PUT", "/videos/" + malo, b"x", llave)[0], 400, malo)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

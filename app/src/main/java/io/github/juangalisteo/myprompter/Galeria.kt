@@ -1,8 +1,10 @@
 package io.github.juangalisteo.myprompter
 
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -11,6 +13,9 @@ import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+/** Un vídeo ya guardado en la galería. */
+data class Video(val nombre: String, val bytes: Long, val sitio: Uri)
 
 /** Copia la toma buena a la galería, en la carpeta Movies/MyPrompter. */
 object Galeria {
@@ -24,6 +29,42 @@ object Galeria {
         } else {
             guardarAntiguo(context, toma, nombre)
         }
+    }
+
+    /** Los vídeos que ha guardado la app, del más antiguo al más nuevo. */
+    fun videos(context: Context): List<Video> {
+        val moderno = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        val coleccion = if (moderno) {
+            MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        } else {
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        }
+        @Suppress("DEPRECATION")
+        val donde = if (moderno) MediaStore.MediaColumns.RELATIVE_PATH else MediaStore.MediaColumns.DATA
+        val lista = mutableListOf<Video>()
+        context.contentResolver.query(
+            coleccion,
+            arrayOf(
+                MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME,
+                MediaStore.MediaColumns.SIZE,
+            ),
+            "$donde LIKE ?",
+            arrayOf("%${Environment.DIRECTORY_MOVIES}/$CARPETA/%"),
+            "${MediaStore.MediaColumns._ID} ASC"
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val nombre = c.getString(1) ?: continue
+                val sitio = ContentUris.withAppendedId(coleccion, c.getLong(0))
+                // El tamaño de verdad: el de la ficha puede no estar al día.
+                val bytes = try {
+                    context.contentResolver.openFileDescriptor(sitio, "r")?.use { it.statSize }
+                } catch (e: IOException) {
+                    null
+                } ?: continue
+                if (bytes > 0) lista += Video(nombre, bytes, sitio)
+            }
+        }
+        return lista
     }
 
     private fun nombreArchivo(titulo: String): String {

@@ -1,5 +1,7 @@
 package io.github.juangalisteo.myprompter
 
+import android.animation.ArgbEvaluator
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -21,8 +23,15 @@ import androidx.activity.OnBackPressedCallback
 class LeerActivity : ComponentActivity() {
 
     private companion object {
-        /** Lo que tarda en subir el texto la primera vez, para colocarse. */
-        const val AIRE_MS = 1500L
+        // Los mismos tiempos que al grabar, contados desde que sale el 3.
+        /** El 1 da el destello rojo y arranca el reloj. */
+        const val DESTELLO_MS = 2333L
+
+        /** Se va el 1. */
+        const val FIN_CUENTA_MS = 3000L
+
+        /** Empieza a subir el texto. */
+        const val TEXTO_MS = 3833L
     }
 
     private val texto by lazy { findViewById<TextView>(R.id.guion) }
@@ -31,24 +40,39 @@ class LeerActivity : ComponentActivity() {
     private val botonVelocidad by lazy { findViewById<TextView>(R.id.velocidad) }
     private val volver by lazy { findViewById<View>(R.id.volver) }
 
+    private val cuenta by lazy { findViewById<TextView>(R.id.cuenta) }
+    private val reloj by lazy { findViewById<TextView>(R.id.reloj) }
+    private val punto by lazy { findViewById<View>(R.id.punto) }
+
     private val espera = Handler(Looper.getMainLooper())
     private lateinit var giro: Giro
     private var velocidad = Velocidad.NORMAL
     private var palabras = 1
-    private var leyendo = false
+    private enum class Fase { PARADO, CUENTA, LEYENDO }
+
+    private lateinit var guion: Guion
+    private var fase = Fase.PARADO
 
     /** Lo que ha subido el texto, en píxeles, y el momento del último fotograma. */
     private var avance = 0f
     private var anterior = 0L
+
+    /** Cuándo ha empezado la cuenta atrás, y lo que marca el reloj. */
+    private var inicioCuenta = 0L
+    private var relojMs = 0L
+
+    /** Lo que se ve ahora: en marcha y contando. Los botones solo se repintan si cambia. */
+    private var aspecto: Pair<Boolean, Boolean>? = null
     private var sitioRaya = 0f
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val guion = BaseDatos.de(this).buscar(intent.getLongExtra("id", 0))
-        if (guion == null) {
+        val encontrado = BaseDatos.de(this).buscar(intent.getLongExtra("id", 0))
+        if (encontrado == null) {
             finish()
             return
         }
+        guion = encontrado
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes = window.attributes.apply {
@@ -73,7 +97,7 @@ class LeerActivity : ComponentActivity() {
             Velocidad.guardar(this, velocidad)
             velocidad.pintar(botonVelocidad)
         }
-        boton.setOnClickListener { if (leyendo) parar() else empezar() }
+        boton.setOnClickListener { if (fase == Fase.PARADO) empezar() else parar() }
         volver.setOnClickListener { salir() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = salir()
@@ -91,6 +115,7 @@ class LeerActivity : ComponentActivity() {
             margenes
         }
         texto.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> colocar() }
+        pintar()
         giro = Giro(this) { tumbado -> alGirar(tumbado) }
     }
 
@@ -126,7 +151,7 @@ class LeerActivity : ComponentActivity() {
 
     /** De pie se vuelve a la cámara, salvo que se esté leyendo. */
     private fun alGirar(tumbado: Boolean) {
-        if (tumbado || leyendo) return
+        if (tumbado || fase != Fase.PARADO) return
         finish()
         @Suppress("DEPRECATION")
         overridePendingTransition(0, 0)
@@ -141,30 +166,45 @@ class LeerActivity : ComponentActivity() {
     // --- Lectura ---
 
     private fun empezar() {
-        // Si ya había terminado, se empieza otra vez desde el principio.
-        if (avance >= tope()) mover(0f)
-        leyendo = true
-        pintarBotones()
-        espera.postDelayed({
-            anterior = SystemClock.elapsedRealtime()
-            Choreographer.getInstance().postFrameCallback(fotograma)
-        }, if (avance == 0f) AIRE_MS else 0L)
+        anterior = SystemClock.elapsedRealtime()
+        if (avance > 0f && avance < tope() + texto.lineHeight) {
+            // Estaba parado a medias: sigue por donde iba, sin repetir la cuenta.
+            fase = Fase.LEYENDO
+        } else {
+            avance = 0f
+            relojMs = 0L
+            fase = Fase.CUENTA
+            inicioCuenta = anterior
+        }
+        pintar()
+        Choreographer.getInstance().postFrameCallback(fotograma)
     }
 
     private fun parar() {
-        leyendo = false
-        espera.removeCallbacksAndMessages(null)
         Choreographer.getInstance().removeFrameCallback(fotograma)
-        pintarBotones()
+        if (avance == 0f) relojMs = 0L
+        fase = Fase.PARADO
+        pintar()
     }
 
     private val fotograma = object : Choreographer.FrameCallback {
         override fun doFrame(ahora: Long) {
             val ahoraMs = SystemClock.elapsedRealtime()
-            val lineas = lineasPorSegundo(texto.lineCount, palabras) * velocidad.factor
-            mover(avance + (ahoraMs - anterior) / 1000f * lineas * texto.lineHeight)
+            val paso = ahoraMs - anterior
             anterior = ahoraMs
-            if (avance >= tope()) parar() else Choreographer.getInstance().postFrameCallback(this)
+            if (fase == Fase.CUENTA) {
+                val pasado = ahoraMs - inicioCuenta
+                relojMs = (pasado - DESTELLO_MS).coerceAtLeast(0)
+                if (pasado >= TEXTO_MS) fase = Fase.LEYENDO
+            } else {
+                val lineas = lineasPorSegundo(texto.lineCount, palabras) * velocidad.factor
+                relojMs += paso
+                avance += paso / 1000f * lineas * texto.lineHeight
+                // Un renglón más, para que dé tiempo a leer el último.
+                if (avance >= tope() + texto.lineHeight) return parar()
+            }
+            pintar()
+            Choreographer.getInstance().postFrameCallback(this)
         }
     }
 
@@ -174,20 +214,54 @@ class LeerActivity : ComponentActivity() {
         return lineas.getLineTop(lineas.lineCount - 1).toFloat()
     }
 
-    private fun mover(cuanto: Float) {
-        avance = cuanto.coerceIn(0f, tope())
-        texto.translationY = -avance
-        raya.translationY = sitioRaya - avance
+    private fun mover() {
+        val subido = avance.coerceIn(0f, tope())
+        texto.translationY = -subido
+        raya.translationY = sitioRaya - subido
     }
 
-    /** Mientras se lee, solo queda el botón de parar. */
-    private fun pintarBotones() {
-        boton.setBackgroundResource(if (leyendo) R.drawable.boton_parar else R.drawable.boton_grabar)
+    private fun pintar() {
+        mover()
+        val pasado = SystemClock.elapsedRealtime() - inicioCuenta
+        val contando = fase == Fase.CUENTA && pasado < FIN_CUENTA_MS
+        cuenta.visibility = if (contando) View.VISIBLE else View.GONE
+        if (contando) {
+            val numero = if (pasado < 1000) "3" else if (pasado < 2000) "2" else "1"
+            if (cuenta.text.toString() != numero) cuenta.text = numero
+            cuenta.setTextColor(colorCuenta(pasado))
+        }
+        pintarReloj((relojMs / 1000).toInt())
+
+        val enMarcha = fase != Fase.PARADO
+        val nuevo = enMarcha to contando
+        if (aspecto == nuevo) return
+        aspecto = nuevo
+        // El texto se atenúa para que se vea bien el número.
+        texto.alpha = if (contando) .35f else 1f
+
+        boton.setBackgroundResource(if (enMarcha) R.drawable.boton_parar else R.drawable.boton_grabar)
         boton.contentDescription =
-            getString(if (leyendo) R.string.parar_texto else R.string.empezar_texto)
-        val otros = if (leyendo) View.INVISIBLE else View.VISIBLE
+            getString(if (enMarcha) R.string.parar_texto else R.string.empezar_texto)
+        // Mientras se lee, solo queda el botón de parar.
+        val otros = if (enMarcha && !contando) View.INVISIBLE else View.VISIBLE
         volver.visibility = otros
         botonVelocidad.visibility = otros
+        botonVelocidad.isEnabled = !enMarcha
+    }
+
+    /** Un destello rojo cuando arranca el reloj, y otra vez blanco. */
+    private fun colorCuenta(pasado: Long): Int {
+        val blanco = getColor(R.color.texto)
+        if (pasado < DESTELLO_MS) return blanco
+        val vuelta = ((pasado - DESTELLO_MS - 350) / 200f).coerceIn(0f, 1f)
+        return ArgbEvaluator().evaluate(vuelta, getColor(R.color.tiempo_pasado), blanco) as Int
+    }
+
+    private fun pintarReloj(segundos: Int) {
+        val nuevo = textoReloj(segundos)
+        if (reloj.text.toString() == nuevo) return
+        reloj.text = nuevo
+        punto.backgroundTintList = ColorStateList.valueOf(getColor(colorTiempo(guion, segundos)))
     }
 
     /** La marca, a la altura de la primera línea; la raya, debajo de la última. */
@@ -205,6 +279,6 @@ class LeerActivity : ComponentActivity() {
         }
         val base = lineas.getLineBaseline(lineas.lineCount - 1) + texto.paint.descent()
         sitioRaya = texto.paddingTop + base + 19 * densidad
-        mover(avance)
+        mover()
     }
 }

@@ -527,12 +527,7 @@ class GrabarActivity : ComponentActivity() {
         val nuevo = textoReloj(segundos)
         if (reloj.text.toString() == nuevo) return
         reloj.text = nuevo
-        val color = when {
-            guion.segundos == SIN_LIMITE -> R.color.tiempo_libre
-            segundos > guion.segundos -> R.color.tiempo_pasado
-            else -> R.color.tiempo_bien
-        }
-        punto.backgroundTintList = ColorStateList.valueOf(getColor(color))
+        punto.backgroundTintList = ColorStateList.valueOf(getColor(colorTiempo(guion, segundos)))
     }
 
     private fun ponerBoton(parar: Boolean) {

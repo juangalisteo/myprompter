@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper
 
 /** Guarda los guiones en una base de datos SQLite dentro del móvil. */
 class BaseDatos private constructor(private val context: Context) :
-    SQLiteOpenHelper(context, "guiones.db", null, 3) {
+    SQLiteOpenHelper(context, "guiones.db", null, 4) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -16,16 +16,29 @@ class BaseDatos private constructor(private val context: Context) :
                 titulo TEXT NOT NULL,
                 texto TEXT NOT NULL,
                 segundos INTEGER NOT NULL,
-                hecho INTEGER NOT NULL DEFAULT 0
+                hecho INTEGER NOT NULL DEFAULT 0,
+                archivo TEXT,
+                huella TEXT
             )"""
         )
+        crearEliminados(db)
     }
+
+    /** Los guiones del PC que se han eliminado aquí, para que no vuelvan a salir solos. */
+    private fun crearEliminados(db: SQLiteDatabase) =
+        db.execSQL("CREATE TABLE eliminados (archivo TEXT PRIMARY KEY, huella TEXT NOT NULL)")
 
     override fun onUpgrade(db: SQLiteDatabase, antigua: Int, nueva: Int) {
         // El guion que traía la 1.3.0 pasa a llamarse como el que carga el logo.
         if (antigua == 2) {
             val nombre = ContentValues().apply { put("titulo", nombreEjemplo()) }
             db.update("guiones", nombre, "titulo = ?", arrayOf("Guion de prueba"))
+        }
+        // La 2.0.0 recibe guiones del PC.
+        if (antigua < 4) {
+            db.execSQL("ALTER TABLE guiones ADD COLUMN archivo TEXT")
+            db.execSQL("ALTER TABLE guiones ADD COLUMN huella TEXT")
+            crearEliminados(db)
         }
     }
 
@@ -55,6 +68,7 @@ class BaseDatos private constructor(private val context: Context) :
         val valores = columnas(guion)
         if (guion.id != 0L) valores.put("id", guion.id)
         writableDatabase.insertOrThrow("guiones", null, valores)
+        guion.archivo?.let { writableDatabase.delete("eliminados", "archivo = ?", arrayOf(it)) }
     }
 
     private fun columnas(guion: Guion) = ContentValues().apply {
@@ -62,14 +76,77 @@ class BaseDatos private constructor(private val context: Context) :
         put("texto", guion.texto)
         put("segundos", guion.segundos)
         put("hecho", if (guion.hecho) 1 else 0)
+        put("archivo", guion.archivo)
+        put("huella", guion.huella)
     }
 
     fun borrar(id: Long) {
+        val guion = buscar(id)
+        if (guion?.archivo != null) {
+            val fila = ContentValues().apply {
+                put("archivo", guion.archivo)
+                put("huella", guion.huella.orEmpty())
+            }
+            writableDatabase.insertWithOnConflict(
+                "eliminados", null, fila, SQLiteDatabase.CONFLICT_REPLACE
+            )
+        }
         writableDatabase.delete("guiones", "id = ?", arrayOf(id.toString()))
     }
 
+    /**
+     * Pone al día los guiones que vienen del PC: añade los nuevos y cambia los que se han
+     * tocado allí. Nunca borra ninguno, y los hechos siguen hechos. Dice si ha cambiado algo.
+     */
+    fun recibir(lista: List<GuionPc>): Boolean {
+        val db = writableDatabase
+        var cambios = false
+        db.beginTransaction()
+        try {
+            val mios = consultar("archivo IS NOT NULL", null)
+            val enPc = lista.map { it.archivo }.toSet()
+            // Del más antiguo al más nuevo, para que el último quede arriba.
+            for (nuevo in lista.asReversed()) {
+                // Si solo ha cambiado el nombre del archivo, es el mismo guion.
+                val mio = mios.find { it.archivo == nuevo.archivo }
+                    ?: mios.find { it.huella == nuevo.huella && it.archivo !in enPc }
+                if (mio == null) {
+                    if (eliminado(db, nuevo)) continue
+                    guardar(
+                        Guion(
+                            titulo = nuevo.titulo, texto = nuevo.texto,
+                            segundos = tiempoParaTexto(nuevo.texto),
+                            archivo = nuevo.archivo, huella = nuevo.huella,
+                        )
+                    )
+                } else if (mio.huella != nuevo.huella) {
+                    guardar(
+                        mio.copy(titulo = nuevo.titulo, texto = nuevo.texto, huella = nuevo.huella)
+                    )
+                } else if (mio.archivo != nuevo.archivo) {
+                    guardar(mio.copy(archivo = nuevo.archivo))
+                    continue
+                } else {
+                    continue
+                }
+                cambios = true
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return cambios
+    }
+
+    /** Eliminado aquí y sin tocar en el PC desde entonces. */
+    private fun eliminado(db: SQLiteDatabase, guion: GuionPc): Boolean =
+        db.query(
+            "eliminados", arrayOf("archivo"), "archivo = ? AND huella = ?",
+            arrayOf(guion.archivo, guion.huella), null, null, null
+        ).use { it.count > 0 }
+
     private fun consultar(filtro: String?, datos: Array<String>?): List<Guion> {
-        val columnas = arrayOf("id", "titulo", "texto", "segundos", "hecho")
+        val columnas = arrayOf("id", "titulo", "texto", "segundos", "hecho", "archivo", "huella")
         val lista = mutableListOf<Guion>()
         readableDatabase.query("guiones", columnas, filtro, datos, null, null, "id DESC").use { c ->
             while (c.moveToNext()) {
@@ -79,6 +156,8 @@ class BaseDatos private constructor(private val context: Context) :
                     texto = c.getString(2),
                     segundos = c.getInt(3),
                     hecho = c.getInt(4) == 1,
+                    archivo = c.getString(5),
+                    huella = c.getString(6),
                 )
             }
         }

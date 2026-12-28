@@ -10,15 +10,36 @@ timeout 30 adb shell settings put secure immersive_mode_confirmations confirmed 
 timeout 120 adb install -g app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -c
+# El programa del PC, con dos guiones y el código 123456.
+PC=$(mktemp -d)
+mkdir "$PC/GUIONES"
+printf '# ¿Qué ha dicho?\n\nMañana por la **noche**\nveremos One Piece.\n\n- Nos vemos en el _salón_.\n' > "$PC/GUIONES/uno.md"
+printf 'Un guion que no lleva título.\n' > "$PC/GUIONES/Sin título.md"
+python3 pc/pruebas/servidor_prueba.py "$PC" 123456 > salida/pc.txt 2>&1 &
+
 # La prueba avisa por el registro cuando toca tumbar el móvil o ponerlo de pie.
 adb logcat -s Girar:I | while read -r linea; do
   case "$linea" in
     *tumbado*) adb emu sensor set acceleration 9.81:0:0 ;;
     *depie*) adb emu sensor set acceleration 0:9.81:0 ;;
+    *pccambia*)
+      printf '# ¿Qué ha dicho ahora?\n\nOtro texto.\n' > "$PC/GUIONES/uno.md"
+      printf '# Nuevo de ahora\n\nHola.\n' > "$PC/GUIONES/tres.md" ;;
+    *pcapaga*) pkill -f servidor_prueba.py ;;
   esac
 done &
 timeout 540 adb shell am instrument -w $APP.test/androidx.test.runner.AndroidJUnitRunner | tee salida/resultado.txt
 pkill -f "logcat -s Girar" || true
 adb logcat -d > salida/registro.txt
 adb pull /sdcard/Android/data/$APP/files/fotos salida/ || true
+
+# Los vídeos del PC tienen que ser idénticos a los del móvil.
+iguales=0
+for video in "$PC"/VIDEOS/*; do
+  adb pull "/sdcard/Movies/MyPrompter/$(basename "$video")" del_movil.mp4 > /dev/null || exit 1
+  cmp "$video" del_movil.mp4 || exit 1
+  iguales=$((iguales + 1))
+done
+echo "Vídeos iguales en el PC: $iguales" | tee -a salida/resultado.txt
+test "$iguales" -ge 1 || exit 1
 grep -q "^OK (" salida/resultado.txt

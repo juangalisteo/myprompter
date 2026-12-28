@@ -3,3 +3,12 @@ build/
 local.properties
 .idea/
 *.iml
+
+# Programa del PC: los guiones, los vídeos y los ajustes son de cada uno.
+pc/GUIONES/*
+!pc/GUIONES/MyPrompter.md
+pc/VIDEOS/*
+!pc/VIDEOS/.gitkeep
+pc/APP/ajustes.json
+pc/APP/errores.log
+__pycache__/

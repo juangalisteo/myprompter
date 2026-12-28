@@ -51,11 +51,50 @@
             android:layout_height="52dp"
             android:layout_marginStart="14dp"
             android:background="@color/acento" />
+
+        <TextView
+            android:id="@+id/cuenta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginStart="12dp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/texto"
+            android:textSize="120sp"
+            android:visibility="gone" />
     </FrameLayout>
 
     <FrameLayout
         android:layout_width="108dp"
         android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/pastilla_solida"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="14dp">
+
+            <!-- Verde: a tiempo. Rojo: te has pasado. Gris: sin límite. -->
+            <View
+                android:id="@+id/punto"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/punto" />
+
+            <TextView
+                android:id="@+id/reloj"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/texto"
+                android:textSize="20sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/velocidad"
@@ -71,7 +110,7 @@
             android:text="1×"
             android:textColor="@color/texto"
             android:textSize="16dp"
-            android:translationY="-107dp" />
+            android:translationY="-85dp" />
 
         <ImageButton
             android:id="@+id/boton"
@@ -90,6 +129,6 @@
             android:contentDescription="@string/volver"
             android:scaleType="center"
             android:src="@drawable/ic_volver"
-            android:translationY="107dp" />
+            android:translationY="85dp" />
     </FrameLayout>
 </LinearLayout>

@@ -1,11 +1,23 @@
 package io.github.juangalisteo.myprompter
 
+import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputType
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.view.animation.Animation
+import android.view.animation.LinearInterpolator
+import android.view.animation.RotateAnimation
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.BaseAdapter
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -21,6 +33,7 @@ class ListaActivity : ComponentActivity() {
     private val paginas by lazy { findViewById<ViewPager2>(R.id.paginas) }
     private val hojas = arrayOfNulls<Hoja>(2)
     private var filaAbierta: FilaDeslizable? = null
+    private val sincronizar by lazy { Sincronizar.de(this) }
     private val guiones = arrayOf(emptyList<Guion>(), emptyList<Guion>())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,6 +49,9 @@ class ListaActivity : ComponentActivity() {
         pestana(HECHOS).setOnClickListener { paginas.currentItem = HECHOS }
 
         findViewById<View>(R.id.nuevo).setOnClickListener { abrir(EditarActivity::class.java, 0) }
+        findViewById<View>(R.id.sincronizar).setOnClickListener {
+            sincronizar.tocar { pedirCodigo(otraVez = false) }
+        }
     }
 
     override fun onResume() {
@@ -46,6 +62,88 @@ class ListaActivity : ComponentActivity() {
         recienEliminado = null
         avisoPendiente?.let { mostrarAviso(it) }
         avisoPendiente = null
+
+        sincronizar.alCambiar = { pintarPc() }
+        sincronizar.alLlegarGuiones = { refrescar() }
+        pintarPc()
+        sincronizar.mirar(true)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        sincronizar.mirar(false)
+        sincronizar.alCambiar = null
+        sincronizar.alLlegarGuiones = null
+    }
+
+    // --- El PC ---
+
+    /** Verde si está, gris si no; mientras pasan los vídeos, el icono da vueltas en rojo. */
+    private fun pintarPc() {
+        val estado = sincronizar.estado
+        val pasando = estado == Sincronizar.Estado.PASANDO
+        val color = getColor(
+            when (estado) {
+                Sincronizar.Estado.APAGADO -> R.color.tiempo_libre
+                Sincronizar.Estado.CONECTADO -> R.color.tiempo_bien
+                Sincronizar.Estado.PASANDO -> R.color.acento
+            }
+        )
+        findViewById<View>(R.id.puntoPc).backgroundTintList = ColorStateList.valueOf(color)
+        findViewById<TextView>(R.id.textoPc).setText(
+            when (estado) {
+                Sincronizar.Estado.APAGADO -> R.string.pc_sin_conectar
+                Sincronizar.Estado.CONECTADO -> R.string.pc_conectado
+                Sincronizar.Estado.PASANDO -> R.string.pc_pasando
+            }
+        )
+        val icono = findViewById<ImageView>(R.id.iconoPc)
+        icono.imageTintList = ColorStateList.valueOf(color)
+        if (!pasando) {
+            icono.clearAnimation()
+        } else if (icono.animation == null) {
+            icono.startAnimation(
+                RotateAnimation(
+                    0f, 360f, Animation.RELATIVE_TO_SELF, .5f, Animation.RELATIVE_TO_SELF, .5f
+                ).apply {
+                    duration = 1000
+                    interpolator = LinearInterpolator()
+                    repeatCount = Animation.INFINITE
+                }
+            )
+        }
+        // Que la pantalla no se apague a medias de un vídeo.
+        val encendida = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (pasando) window.addFlags(encendida) else window.clearFlags(encendida)
+    }
+
+    /** Solo la primera vez: el código que sale en la ventana del PC. */
+    private fun pedirCodigo(otraVez: Boolean) {
+        if (isFinishing) return
+        val codigo = EditText(this).apply {
+            id = R.id.codigo
+            inputType = InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(InputFilter.LengthFilter(6))
+            gravity = Gravity.CENTER
+            textSize = 28f
+            letterSpacing = .2f
+        }
+        val margen = (24 * resources.displayMetrics.density).toInt()
+        val hueco = FrameLayout(this).apply {
+            setPadding(margen, margen / 2, margen, 0)
+            addView(codigo)
+        }
+        val ventana = AlertDialog.Builder(this)
+            .setTitle(if (otraVez) R.string.codigo_mal else R.string.codigo_pc)
+            .setView(hueco)
+            .setNegativeButton(R.string.cancelar, null)
+            .setPositiveButton(R.string.aceptar) { _, _ ->
+                sincronizar.unir(codigo.text.toString()) { pedirCodigo(otraVez = true) }
+            }
+            .create()
+        ventana.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        ventana.show()
+        codigo.requestFocus()
     }
 
     private fun refrescar() {

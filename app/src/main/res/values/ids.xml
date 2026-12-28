@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <item name="aviso" type="id" />
+    <item name="codigo" type="id" />
 </resources>

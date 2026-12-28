@@ -46,9 +46,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NOTAS: |
-            **English:** download `MyPrompter.apk` on your Android phone and open it to install it.
+            **English:** download `MyPrompter.apk` on your Android phone and open it to install it. For Windows, download `MyPrompter-PC.zip` and unzip it.
 
-            **Español:** descarga `MyPrompter.apk` desde el móvil Android y ábrela para instalarla.
+            **Español:** descarga `MyPrompter.apk` desde el móvil Android y ábrela para instalarla. Para Windows, descarga `MyPrompter-PC.zip` y descomprímelo.
         run: |
           VERSION=$(sed -n 's/^val versionApp = "\(.*\)"$/\1/p' app/build.gradle.kts)
           test -n "$VERSION"
@@ -56,7 +56,12 @@ jobs:
           if gh release view "v$VERSION" > /dev/null 2>&1; then
             gh release delete "v$VERSION" --cleanup-tag --yes
           fi
-          gh release create "v$VERSION" MyPrompter.apk \
+          # El programa del PC, sin sus pruebas.
+          cp -r pc MYPROMPTER
+          rm -r MYPROMPTER/pruebas
+          cp LICENSE MYPROMPTER/APP/
+          zip -qr MyPrompter-PC.zip MYPROMPTER
+          gh release create "v$VERSION" MyPrompter.apk MyPrompter-PC.zip \
             --target "$GITHUB_SHA" \
             --title "MyPrompter v$VERSION" \
             --notes "$NOTAS" \

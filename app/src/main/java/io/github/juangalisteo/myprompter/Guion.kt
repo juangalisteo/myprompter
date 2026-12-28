@@ -10,6 +10,9 @@ data class Guion(
     val texto: String = "",
     val segundos: Int = 60,
     val hecho: Boolean = false,
+    /** Archivo del PC del que viene, y su contenido resumido para saber si ha cambiado. */
+    val archivo: String? = null,
+    val huella: String? = null,
 )
 
 fun contarPalabras(texto: String): Int =
@@ -30,6 +33,13 @@ fun textoDuracion(segundos: Int): String {
 /** 75 -> «1:15». */
 fun textoReloj(segundos: Int): String = "%d:%02d".format(segundos / 60, segundos % 60)
 
+/** El punto del reloj. Verde: a tiempo. Rojo: te has pasado. Gris: sin límite. */
+fun colorTiempo(guion: Guion, segundos: Int): Int = when {
+    guion.segundos == SIN_LIMITE -> R.color.tiempo_libre
+    segundos > guion.segundos -> R.color.tiempo_pasado
+    else -> R.color.tiempo_bien
+}
+
 /** Palabras por minuto que salen a la velocidad normal del texto. */
 private const val PALABRAS_POR_MINUTO = 150
 
@@ -37,6 +47,12 @@ private const val PALABRAS_POR_MINUTO = 150
 fun segundosLectura(palabras: Int, velocidad: Velocidad): Int {
     val segundos = (palabras * 60 / (PALABRAS_POR_MINUTO * velocidad.factor)).toInt()
     return ((segundos + 2) / 5 * 5).coerceAtLeast(5)
+}
+
+/** El tiempo de un guion que llega del PC: 1, 2 o 5 minutos, el primero en el que quepa. */
+fun tiempoParaTexto(texto: String): Int {
+    val segundos = contarPalabras(texto) * 60f / PALABRAS_POR_MINUTO
+    return listOf(60, 120, 300).firstOrNull { segundos <= it } ?: SIN_LIMITE
 }
 
 /** Lo que sube el texto para leer 150 palabras por minuto, sean largas o cortas las líneas. */

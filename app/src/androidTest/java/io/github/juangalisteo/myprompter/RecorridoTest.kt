@@ -23,6 +23,7 @@ import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -51,6 +52,7 @@ class RecorridoTest {
         Configurator.getInstance().waitForIdleTimeout = 300
         BaseDatos.de(app).listar().forEach { BaseDatos.de(app).borrar(it.id) }
         Velocidad.guardar(app, Velocidad.NORMAL)
+        app.getSharedPreferences("pc", 0).edit().clear().commit()
         abrirApp()
     }
 
@@ -278,8 +280,11 @@ class RecorridoTest {
 
         // En marcha: el texto sube, y ponerlo de pie no lo corta.
         ver("boton").click()
-        Thread.sleep(5000)
+        Thread.sleep(300)
+        foto("25_horizontal_cuenta")
+        comprobarDestello()
         val subido = subida()
+        assertNotEquals("El reloj no corre", "0:00", ver("reloj").text)
         assertTrue("El texto no sube", subido > 0)
         foto("25_horizontal_leyendo")
         assertFalse(movil.hasObject(By.res(app.packageName, "volver")))
@@ -293,8 +298,10 @@ class RecorridoTest {
         ver("boton").click()
         Thread.sleep(500)
         val parado = subida()
+        val hora = ver("reloj").text
         Thread.sleep(1500)
         assertEquals("El texto no se para", parado, subida(), 0.5f)
+        assertEquals("El reloj no se para", hora, ver("reloj").text)
         ver("boton").click()
         Thread.sleep(1500)
         assertTrue("El texto no sigue", subida() > parado)
@@ -310,6 +317,54 @@ class RecorridoTest {
         ver("volver").click()
         ver("nuevo")
         girar("depie")
+    }
+
+    /** Con el programa del PC de verdad, que «probar.sh» arranca fuera del móvil virtual. */
+    @Test
+    fun f_conElPc() {
+        assertEquals("PC sin conectar", ver("textoPc").text)
+        // El móvil virtual ve el equipo que lo mueve en esta dirección.
+        app.getSharedPreferences("pc", 0).edit().putString("ip", "10.0.2.2").commit()
+        ver("sincronizar").click()
+        hay(texto(R.string.codigo_pc), 15000)
+        foto("30_codigo")
+        ver("codigo").text = "000000"
+        hay(texto(R.string.aceptar).uppercase()).click()
+        hay(texto(R.string.codigo_mal), 10000)
+        ver("codigo").text = "123456"
+        hay(texto(R.string.aceptar).uppercase()).click()
+
+        // Los guiones llegan solos.
+        hay("PC conectado", 15000)
+        hay("¿Qué ha dicho?")
+        hay("Sin título")
+        foto("31_conectado")
+        val llegado = BaseDatos.de(app).listar().first { it.titulo == "¿Qué ha dicho?" }
+        assertEquals("Mañana por la noche\nveremos One Piece.\n\nNos vemos en el salón.", llegado.texto)
+        assertEquals(60, llegado.segundos)
+
+        // Se cambia en el PC uno que aquí ya está hecho: se pone al día y sigue hecho.
+        BaseDatos.de(app).guardar(llegado.copy(hecho = true))
+        // Y uno eliminado aquí no vuelve a salir.
+        val otro = BaseDatos.de(app).listar().first { it.titulo == "Sin título" }
+        BaseDatos.de(app).borrar(otro.id)
+        android.util.Log.i("Girar", "pccambia")
+        hay("Nuevo de ahora", 25000)
+        val lista = BaseDatos.de(app).listar()
+        assertEquals(setOf("¿Qué ha dicho ahora?", "Nuevo de ahora"), lista.map { it.titulo }.toSet())
+        assertTrue(lista.first { it.id == llegado.id }.hecho)
+
+        // El icono manda los vídeos.
+        assertTrue("No hay vídeos que mandar", Galeria.videos(app).isNotEmpty())
+        ver("sincronizar").click()
+        assertTrue(movil.wait(Until.hasObject(By.text("Sincronizando")), 5000))
+        foto("32_pasando")
+        hay("PC conectado", 60000)
+        foto("33_pasado")
+
+        android.util.Log.i("Girar", "pcapaga")
+        hay("PC sin conectar", 25000)
+        foto("34_pc_apagado")
     }
 
     /** Lo hace «probar.sh» desde fuera, con el sensor del móvil virtual. */

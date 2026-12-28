@@ -52,6 +52,21 @@ class GuionTest {
     }
 
     @Test
+    fun elTiempoDeUnGuionDelPcEsElPrimeroEnElQueCabe() {
+        fun palabras(cuantas: Int) = List(cuantas) { "hola" }.joinToString(" ")
+        assertEquals(60, tiempoParaTexto(palabras(150)))
+        assertEquals(120, tiempoParaTexto(palabras(151)))
+        assertEquals(300, tiempoParaTexto(palabras(750)))
+        assertEquals(SIN_LIMITE, tiempoParaTexto(palabras(751)))
+    }
+
+    @Test
+    fun laFirmaEsLaMismaQueEnElPc() {
+        // El mismo caso está en pc/pruebas/test_pc.py.
+        assertEquals("1765a82a976240f2d58397aaf57bb6d18b38c27b2a7c0d3604a197feb5fd1989", Pc.firmar("llave de prueba", "reto de prueba"))
+    }
+
+    @Test
     fun giroSoloCuentaSiEstaClaro() {
         assertEquals(true, estaTumbado(90))
         assertEquals(true, estaTumbado(270))

@@ -5,17 +5,61 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium"
+        android:gravity="center_vertical"
         android:paddingStart="20dp"
-        android:paddingTop="20dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="16dp"
-        android:text="@string/app_name"
-        android:textColor="@color/texto"
-        android:textSize="26sp" />
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/app_name"
+            android:textColor="@color/texto"
+            android:textSize="26sp" />
+
+        <!-- El PC: verde si está conectado y gris si no. -->
+        <View
+            android:id="@+id/puntoPc"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/punto" />
+
+        <TextView
+            android:id="@+id/textoPc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:maxLines="1"
+            android:textColor="@color/suave"
+            android:textSize="13sp" />
+
+        <!-- Trae los guiones del PC y le manda los vídeos. -->
+        <FrameLayout
+            android:id="@+id/sincronizar"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/boton_redondo"
+            android:clickable="true"
+            android:contentDescription="@string/sincronizar"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/iconoPc"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sincronizar" />
+        </FrameLayout>
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"

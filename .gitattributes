@@ -1,1 +1,5 @@
 *.keystore binary
+*.ico binary
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+pc/*.txt text eol=crlf

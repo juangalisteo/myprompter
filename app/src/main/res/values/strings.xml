@@ -10,6 +10,12 @@
     <string name="velocidad_normal">normal</string>
     <string name="velocidad_lenta">lenta</string>
     <string name="velocidad_rapida">rápida</string>
+    <string name="sincronizar">Sincronizar con el PC</string>
+    <string name="pc_conectado">PC conectado</string>
+    <string name="pc_sin_conectar">PC sin conectar</string>
+    <string name="pc_pasando">Sincronizando</string>
+    <string name="codigo_pc">Código que sale en el PC</string>
+    <string name="codigo_mal">Ese no es. Mira el código en el PC</string>
     <string name="cancelar">Cancelar</string>
     <string name="aceptar">Aceptar</string>
     <string name="titulo">Nombre para guardar</string>

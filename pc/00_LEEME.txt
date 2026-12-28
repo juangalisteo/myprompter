@@ -1,0 +1,49 @@
+MYPROMPTER PARA PC
+Teleprompter en horizontal para Windows, conectado con la app del movil.
+
+LA PRIMERA VEZ
+1. Copia la carpeta MYPROMPTER completa donde quieras.
+2. Necesitas Python 3.13 (python.org), con "Add Python to PATH" marcado.
+   Si ya usas VideoFetch o StreamFetch, lo tienes.
+3. Doble clic en 02_CREAR_ACCESO_DIRECTO.cmd: pone el icono en el escritorio.
+4. Abre MyPrompter. Si Windows pregunta por la red, marca "Redes privadas" y permite el
+   acceso. Sin eso, el movil no encuentra el PC.
+
+LOS GUIONES
+Son archivos .md en la carpeta GUIONES. Un archivo es un guion:
+
+   # El titulo
+
+   El texto que vas a leer.
+
+La primera linea, con #, es el titulo. Lo de debajo, el texto. Al guardar el archivo,
+el guion sale solo en la lista.
+
+LEER
+Boton redondo de un guion: se abre a pantalla completa.
+Barra espaciadora o boton del centro: poner en marcha y parar.
+Escape o la flecha: volver.
+
+UNIR EL MOVIL (solo la primera vez)
+1. El movil y el PC, en el mismo wifi, con MyPrompter abierto en los dos.
+2. En el movil, toca el icono de sincronizar, arriba a la derecha.
+3. Escribe el codigo que sale arriba a la derecha en la ventana del PC.
+Desde entonces los guiones pasan solos. El icono manda tambien los videos a la carpeta
+VIDEOS. En el movil no se borra nada.
+Para unir otro movil, haz clic en "Movil conectado" o "Movil sin conectar": sale otro codigo.
+
+SI EL MOVIL PONE "PC SIN CONECTAR"
+- Mira que los dos esten en el mismo wifi, no en el de invitados.
+- En Windows: Configuracion, Red e Internet, propiedades de tu wifi: "Red privada".
+- En Windows: Seguridad de Windows, Firewall, "Permitir una aplicacion": marca Python
+  (o pythonw) en redes privadas.
+
+CARPETAS
+GUIONES\   Tus guiones
+VIDEOS\    Los videos que llegan del movil. Puedes moverlos: no se vuelven a copiar.
+APP\       El programa. No hay que tocarla.
+
+PARA ACTUALIZAR
+Descarga el ZIP nuevo y copialo encima. Tus guiones y tus videos se quedan.
+
+Licencia GPL-3.0. https://github.com/juangalisteo/myprompter
