@@ -26,6 +26,15 @@ TIPOS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".woff2": "font/woff2", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".ico": "image/x-icon"}
 
 
+def grabado(nombre):
+    """Cuándo se grabó, que va en el nombre: MyPrompter_20261228_035710.mp4."""
+    fecha = re.search(r"_(\d{8}_\d{6})\.mp4$", nombre, re.I)
+    try:
+        return time.mktime(time.strptime(fecha.group(1), "%Y%m%d_%H%M%S")) if fecha else None
+    except (ValueError, OverflowError):
+        return None
+
+
 class Ventana:
     def __init__(self, conexion, hay_red=True):
         self.conexion, self.ajustes, self.hay_red = conexion, conexion.ajustes, hay_red
@@ -100,7 +109,8 @@ class Ventana:
         for ruta in c.carpeta_videos.glob("*"):
             try:
                 if ruta.suffix.lower() == ".mp4":
-                    videos.append(dict(archivo=ruta.name, fecha=ruta.stat().st_mtime, bytes=ruta.stat().st_size))
+                    datos = ruta.stat()
+                    videos.append(dict(archivo=ruta.name, fecha=grabado(ruta.name) or datos.st_mtime, bytes=datos.st_size))
             except OSError:
                 pass
         return dict(movil=movil, codigo=c.codigo, velocidad=self.ajustes.leer("velocidad", 0),

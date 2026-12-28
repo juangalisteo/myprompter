@@ -103,9 +103,7 @@ function fichaGuion(g) {
 
 function fichaVideo(v) {
   // MyPrompter_20261228_035710.mp4: el nombre del guion y cuándo se grabó.
-  const partes = v.archivo.match(/^(.+)_(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)(\d\d)\.mp4$/i);
-  const titulo = partes ? partes[1].replaceAll("_", " ") : v.archivo.replace(/\.mp4$/i, "");
-  const fecha = partes ? new Date(partes[2], partes[3] - 1, ...partes.slice(4)).getTime() / 1000 : v.fecha;
+  const titulo = v.archivo.replace(/(_\d{8}_\d{6})?\.mp4$/i, "").replaceAll("_", " ");
   const dura = pieza("small", "", ""), tapa = pieza("button", "tapa", dura);
   dura.hidden = true;
   tapa.title = titulo;
@@ -121,7 +119,7 @@ function fichaVideo(v) {
     el("cine").showModal();
     video.play().catch(() => {});
   };
-  return pieza("article", "ficha", tapa, pieza("div", "pie", pieza("div", "", pieza("b", "", titulo), pieza("small", "", cuando(fecha)))));
+  return pieza("article", "ficha", tapa, pieza("div", "pie", pieza("div", "", pieza("b", "", titulo), pieza("small", "", cuando(v.fecha)))));
 }
 
 // Las miniaturas se sacan de una en una, para no pedir todos los vídeos a la vez.

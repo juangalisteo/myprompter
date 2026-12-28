@@ -108,7 +108,7 @@ class BaseDatos private constructor(private val context: Context) :
             val mios = consultar("archivo IS NOT NULL", null)
             val enPc = lista.map { it.archivo }.toSet()
             // Del más antiguo al más nuevo, para que el último quede arriba.
-            for (nuevo in lista.asReversed()) {
+            for (nuevo in lista) {
                 // Si solo ha cambiado el nombre del archivo, es el mismo guion.
                 val mio = mios.find { it.archivo == nuevo.archivo }
                     ?: mios.find { it.huella == nuevo.huella && it.archivo !in enPc }
