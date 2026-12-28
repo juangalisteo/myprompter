@@ -150,8 +150,6 @@ class ListaActivity : ComponentActivity() {
             unir()
             true
         }
-        ventana.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-        codigo.requestFocus()
     }
 
     private fun refrescar() {

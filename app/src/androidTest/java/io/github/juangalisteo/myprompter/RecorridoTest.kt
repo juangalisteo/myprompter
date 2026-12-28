@@ -446,7 +446,9 @@ class RecorridoTest {
         app.getSharedPreferences("pc", 0).edit().putString("ip", "10.0.2.2").commit()
         ver("sincronizar").click()
         hay(texto(R.string.codigo_pc), 15000)
+        Thread.sleep(1200)
         foto("30_codigo")
+        assertTrue("No sale el teclado", movil.executeShellCommand("dumpsys input_method").contains("mInputShown=true"))
         ver("codigo").text = "000000"
         hay(texto(R.string.aceptar)).click()
         hay(texto(R.string.codigo_mal), 10000)
