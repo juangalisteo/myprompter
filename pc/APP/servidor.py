@@ -10,6 +10,7 @@ import hashlib
 import hmac
 import json
 import re
+import random
 import secrets
 import socket
 import sys
@@ -104,16 +105,18 @@ class Conexion:
             pass
 
         Respuesta.conexion = conexion
-        # Con un puerto al azar, en las pruebas, el mismo número puede no valer para los dos.
-        for quedan in reversed(range(1 if self.puerto else 20)):
-            self.web = Servidor(("", self.puerto), Respuesta)
+        # En las pruebas, un puerto al azar: si Windows lo tiene reservado, se prueba con otro.
+        for quedan in reversed(range(1 if self.puerto else 50)):
+            puerto = self.puerto or random.randrange(20000, 45000)
             self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             try:
-                self.udp.bind(("", self.web.server_address[1]))
+                self.web = Servidor(("", puerto), Respuesta)
+                self.udp.bind(("", puerto))
                 break
             except OSError:
                 self.udp.close()
-                self.web.server_close()
+                if self.web:
+                    self.web.server_close()
                 self.udp = self.web = None
                 if not quedan:
                     raise
