@@ -6,6 +6,12 @@ All notable changes to MyPrompter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] · In testing
+
+### Added
+
+- Horizontal teleprompter on the phone: turn it sideways on the recording screen to read the script in full screen, with no camera and no recording. Turn it upright to go back to the camera.
+
 ## [1.4.0] · 2026-12-27
 
 ### Added
