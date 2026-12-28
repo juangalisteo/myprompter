@@ -24,14 +24,6 @@ object Mover {
         if (!activado(contexto)) return
         fun poner(altura: Float) {
             panel.translationY = altura.coerceIn(0f, tope().coerceAtLeast(0f))
-            // Suelto, lleva las cuatro esquinas redondas.
-            val fondo = if (panel.translationY > 0f) R.drawable.panel_suelto else R.drawable.panel_camara
-            if (panel.tag != fondo) {
-                panel.tag = fondo
-                val (arriba, abajo) = panel.paddingTop to panel.paddingBottom
-                panel.setBackgroundResource(fondo)
-                panel.setPadding(0, arriba, 0, abajo)
-            }
         }
         // Donde se dejó, cuando ya se sabe lo que mide todo.
         var altura = ajustes(contexto).getFloat("bajada", 0f)
