@@ -1,6 +1,6 @@
 package io.github.juangalisteo.myprompter
 
-/** Duración de un guion que no tiene tiempo máximo. */
+/** El tiempo de un guion de más de 5 minutos: no tiene. */
 const val SIN_LIMITE = 0
 
 /** Un guion de la lista. */
@@ -8,27 +8,17 @@ data class Guion(
     val id: Long = 0,
     val titulo: String = "",
     val texto: String = "",
-    val segundos: Int = 60,
     val hecho: Boolean = false,
     /** Archivo del PC del que viene, y su contenido resumido para saber si ha cambiado. */
     val archivo: String? = null,
     val huella: String? = null,
-)
+) {
+    /** El tiempo del guion, según lo largo que es su texto. */
+    val segundos: Int get() = tiempoParaTexto(texto)
+}
 
 fun contarPalabras(texto: String): Int =
     texto.split(Regex("\\s+")).count { palabra -> palabra.any { it.isLetterOrDigit() } }
-
-/** 60 -> «1 min», 90 -> «1 min 30 s», 45 -> «45 s». */
-fun textoDuracion(segundos: Int): String {
-    val min = segundos / 60
-    val seg = segundos % 60
-    return when {
-        segundos == SIN_LIMITE -> "Sin límite"
-        min == 0 -> "$seg s"
-        seg == 0 -> "$min min"
-        else -> "$min min $seg s"
-    }
-}
 
 /** 75 -> «1:15». */
 fun textoReloj(segundos: Int): String = "%d:%02d".format(segundos / 60, segundos % 60)
@@ -43,13 +33,7 @@ fun colorTiempo(guion: Guion, segundos: Int): Int = when {
 /** Palabras por minuto que salen a la velocidad normal del texto. */
 private const val PALABRAS_POR_MINUTO = 150
 
-/** Lo que se tarda en leer el texto, redondeado de 5 en 5 segundos. */
-fun segundosLectura(palabras: Int, velocidad: Velocidad): Int {
-    val segundos = (palabras * 60 / (PALABRAS_POR_MINUTO * velocidad.factor)).toInt()
-    return ((segundos + 2) / 5 * 5).coerceAtLeast(5)
-}
-
-/** Lo que dura un guion a la velocidad normal, para la etiqueta de su tarjeta. */
+/** Lo que dura un guion a la velocidad normal, con 150 palabras por minuto. */
 fun segundosGuion(texto: String): Int =
     (contarPalabras(texto) * 60 + PALABRAS_POR_MINUTO - 1) / PALABRAS_POR_MINUTO
 
@@ -118,7 +102,7 @@ private fun partir(palabras: List<String>, ancho: Float, medir: (String) -> Floa
     return lineas
 }
 
-/** El tiempo de un guion que llega del PC: 1, 2 o 5 minutos, el primero en el que quepa. */
+/** El tiempo de un guion: 1, 2 o 5 minutos, el primero en el que quepa. */
 fun tiempoParaTexto(texto: String): Int {
     val segundos = contarPalabras(texto) * 60f / PALABRAS_POR_MINUTO
     return listOf(60, 120, 300).firstOrNull { segundos <= it } ?: SIN_LIMITE
@@ -128,13 +112,9 @@ fun tiempoParaTexto(texto: String): Int {
 fun lineasPorSegundo(lineas: Int, palabras: Int): Float =
     lineas * PALABRAS_POR_MINUTO / 60f / palabras
 
-/** Dice cuánto dura el guion y avisa si se pasa del tiempo elegido. */
-fun consejoTiempo(palabras: Int, segundos: Int, velocidad: Velocidad): String {
-    if (palabras == 0) return "Escribe el guion y te diré cuánto dura."
-    val base = if (palabras == 1) "1 palabra" else "$palabras palabras"
-    val lectura = segundosLectura(palabras, velocidad)
-    val dura = "$base. Dura ${textoDuracion(lectura)}, más o menos"
-    // Un margen del 10 %: es un cálculo aproximado.
-    val sePasa = segundos != SIN_LIMITE && lectura * 10 > segundos * 11
-    return if (sePasa) "$dura: te pasarás de ${textoDuracion(segundos)}." else "$dura."
+/** Lo que se ve debajo del texto al escribirlo: «148 palabras · 1:00». */
+fun resumenTiempo(texto: String): String {
+    val palabras = contarPalabras(texto)
+    if (palabras == 0) return ""
+    return "$palabras ${if (palabras == 1) "palabra" else "palabras"} · ${textoReloj(segundosGuion(texto))}"
 }

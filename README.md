@@ -15,13 +15,13 @@
 
 <p align="center">
   <b>A teleprompter for Android that records you while you read.</b><br>
-  Write your script, choose a length and press <b>Grabar</b> (record).<br>
+  Write your script and press <b>Grabar</b> (record).<br>
   The text scrolls on its own next to the camera and does not appear in the video.
 </p>
 
 <p align="center">
   <img src="docs/capturas/guiones.png" alt="Script list" width="200">
-  <img src="docs/capturas/editar.png" alt="Writing a script and choosing the length" width="200">
+  <img src="docs/capturas/editar.png" alt="Writing a script" width="200">
   <img src="docs/capturas/grabar.png" alt="Recording screen, with the script next to the camera" width="200">
   <img src="docs/capturas/menu.png" alt="Menu shown when you press and hold a script" width="200">
 </p>
@@ -66,7 +66,7 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 | **Speed** | The text scrolls at a constant pace, about 150 words per minute. The **1×** button on the recording screen makes it slower (red border, about 112 words) or faster (green border, about 169). Your choice is remembered. |
 | **Horizontal** | Turn the phone sideways on the recording screen to read the script in full screen, with no camera and no recording. Upright, the camera is back. |
 | **With your PC** | A Windows program with the same teleprompter. Scripts you save on the PC show up on the phone, and an icon sends the videos to the PC over Wi-Fi. |
-| **Length** | 1, 2 or 5 minutes, any time you like (clock icon) or **Sin límite** (no limit). |
+| **Length** | Worked out from how long the text is, and shown on each script card. |
 | **Time warning** | While you write you can see how long the script lasts, and you are warned if it is over the chosen time. It takes the current speed into account. |
 | **Colour-coded timer** | The current length of the video, with a dot: green if you are on time, red if you have gone over and grey if there is no limit. |
 | **Countdown** | 3, 2, 1. Recording starts during the 1, which flashes red to let you know, and leaves a short lead-in. |
@@ -94,7 +94,7 @@ To update, install the new APK over the old one: your scripts are kept.
 ## How to use it
 
 1. **01 · Script**: press **Vídeo** (video), give it a name and write the text, or tap the paste icon if you have already copied it.
-2. **02 · Length**: choose the time. Below it you can see how long the text lasts.
+2. **02 · Length**: nothing to set. Below the text you can see how long it lasts, and it adjusts itself.
 3. **03 · Record**: choose the speed with the button on the left and press the round button. After 3, 2, 1, read the line next to the red mark.
 4. Press the button again to stop. If you go over the time, the timer's dot turns red, but the recording does not stop on its own.
 5. **04 · Save**: watch the take and save it, or repeat it. Videos go to `Movies/MyPrompter`, named with the script name, date and time.
@@ -150,7 +150,7 @@ MYPROMPTER
 │       ├── main/
 │       │   ├── java/…/myprompter/
 │       │   │   ├── ListaActivity.kt    Tabs and scripts
-│       │   │   ├── EditarActivity.kt   Text and length
+│       │   │   ├── EditarActivity.kt   Title and text
 │       │   │   ├── GrabarActivity.kt   Camera, text and review
 │       │   │   ├── Avisos.kt           Menus and notices with undo
 │       │   │   ├── FilaDeslizable.kt   Swipe-to-delete card

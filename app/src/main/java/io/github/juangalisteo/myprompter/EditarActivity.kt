@@ -1,22 +1,17 @@
 package io.github.juangalisteo.myprompter
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.ContextThemeWrapper
-import android.view.Gravity
 import android.view.View
 import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.NumberPicker
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 
-/** Pantalla 2: título, texto y duración. Guarda sola al salir, para no perder nada. */
+/** Pantalla 2: título y texto. Guarda sola al salir, para no perder nada. */
 class EditarActivity : ComponentActivity() {
 
     private val datos by lazy { BaseDatos.de(this) }
@@ -24,10 +19,6 @@ class EditarActivity : ComponentActivity() {
     private val texto by lazy { findViewById<EditText>(R.id.texto) }
 
     private var guion = Guion()
-    private var segundos = 60
-
-    private val fijas = listOf(60, 120, 300)
-    private val opciones = mutableListOf<TextView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,13 +26,11 @@ class EditarActivity : ComponentActivity() {
 
         val id = savedInstanceState?.getLong("id") ?: intent.getLongExtra("id", 0)
         guion = datos.buscar(id) ?: Guion()
-        segundos = savedInstanceState?.getInt("segundos") ?: guion.segundos
         if (savedInstanceState == null) {
             titulo.setText(guion.titulo)
             texto.setText(guion.texto)
         }
 
-        crearOpciones()
         prepararMenuTexto()
         texto.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
@@ -75,7 +64,6 @@ class EditarActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putLong("id", guion.id)
-        outState.putInt("segundos", segundos)
     }
 
     /** El guion tal como está ahora en pantalla. */
@@ -85,7 +73,6 @@ class EditarActivity : ComponentActivity() {
             titulo = titulo.text.toString().trim()
                 .ifEmpty { cuerpo.lineSequence().first().take(40) },
             texto = cuerpo,
-            segundos = segundos,
         )
     }
 
@@ -183,81 +170,9 @@ class EditarActivity : ComponentActivity() {
         }
     }
 
-    // --- Duración ---
-
-    private fun crearOpciones() {
-        val fila = findViewById<LinearLayout>(R.id.duraciones)
-        // Las duraciones fijas, después el reloj (otra) y por último «Sin límite», que es más ancha.
-        for (i in 0..fijas.size + 1) {
-            val ancho = if (i > fijas.size) 1.45f else 1f
-            val opcion = TextView(ContextThemeWrapper(this, R.style.Pestana), null, 0, R.style.Pestana)
-            val medidas = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, ancho)
-            fila.addView(opcion, medidas)
-            opciones += opcion
-            opcion.setOnClickListener {
-                when {
-                    i < fijas.size -> elegir(fijas[i])
-                    i == fijas.size -> pedirOtra()
-                    else -> elegir(SIN_LIMITE)
-                }
-            }
-        }
-    }
-
-    private fun elegir(valor: Int) {
-        segundos = valor
-        refrescar()
-    }
-
-    private fun pedirOtra() {
-        val actual = if (segundos == SIN_LIMITE) 60 else segundos
-        fun rueda(textos: List<String>, valor: Int) = NumberPicker(this).apply {
-            minValue = 0
-            maxValue = textos.size - 1
-            displayedValues = textos.toTypedArray()
-            value = valor
-        }
-        val minutos = rueda(List(31) { "$it min" }, actual / 60)
-        // Los segundos van de 5 en 5.
-        val resto = rueda(List(12) { "${it * 5} s" }, actual % 60 / 5)
-        val fila = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            addView(minutos)
-            addView(resto)
-        }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.duracion)
-            .setView(fila)
-            .setNegativeButton(R.string.cancelar, null)
-            .setPositiveButton(R.string.aceptar) { _, _ ->
-                elegir((minutos.value * 60 + resto.value * 5).coerceAtLeast(10))
-            }
-            .show()
-    }
-
+    /** Lo que dura el texto, y los botones que dependen de él. */
     private fun refrescar() {
-        opciones.forEachIndexed { i, opcion ->
-            if (i < fijas.size) {
-                opcion.text = textoDuracion(fijas[i])
-                opcion.isSelected = segundos == fijas[i]
-            } else if (i > fijas.size) {
-                opcion.setText(R.string.sin_limite)
-                opcion.isSelected = segundos == SIN_LIMITE
-            } else {
-                val propia = segundos != SIN_LIMITE && segundos !in fijas
-                // Un reloj; al elegir un tiempo propio, muestra ese tiempo.
-                opcion.text = if (propia) textoReloj(segundos) else ""
-                opcion.foreground = if (propia) null else getDrawable(R.drawable.ic_reloj)
-                opcion.foregroundGravity = Gravity.CENTER
-                opcion.contentDescription =
-                    if (propia) textoDuracion(segundos) else getString(R.string.otra)
-                opcion.isSelected = propia
-            }
-        }
-        findViewById<TextView>(R.id.ritmo).text =
-            consejoTiempo(
-                contarPalabras(texto.text.toString()), segundos, Velocidad.leer(this)
-            )
+        findViewById<TextView>(R.id.ritmo).text = resumenTiempo(texto.text.toString())
         findViewById<View>(R.id.pegar).visibility =
             if (texto.text.isEmpty()) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.grabar)

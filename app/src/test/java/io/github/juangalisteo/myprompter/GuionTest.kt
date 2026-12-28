@@ -17,31 +17,11 @@ class GuionTest {
     }
 
     @Test
-    fun textoDuracionEnMinutosYSegundos() {
-        assertEquals("Sin límite", textoDuracion(SIN_LIMITE))
-        assertEquals("45 s", textoDuracion(45))
-        assertEquals("1 min", textoDuracion(60))
-        assertEquals("1 min 30 s", textoDuracion(90))
-        assertEquals("5 min", textoDuracion(300))
-    }
-
-    @Test
     fun textoRelojConDosCifrasDeSegundos() {
         assertEquals("0:00", textoReloj(0))
         assertEquals("1:05", textoReloj(65))
         assertEquals("1:15", textoReloj(75))
         assertEquals("59:59", textoReloj(3599))
-    }
-
-    @Test
-    fun segundosLecturaRedondeaDeCincoEnCinco() {
-        assertEquals(5, segundosLectura(0, Velocidad.NORMAL))
-        assertEquals(5, segundosLectura(1, Velocidad.NORMAL))
-        assertEquals(60, segundosLectura(150, Velocidad.NORMAL))
-        assertEquals(120, segundosLectura(300, Velocidad.NORMAL))
-        assertEquals(30, segundosLectura(76, Velocidad.NORMAL))
-        assertEquals(80, segundosLectura(150, Velocidad.LENTA))
-        assertEquals(55, segundosLectura(150, Velocidad.RAPIDA))
     }
 
     @Test
@@ -52,7 +32,7 @@ class GuionTest {
     }
 
     @Test
-    fun elTiempoDeUnGuionDelPcEsElPrimeroEnElQueCabe() {
+    fun elTiempoDeUnGuionEsElPrimeroEnElQueCabe() {
         fun palabras(cuantas: Int) = List(cuantas) { "hola" }.joinToString(" ")
         assertEquals(60, tiempoParaTexto(palabras(150)))
         assertEquals(120, tiempoParaTexto(palabras(151)))
@@ -109,11 +89,10 @@ class GuionTest {
     }
 
     @Test
-    fun consejoTiempoAvisaSoloSiSePasaConMargen() {
-        assertTrue(consejoTiempo(0, 60, Velocidad.NORMAL).contains("Escribe el guion"))
-        assertEquals("1 palabra. Dura 5 s, más o menos.", consejoTiempo(1, 60, Velocidad.NORMAL))
-        assertFalse(consejoTiempo(150, 60, Velocidad.NORMAL).contains("te pasarás"))
-        assertTrue(consejoTiempo(300, 60, Velocidad.NORMAL).contains("te pasarás de 1 min."))
-        assertFalse(consejoTiempo(300, SIN_LIMITE, Velocidad.NORMAL).contains("te pasarás"))
+    fun resumenDelTiempo() {
+        assertEquals("", resumenTiempo("  "))
+        assertEquals("1 palabra · 0:01", resumenTiempo("Hola."))
+        assertEquals("150 palabras · 1:00", resumenTiempo("hola ".repeat(150)))
+        assertEquals(120, Guion(texto = "hola ".repeat(151)).segundos)
     }
 }

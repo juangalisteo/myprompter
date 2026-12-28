@@ -18,6 +18,12 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 - Iconos en los botones de guardar y de repetir la toma.
 - Pantalla principal nueva, igual que la del PC: guiones en tarjetas, con el principio del texto y lo que duran.
 
+### Cambiado
+
+- La duración ya no se elige: se calcula sola con el texto.
+- La lista va del guion más antiguo al más nuevo, con **#MyPrompter** el primero.
+- El botón principal se llama **Vídeo**.
+
 ## [1.4.0] · 27-12-2026
 
 ### Añadido

@@ -105,33 +105,11 @@
     </FrameLayout>
 
     <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="20dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="6dp"
-        android:text="@string/duracion"
-        android:fontFamily="@font/geist"
-        android:textColor="@color/suave"
-        android:textSize="13sp" />
-
-    <LinearLayout
-        android:id="@+id/duraciones"
-        android:baselineAligned="false"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:background="@drawable/barra_pestanas"
-        android:padding="4dp" />
-
-    <TextView
         android:id="@+id/ritmo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minLines="2"
         android:paddingStart="20dp"
-        android:paddingTop="8dp"
+        android:paddingTop="10dp"
         android:paddingEnd="20dp"
         android:fontFamily="@font/geist"
         android:textColor="@color/suave"

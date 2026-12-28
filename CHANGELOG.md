@@ -18,6 +18,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Icons on the save and repeat buttons.
 - New main screen, matching the PC one: scripts as cards, with the start of the text and how long they take.
 
+### Changed
+
+- You no longer choose a length: it is worked out from the text.
+- Scripts go from oldest to newest, with **#MyPrompter** first.
+- The main button is now called **Vídeo** (video).
+
 ## [1.4.0] · 2026-12-27
 
 ### Added

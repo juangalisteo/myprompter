@@ -46,7 +46,7 @@ class BaseDatos private constructor(private val context: Context) :
 
     /** Añade el guion de ejemplo, de un minuto. */
     fun cargarEjemplo() {
-        guardar(Guion(titulo = nombreEjemplo(), texto = textoEjemplo(), segundos = 60))
+        guardar(Guion(titulo = nombreEjemplo(), texto = textoEjemplo()))
     }
 
     fun textoEjemplo(): String = context.resources.openRawResource(R.raw.guion_ejemplo)
@@ -117,7 +117,6 @@ class BaseDatos private constructor(private val context: Context) :
                     guardar(
                         Guion(
                             titulo = nuevo.titulo, texto = nuevo.texto,
-                            segundos = tiempoParaTexto(nuevo.texto),
                             archivo = nuevo.archivo, huella = nuevo.huella,
                         )
                     )
@@ -148,7 +147,7 @@ class BaseDatos private constructor(private val context: Context) :
         ).use { it.count > 0 }
 
     private fun consultar(filtro: String?, datos: Array<String>?): List<Guion> {
-        val columnas = arrayOf("id", "titulo", "texto", "segundos", "hecho", "archivo", "huella")
+        val columnas = arrayOf("id", "titulo", "texto", "hecho", "archivo", "huella")
         val lista = mutableListOf<Guion>()
         readableDatabase.query("guiones", columnas, filtro, datos, null, null, "id").use { c ->
             while (c.moveToNext()) {
@@ -156,10 +155,9 @@ class BaseDatos private constructor(private val context: Context) :
                     id = c.getLong(0),
                     titulo = c.getString(1),
                     texto = c.getString(2),
-                    segundos = c.getInt(3),
-                    hecho = c.getInt(4) == 1,
-                    archivo = c.getString(5),
-                    huella = c.getString(6),
+                    hecho = c.getInt(3) == 1,
+                    archivo = c.getString(4),
+                    huella = c.getString(5),
                 )
             }
         }

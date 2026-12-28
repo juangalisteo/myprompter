@@ -15,13 +15,13 @@
 
 <p align="center">
   <b>Un teleprompter para Android que te graba mientras lees.</b><br>
-  Escribe el guion, elige la duración y pulsa <b>Grabar</b>.<br>
+  Escribe el guion y pulsa <b>Grabar</b>.<br>
   El texto sube solo junto a la cámara y no sale en el vídeo.
 </p>
 
 <p align="center">
   <img src="docs/capturas/guiones.png" alt="Lista de guiones" width="200">
-  <img src="docs/capturas/editar.png" alt="Escribir un guion y elegir la duración" width="200">
+  <img src="docs/capturas/editar.png" alt="Escribir un guion" width="200">
   <img src="docs/capturas/grabar.png" alt="Pantalla de grabar, con el guion junto a la cámara" width="200">
   <img src="docs/capturas/menu.png" alt="Menú al mantener pulsado un guion" width="200">
 </p>
@@ -63,7 +63,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | **Velocidad** | El texto sube a un ritmo constante, unas 150 palabras por minuto. Con el botón **1×** de la pantalla de grabar lo pones más lento (borde rojo, unas 112 palabras) o más rápido (borde verde, unas 169). Se recuerda para la próxima vez. |
 | **En horizontal** | Tumba el móvil en la pantalla de grabar y el guion se lee a pantalla completa, sin cámara ni grabación. De pie, vuelve la cámara. |
 | **Con el PC** | Un programa para Windows con el mismo teleprompter. Los guiones que guardas en el PC salen solos en el móvil, y un icono manda los vídeos al PC por wifi. |
-| **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
+| **Duración** | Se calcula sola con lo largo que es el texto, y sale en la tarjeta de cada guion. |
 | **Aviso de tiempo** | Al escribir ves cuánto dura el guion, y te avisa si se pasa del tiempo elegido. Cuenta con la velocidad que tengas puesta. |
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: verde si vas a tiempo, rojo si te has pasado y gris si no hay límite. |
 | **Cuenta atrás** | 3, 2, 1. Empieza a grabar durante el 1, que lo avisa con un destello rojo, y deja un poco de aire al principio. |
@@ -91,7 +91,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 ## Cómo se usa
 
 1. **01 · Guion**: pulsa **Vídeo**, ponle un nombre y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
-2. **02 · Duración**: elige el tiempo. Debajo verás cuánto dura el texto.
+2. **02 · Duración**: no hay que ponerla. Debajo del texto ves lo que dura, y se ajusta sola.
 3. **03 · Grabar**: elige la velocidad con el botón de la izquierda y pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
 4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
 5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`, con el nombre del guion, la fecha y la hora.
@@ -147,7 +147,7 @@ MYPROMPTER
 │       ├── main/
 │       │   ├── java/…/myprompter/
 │       │   │   ├── ListaActivity.kt    Pestañas y guiones
-│       │   │   ├── EditarActivity.kt   Texto y duración
+│       │   │   ├── EditarActivity.kt   Título y texto
 │       │   │   ├── GrabarActivity.kt   Cámara, texto y revisión
 │       │   │   ├── Avisos.kt           Menús y avisos con «Deshacer»
 │       │   │   ├── FilaDeslizable.kt   Tarjeta que se desliza para eliminar
