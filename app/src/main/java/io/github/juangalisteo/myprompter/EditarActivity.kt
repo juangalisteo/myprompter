@@ -11,6 +11,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
@@ -120,10 +121,16 @@ class EditarActivity : ComponentActivity() {
         val segundos = dentro.findViewById<Rueda>(R.id.segundos)
         minutos.preparar(60, tiempo / 60, vueltas = false)
         segundos.preparar(60, tiempo % 60, vueltas = true)
+        val teclado = getSystemService(InputMethodManager::class.java)
+        val minutosEscritos = dentro.findViewById<EditText>(R.id.minutosEscritos)
+        val segundosEscritos = dentro.findViewById<EditText>(R.id.segundosEscritos)
+        dejarEscribir(minutos, minutosEscritos) { segundos.alTocarElCentro?.invoke() }
+        dejarEscribir(segundos, segundosEscritos) { teclado.hideSoftInputFromWindow(it.windowToken, 0) }
         val ventana = AlertDialog.Builder(this).setView(dentro).create()
         dentro.findViewById<View>(R.id.cancelar).setOnClickListener { ventana.dismiss() }
         dentro.findViewById<View>(R.id.aceptar).setOnClickListener {
-            val nuevo = minutos.valor * 60 + segundos.valor
+            // Vale lo que se esté escribiendo, aunque no se haya cerrado el teclado.
+            val nuevo = escritoO(minutosEscritos, minutos) * 60 + escritoO(segundosEscritos, segundos)
             if (nuevo > 0) tiempo = nuevo
             ventana.dismiss()
         }
@@ -133,6 +140,36 @@ class EditarActivity : ComponentActivity() {
             (ANCHO_TIEMPO * resources.displayMetrics.density).toInt(), WindowManager.LayoutParams.WRAP_CONTENT
         )
     }
+
+    /** Al tocar el número del centro de la [rueda], se escribe en [cuadro] con el teclado. */
+    private fun dejarEscribir(rueda: Rueda, cuadro: EditText, alAcabar: (View) -> Unit) {
+        rueda.alTocarElCentro = {
+            cuadro.setText(rueda.valor.toString())
+            cuadro.visibility = View.VISIBLE
+            rueda.visibility = View.INVISIBLE
+            cuadro.requestFocus()
+            cuadro.selectAll()
+            cuadro.post { getSystemService(InputMethodManager::class.java).showSoftInput(cuadro, 0) }
+        }
+        val dejar = {
+            if (cuadro.visibility == View.VISIBLE) {
+                rueda.poner(escritoO(cuadro, rueda))
+                rueda.visibility = View.VISIBLE
+                cuadro.visibility = View.GONE
+            }
+        }
+        cuadro.setOnFocusChangeListener { _, dentro -> if (!dentro) dejar() }
+        cuadro.setOnEditorActionListener { _, _, _ ->
+            alAcabar(cuadro)
+            dejar()
+            true
+        }
+    }
+
+    /** Lo escrito en [cuadro], hasta 59; si no se está escribiendo o está en blanco, lo de la [rueda]. */
+    private fun escritoO(cuadro: EditText, rueda: Rueda): Int =
+        cuadro.text.toString().toIntOrNull()?.takeIf { cuadro.visibility == View.VISIBLE }?.coerceAtMost(59)
+            ?: rueda.valor
 
     /** Un nombre largo se corta con «…» antes del tiempo, menos mientras se escribe. */
     private fun prepararNombre() {

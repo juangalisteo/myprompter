@@ -18,6 +18,10 @@ class Rueda @JvmOverloads constructor(context: Context, atributos: AttributeSet?
     private val alto = (36 * resources.displayMetrics.density).toInt()
     private val letra = resources.getFont(R.font.geist_semi)
     private var cuantos = 1
+    private var vueltas = false
+
+    /** Al tocar el número del centro: para escribirlo con el teclado. */
+    var alTocarElCentro: (() -> Unit)? = null
 
     init {
         layoutManager = LinearLayoutManager(context)
@@ -31,7 +35,13 @@ class Rueda @JvmOverloads constructor(context: Context, atributos: AttributeSet?
     /** Números del 0 a [cuantos], sin contarlo. Con [vueltas], después del último viene el primero. */
     fun preparar(cuantos: Int, valor: Int, vueltas: Boolean) {
         this.cuantos = cuantos
+        this.vueltas = vueltas
         adapter = Numeros(if (vueltas) cuantos * 200 else cuantos, vueltas)
+        poner(valor)
+    }
+
+    fun poner(valor: Int) {
+        stopScroll()
         val sitio = if (vueltas) cuantos * 100 + valor else valor
         (layoutManager as LinearLayoutManager).scrollToPositionWithOffset(sitio, 0)
     }
@@ -71,8 +81,10 @@ class Rueda @JvmOverloads constructor(context: Context, atributos: AttributeSet?
             fontFeatureSettings = "tnum"
             setTextColor(context.getColor(R.color.texto))
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, 21f)
-            // Al tocar uno, se pone en el centro.
-            setOnClickListener { smoothScrollBy(0, top - alto) }
+            // Al tocar uno, se pone en el centro; el que ya está ahí, se escribe.
+            setOnClickListener {
+                if (abs(top - alto) < alto / 2) alTocarElCentro?.invoke() else smoothScrollBy(0, top - alto)
+            }
         })
 
         override fun onBindViewHolder(hueco: Hueco, sitio: Int) {

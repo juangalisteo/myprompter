@@ -71,7 +71,16 @@ with sync_playwright() as pw:
     p.click("#tiempo [value=si]")
     assert p.evaluate("tiempo") == 119
     p.click("#ed-reloj")
-    p.evaluate("segundos.poner(30)")
+    # Tocando el número se escribe: 20 minutos y 45 segundos. Un 90 se queda en 59.
+    p.locator(".rueda").first.click(position=dict(x=40, y=69))
+    foto("2_escribir")
+    p.keyboard.type("20")
+    p.keyboard.press("Tab")
+    p.keyboard.type("90")
+    assert numeros() == [20, 59], numeros()
+    p.keyboard.type("45")
+    assert numeros() == [20, 45], numeros()
+    p.evaluate("minutos.poner(1), segundos.poner(30)")
     p.locator(".rueda").first.press("Enter")
     foto("2_editor")
     p.click("#ed-guardar")

@@ -206,6 +206,29 @@ class RecorridoTest {
         foto("18_tiempo_girado")
         ver("aceptar").click()
         Thread.sleep(500)
+        // Tocando los números se escriben: 20 y 45. Un 90 se queda en 59.
+        ver("reloj").click()
+        Thread.sleep(800)
+        movil.click(ruedaMin.centerX(), ruedaMin.centerY())
+        ver("minutosEscritos")
+        Thread.sleep(1200)
+        assertEquals("2", ver("minutosEscritos").text)
+        for (n in listOf(2, 0)) movil.pressKeyCode(android.view.KeyEvent.KEYCODE_0 + n)
+        foto("18_tiempo_escrito")
+        movil.pressEnter()
+        ver("segundosEscritos")
+        Thread.sleep(500)
+        for (n in listOf(9, 0)) movil.pressKeyCode(android.view.KeyEvent.KEYCODE_0 + n)
+        ver("aceptar").click()
+        Thread.sleep(500)
+        ver("reloj").click()
+        Thread.sleep(800)
+        movil.click(ver("segundos").visibleBounds.centerX(), ver("segundos").visibleBounds.centerY())
+        Thread.sleep(800)
+        assertEquals("59", ver("segundosEscritos").text)
+        ver("segundosEscritos").text = "45"
+        ver("aceptar").click()
+        Thread.sleep(500)
         ver("titulo").text = "Un nombre muy largo que no cabe entero al lado del tiempo"
         ver("texto").click()
         Thread.sleep(1200)
@@ -214,7 +237,7 @@ class RecorridoTest {
         Thread.sleep(800)
         ver("volver").click()
         ver("nuevo")
-        assertEquals(179, BaseDatos.de(app).listar().single().segundos)
+        assertEquals(20 * 60 + 45, BaseDatos.de(app).listar().single().segundos)
 
         // Deslizar a «Hechos» y volver.
         movil.swipe(900, 1300, 150, 1300, 20)

@@ -92,7 +92,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 ## Cómo se usa
 
 1. **01 · Guion**: pulsa **Vídeo**, ponle un nombre y escribe el texto, o toca el icono de pegar si ya lo tienes copiado.
-2. **02 · Tiempo**: un minuto, si no dices otra cosa. Para cambiarlo, toca el reloj rojo y gira las ruedas de minutos y segundos.
+2. **02 · Tiempo**: un minuto, si no dices otra cosa. Para cambiarlo, toca el reloj rojo y gira las ruedas de minutos y segundos, o toca un número y escríbelo.
 3. **03 · Grabar**: elige la velocidad con el botón de la izquierda y pulsa el botón redondo. Tras el 3, 2, 1, lee la línea que señala la marca roja.
 4. Vuelve a pulsar el botón para parar. Al llegar al tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
 5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`, con el nombre del guion, la fecha y la hora.

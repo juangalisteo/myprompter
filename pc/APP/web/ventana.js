@@ -290,11 +290,12 @@ function volverDelEditor() {
 el("ed-titulo").oninput = el("ed-texto").oninput = repasar;
 el("ed-titulo").onkeydown = e => { if (e.key === "Enter") el("ed-texto").focus(); };
 
-/** Una rueda de números, como la del despertador: con la del ratón, arrastrando, con un clic o con las flechas. */
+/** Una rueda de números, como la del despertador: con la del ratón, arrastrando, con un clic,
+    con las flechas o, tocando el número del centro, escribiéndolo. */
 class Rueda {
   static ALTO = 46;
   constructor(caja, vueltas) {
-    Object.assign(this, { caja, vueltas, sitio: 0, meta: 0 });
+    Object.assign(this, { caja, vueltas, sitio: 0, meta: 0, escrito: "" });
     this.filas = Array.from({ length: 5 }, () => caja.appendChild(document.createElement("span")));
     let agarre = null, girado = 0;
     caja.onwheel = e => {
@@ -308,11 +309,12 @@ class Rueda {
     caja.onpointermove = e => {
       if (!agarre) return;
       const lejos = agarre.y - e.clientY;
-      if (Math.abs(lejos) > 4) agarre.movido = true;
+      if (Math.abs(lejos) > 4 && !agarre.movido) { agarre.movido = true; this.dejar(); }
       if (agarre.movido) { this.sitio = this.dentro(agarre.sitio + lejos / Rueda.ALTO); this.meta = Math.round(this.sitio); this.pintar(); }
     };
     caja.onpointerup = e => {
-      if (agarre && !agarre.movido) this.mover(Math.floor((e.clientY - caja.getBoundingClientRect().top) / Rueda.ALTO) - 1);
+      const fila = Math.floor((e.clientY - caja.getBoundingClientRect().top) / Rueda.ALTO) - 1;
+      if (agarre && !agarre.movido) fila ? this.mover(fila) : this.escribir("");
       agarre = null;
       this.animar();
     };
@@ -320,12 +322,22 @@ class Rueda {
     caja.onkeydown = e => {
       const salto = { ArrowDown: 1, ArrowUp: -1 }[e.key];
       if (salto) { e.preventDefault(); this.mover(salto); }
+      if (/^\d$/.test(e.key)) this.escribir(this.escrito.length < 2 ? this.escrito + e.key : e.key);
+      if (e.key === "Backspace") this.escribir(this.escrito.slice(0, -1));
     };
+    caja.onblur = () => this.dejar();
   }
   dentro(n) { return this.vueltas ? n : Math.min(59, Math.max(0, n)); }
   get valor() { return (this.meta % 60 + 60) % 60; }
   poner(n) { this.sitio = this.meta = n; this.pintar(); }
-  mover(n) { this.meta = this.dentro(this.meta + n); this.animar(); }
+  /** El número del centro, en rojo mientras se escribe. */
+  escribir(cifras) {
+    this.escrito = cifras;
+    this.caja.classList.add("escribe");
+    if (cifras) { cancelAnimationFrame(this.latido); this.poner(Math.min(59, Number(cifras))); }
+  }
+  dejar() { this.escrito = ""; this.caja.classList.remove("escribe"); }
+  mover(n) { this.dejar(); this.meta = this.dentro(this.meta + n); this.animar(); }
   animar() {
     cancelAnimationFrame(this.latido);
     const falta = this.meta - this.sitio;
@@ -339,6 +351,7 @@ class Rueda {
       fila.textContent = this.vueltas ? String((n % 60 + 60) % 60).padStart(2, "0") : n >= 0 && n < 60 ? n : "";
       fila.style.transform = `translateY(${(n - this.sitio) * Rueda.ALTO}px) scale(${1 - .2 * lejos})`;
       fila.style.opacity = 1 - .7 * lejos;
+      fila.classList.toggle("centro", lejos < .5);
     });
     this.caja.setAttribute("aria-valuenow", this.valor);
   }
@@ -355,7 +368,7 @@ el("ed-reloj").onclick = () => {
   el("tiempo").showModal();
 };
 for (const b of el("tiempo").querySelectorAll("button")) b.onclick = () => ponerTiempo(b.value === "si");
-el("tiempo").onkeydown = e => { if (e.key === "Enter" && e.target.className === "rueda") { e.preventDefault(); ponerTiempo(true); } };
+el("tiempo").onkeydown = e => { if (e.key === "Enter" && e.target.classList.contains("rueda")) { e.preventDefault(); ponerTiempo(true); } };
 el("ed-volver").onclick = volverDelEditor;
 el("ed-eliminar").onclick = async () => { if (await eliminarGuion(abierto.archivo)) cerrarEditor(); };
 el("ed-guardar").onclick = async () => { if (await guardar()) cerrarEditor(); };

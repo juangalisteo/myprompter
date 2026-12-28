@@ -95,7 +95,7 @@ To update, install the new APK over the old one: your scripts are kept.
 ## How to use it
 
 1. **01 · Script**: press **Vídeo** (video), give it a name and write the text, or tap the paste icon if you have already copied it.
-2. **02 · Time**: one minute unless you say otherwise. To change it, tap the red clock and spin the minute and second wheels.
+2. **02 · Time**: one minute unless you say otherwise. To change it, tap the red clock and spin the minute and second wheels, or tap a number and type it.
 3. **03 · Record**: choose the speed with the button on the left and press the round button. After 3, 2, 1, read the line next to the red mark.
 4. Press the button again to stop. When the time is reached, the timer's dot turns red, but the recording does not stop on its own.
 5. **04 · Save**: watch the take and save it, or repeat it. Videos go to `Movies/MyPrompter`, named with the script name, date and time.

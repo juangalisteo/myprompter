@@ -16,7 +16,8 @@ menu: editar, copiar texto y eliminar (va a la papelera de Windows).
 Son archivos .md en la carpeta GUIONES, y cada archivo es un guion: el nombre del archivo es
 el titulo, y dentro va solo el texto que vas a leer. Si cambias el nombre del archivo, cambia
 el titulo; si cambias el titulo, cambia el nombre del archivo.
-El reloj rojo, a la derecha del titulo, es el tiempo del guion: haz clic y gira las ruedas. Al llegar a ese tiempo, el punto verde pasa a rojo. De fabrica, un minuto.
+El reloj rojo, a la derecha del titulo, es el tiempo del guion: haz clic y gira las ruedas, o haz
+clic en un numero y escribelo. Al llegar a ese tiempo, el punto verde pasa a rojo. De fabrica, un minuto.
 Windows no admite en los nombres estos signos: \ / : * ? " < > |
 
 LEER
