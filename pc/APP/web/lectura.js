@@ -3,11 +3,15 @@
 "use strict";
 
 const POR_MINUTO = 150;
+const PAREJAS = 2; // Cuánto importa que las líneas midan lo mismo.
 // Palabras que piden la siguiente: una línea no debe acabar en ellas.
 const ENLACES = new Set(`a ante bajo con contra de del desde durante en entre hacia hasta para por según sin
 sobre tras al el la los las lo un una unos unas y e o u ni que si no mi mis tu tus su sus me te se le les
 nos os muy más tan como cuando donde pero aunque porque es son ha he has han hay este esta estos estas
 ese esa esos esas cada todo toda todos todas qué cómo cuál quién`.split(/\s+/));
+
+// «aprendido a / comprenderte»: la «a» se queda arriba y la línea siguiente empieza por el verbo.
+const VERBO = /[aeií]r(me|te|se|l[aeo]s?|nos|os)*[^\p{L}]*$/iu;
 
 /** Parte el texto en líneas que quepan y se lean bien: parecidas de largo, sin palabras
     sueltas y sin acabar en «el», «de» o «a». Respeta los saltos y las líneas vacías. */
@@ -25,10 +29,12 @@ function partir(palabras, mide, ancho) {
     for (let fin = i + 1; fin <= total; fin++) {
       const largo = mide(palabras.slice(i, fin).join(" "));
       if (largo > ancho && fin > i + 1) break;
-      let coste = .3 + Math.max(0, 1 - largo / ancho) ** 2;
+      let coste = .3 + PAREJAS * Math.max(0, 1 - largo / ancho) ** 2;
       const ultima = palabras[fin - 1];
       if (fin < total) {
-        if (ENLACES.has(ultima.toLowerCase().replace(/^[¿¡«"'(]+|[¿¡«"'(]+$/g, ""))) coste += .5;
+        if (ultima.toLowerCase() === "a" && VERBO.test(palabras[fin])) coste -= .12;
+        else if (palabras[fin].toLowerCase() === "a" && VERBO.test(palabras[fin + 1] || "")) coste += .8;
+        else if (ENLACES.has(ultima.toLowerCase().replace(/^[¿¡«"'(]+|[¿¡«"'(]+$/g, ""))) coste += .8;
         else if (/[.,;:?!…»)]$/.test(ultima)) coste -= .12;
       } else if (i > 0 && fin - i === 1) coste += .6;
       coste += mejor[fin][0];

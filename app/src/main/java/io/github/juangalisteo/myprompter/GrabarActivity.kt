@@ -455,6 +455,12 @@ class GrabarActivity : ComponentActivity() {
 
         val marca = findViewById<View>(R.id.marca)
         texto.post {
+            // Las líneas, parecidas de largo y cortadas por el sentido, como en horizontal.
+            val ancho = texto.width - texto.paddingLeft - texto.paddingRight - 2f
+            val lineas = repartir(guion.texto.trimEnd(), ancho) { texto.paint.measureText(it) }
+            texto.text = conRojas(lineas.joinToString("\n"))
+        }
+        texto.post {
             val medidas = marca.layoutParams as FrameLayout.LayoutParams
             medidas.topMargin = margen
             medidas.height = texto.lineHeight

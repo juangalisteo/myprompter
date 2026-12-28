@@ -58,6 +58,13 @@ me te se le les nos os muy más tan como cuando donde pero aunque porque es son 
 esta estos estas ese esa esos esas cada todo toda todos todas qué cómo cuál quién"""
     .split(Regex("\\s+")).toSet()
 
+/** «aprendido a / comprenderte»: la «a» se queda arriba y la línea siguiente empieza por el verbo. */
+private val VERBO =
+    Regex("[aeií]r(me|te|se|l[aeo]s?|nos|os)*[^\\p{L}]*$", RegexOption.IGNORE_CASE)
+
+/** Cuánto importa que las líneas midan lo mismo. */
+private const val PAREJAS = 2
+
 /**
  * Parte el texto en líneas que quepan y se lean bien: parecidas de largo, sin palabras sueltas
  * y sin acabar en «el», «de» o «a». Igual que en el PC (pc/APP/web/lectura.js).
@@ -79,10 +86,13 @@ private fun partir(palabras: List<String>, ancho: Float, medir: (String) -> Floa
             val largo = medir(palabras.subList(i, fin).joinToString(" "))
             if (largo > ancho && fin > i + 1) break
             val hueco = (1 - largo / ancho).coerceAtLeast(0f)
-            var este = 0.3f + hueco * hueco
+            var este = 0.3f + PAREJAS * hueco * hueco
             val ultima = palabras[fin - 1]
             if (fin < total) {
-                if (ultima.lowercase().trim('¿', '¡', '«', '"', '\'', '(') in ENLACES) este += 0.5f
+                val siguiente = palabras[fin]
+                if (ultima.lowercase() == "a" && VERBO.containsMatchIn(siguiente)) este -= 0.12f
+                else if (siguiente.lowercase() == "a" && fin + 1 < total && VERBO.containsMatchIn(palabras[fin + 1])) este += 0.8f
+                else if (ultima.lowercase().trim('¿', '¡', '«', '"', '\'', '(') in ENLACES) este += 0.8f
                 else if (ultima.last() in ".,;:?!…»)") este -= 0.12f
             } else if (i > 0 && fin - i == 1) {
                 este += 0.6f

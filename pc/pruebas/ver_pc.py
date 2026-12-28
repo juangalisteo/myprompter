@@ -93,6 +93,11 @@ with sync_playwright() as pw:
     p.locator(".ficha", has_text="#MyPrompter").get_by_title("Leer").click()
     esperar(lambda: p.evaluate("!!(lector && lector.lineas)"), 20)
     lector = lambda que: p.evaluate("lector." + que)
+    # Los mismos casos que en la app. Cada letra mide 1.
+    frase = "¿De qué sirve comprender el mundo si todavía no has aprendido a comprenderte a ti mismo?"
+    for ancho, lineas in ((34, ["¿De qué sirve comprender el mundo", "si todavía no has aprendido a", "comprenderte a ti mismo?"]),
+                          (28, ["¿De qué sirve comprender", "el mundo si todavía", "no has aprendido a", "comprenderte a ti mismo?"])):
+        assert p.evaluate("([t, a]) => repartir(t, x => x.length, a)", [frase, ancho]) == lineas
     foto("8_antes")
     p.keyboard.press("Space")
     p.wait_for_timeout(300)
