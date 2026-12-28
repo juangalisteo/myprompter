@@ -72,6 +72,7 @@ class GrabarActivity : ComponentActivity() {
 
     private val camara by lazy { findViewById<PreviewView>(R.id.camara) }
     private val texto by lazy { findViewById<TextView>(R.id.guion) }
+    private val raya by lazy { findViewById<View>(R.id.raya) }
     private val cuenta by lazy { findViewById<TextView>(R.id.cuenta) }
     private val reloj by lazy { findViewById<TextView>(R.id.reloj) }
     private val punto by lazy { findViewById<View>(R.id.punto) }
@@ -93,6 +94,9 @@ class GrabarActivity : ComponentActivity() {
     /** Momento en que empieza a subir el texto. Vale 0 mientras no ha llegado. */
     private var inicio = 0L
     private var cancelada = false
+
+    /** Altura de la raya del final cuando el texto no se ha movido. */
+    private var sitioRaya = 0f
 
     /** La revisión estaba en marcha al salir de la app: hay que reanudarla al volver. */
     private var reanudarVideo = false
@@ -352,7 +356,7 @@ class GrabarActivity : ComponentActivity() {
         botonVelocidad.visibility = View.VISIBLE
         botonVelocidad.isEnabled = true
         ponerBoton(parar = false)
-        texto.translationY = 0f
+        moverTexto(0f)
         pintarReloj(0)
     }
 
@@ -434,7 +438,8 @@ class GrabarActivity : ComponentActivity() {
     private fun prepararTexto() {
         val densidad = resources.displayMetrics.density
         val margen = (6 * densidad).toInt()
-        texto.text = guion.texto
+        // Sin renglones vacíos al final, para que la raya quede junto a la última frase.
+        texto.text = guion.texto.trimEnd()
         texto.setPadding(texto.paddingLeft, margen, texto.paddingRight, margen)
 
         val marca = findViewById<View>(R.id.marca)
@@ -443,6 +448,7 @@ class GrabarActivity : ComponentActivity() {
             medidas.topMargin = margen
             medidas.height = texto.lineHeight
             marca.layoutParams = medidas
+            colocarRaya(margen, densidad)
             // Solo se ven 3 líneas, para que el texto no tape la cara.
             val ventana = findViewById<View>(R.id.ventana)
             ventana.layoutParams = ventana.layoutParams.apply {
@@ -453,6 +459,24 @@ class GrabarActivity : ComponentActivity() {
         findViewById<View>(R.id.ventana).setOnTouchListener { _, _ -> true }
 
         colocarPanel()
+    }
+
+    /** La raya del final: debajo de la última línea y tan ancha como ella. */
+    private fun colocarRaya(margen: Int, densidad: Float) {
+        val lineas = texto.layout ?: return
+        val ultima = lineas.lineCount - 1
+        val base = lineas.getLineBaseline(ultima) + texto.paint.descent()
+        sitioRaya = margen + base + 8 * densidad
+        raya.layoutParams = raya.layoutParams.apply {
+            width = lineas.getLineWidth(ultima).coerceAtLeast(96 * densidad).toInt()
+        }
+        moverTexto(texto.translationY)
+    }
+
+    /** El texto y la raya del final suben a la vez. */
+    private fun moverTexto(altura: Float) {
+        texto.translationY = altura
+        raya.translationY = sitioRaya + altura
     }
 
     /** El panel empieza donde empieza la imagen, sin pisar la franja negra de arriba. */
@@ -484,7 +508,7 @@ class GrabarActivity : ComponentActivity() {
                 val avance = (ahoraMs - inicio) / 1000f *
                     LINEAS_POR_SEGUNDO * velocidad.factor * texto.lineHeight
                 val ultima = lineas.getLineTop(lineas.lineCount - 1).toFloat()
-                texto.translationY = -avance.coerceAtMost(ultima)
+                moverTexto(-avance.coerceAtMost(ultima))
             }
             pintarReloj(((ahoraMs - inicioVideo) / 1000).toInt())
             Choreographer.getInstance().postFrameCallback(this)

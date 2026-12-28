@@ -42,6 +42,14 @@
                     android:textSize="30sp" />
             </ScrollView>
 
+            <!-- Raya del final: sube con el texto, debajo de la última línea. -->
+            <View
+                android:id="@+id/raya"
+                android:layout_width="0dp"
+                android:layout_height="6dp"
+                android:layout_gravity="top|center_horizontal"
+                android:background="@color/acento" />
+
             <!-- Marca de lectura: la línea que toca leer. -->
             <View
                 android:id="@+id/marca"

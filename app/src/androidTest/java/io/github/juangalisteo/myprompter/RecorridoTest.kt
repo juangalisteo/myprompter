@@ -233,6 +233,32 @@ class RecorridoTest {
     }
 
     @Test
+    fun c_rayaDelFinal() {
+        BaseDatos.de(app).guardar(Guion(titulo = "Final", texto = "Mañana por la noche\nveremos one piece\n\n"))
+        abrirApp()
+        ver("grabar").click()
+        ver("boton")
+        movil.wait(Until.findObject(By.res(app.packageName, "boton").enabled(true)), 20000)
+        Thread.sleep(1000)
+        foto("24_raya_principio")
+        ver("boton").click()
+        Thread.sleep(9000)
+        foto("24_raya_final")
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val pantalla = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED).first()
+            val raya = pantalla.findViewById<View>(R.id.raya)
+            val marca = pantalla.findViewById<View>(R.id.marca)
+            val panel = pantalla.findViewById<View>(R.id.panel)
+            assertEquals("Grosor de la raya", marca.width, raya.height)
+            assertTrue("La raya no está debajo de la última línea", raya.y >= marca.y + marca.height * 0.8f)
+            assertTrue("La raya no se ve", raya.y + raya.height < panel.height && raya.width > 0)
+        }
+        ver("boton").click()
+        ver("guardar", 20000)
+    }
+
+    @Test
     fun d_listaLlenaPorGrabar() = listaLlena(hechos = false)
 
     @Test
