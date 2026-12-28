@@ -34,7 +34,7 @@ object Mover {
             }
         }
         // Donde se dejó, cuando ya se sabe lo que mide todo.
-        var altura = ajustes(contexto).getFloat("altura", 0f)
+        var altura = ajustes(contexto).getFloat("bajada", 0f)
         panel.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> panel.post { poner(altura) } }
         var agarre = 0f
         val arrastrar = View.OnTouchListener { _, evento ->
@@ -45,7 +45,7 @@ object Mover {
                     altura = panel.translationY
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                    ajustes(contexto).edit().putFloat("altura", altura).apply()
+                    ajustes(contexto).edit().putFloat("bajada", altura).apply()
             }
             true
         }

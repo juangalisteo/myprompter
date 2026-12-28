@@ -536,24 +536,30 @@ class GrabarActivity : ComponentActivity() {
         raya.translationY = sitioRaya + altura
     }
 
-    /** El panel llega hasta arriba, y el texto empieza justo debajo del objetivo de la cámara. */
+    /** El panel empieza donde empieza la imagen de la cámara, y el texto, por debajo del objetivo. */
     private fun colocarPanel() {
         val panel = findViewById<View>(R.id.panel)
         val lugar = IntArray(2)
         val aire = (26 * resources.displayMetrics.density).toInt()
         camara.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            // La cámara, a lo ancho y en 16:9, deja una franja negra arriba y otra abajo.
+            val franja = ((camara.height - camara.width * 16 / 9) / 2).coerceAtLeast(0)
             val objetivo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 window.decorView.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0
             } else {
                 0
             }
-            val sitio = maxOf(objetivo, aire)
-            if (panel.paddingTop != sitio) panel.post { panel.setPadding(0, sitio, 0, 0) }
+            val sitio = maxOf(objetivo - franja, aire)
+            val medidas = panel.layoutParams as FrameLayout.LayoutParams
+            if (panel.paddingTop != sitio || medidas.topMargin != franja) panel.post {
+                panel.setPadding(0, sitio, 0, 0)
+                panel.layoutParams = medidas.apply { topMargin = franja }
+            }
         }
         // Suelto, baja hasta justo encima de los botones, para no taparlos nunca.
         Mover.preparar(panel, findViewById(R.id.ventana)) {
             pausa.getLocationOnScreen(lugar)
-            (lugar[1] - aire - panel.height).toFloat()
+            (lugar[1] - aire - panel.height - panel.top).toFloat()
         }
     }
 

@@ -745,6 +745,9 @@ class RecorridoTest {
         ver("logo").click()
         assertEquals(texto(R.string.mover_bloqueado), abrir().contentDescription)
         val arriba = alGrabar()
+        val franja = (movil.displayHeight - movil.displayWidth * 16 / 9) / 2f
+        assertEquals("No empieza donde la cámara", franja, arriba.top.toFloat(), 4f)
+        foto("26_bloqueado")
         movil.swipe(500, arriba.centerY(), 500, arriba.centerY() + 500, 30)
         assertEquals("Bloqueado y se mueve", arriba, ver("panel").visibleBounds)
         ver("volver").click()

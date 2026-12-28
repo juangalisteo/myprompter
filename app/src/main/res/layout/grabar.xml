@@ -14,7 +14,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <!-- El guion va arriba del todo, pegado al objetivo de la cámara. -->
+        <!-- El guion va arriba, donde empieza la imagen de la cámara. -->
         <FrameLayout
             android:id="@+id/panel"
             android:layout_width="match_parent"
