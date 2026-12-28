@@ -108,7 +108,7 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 3. Guarda tus guiones en la carpeta `GUIONES`, cada uno en un archivo `.md`. La primera línea, con `#`, es el título; lo de debajo, el texto.
 4. El botón redondo abre el teleprompter a pantalla completa. La barra espaciadora lo pone en marcha y lo para, y Escape vuelve a la lista.
 
-**Unir el móvil** (solo la primera vez): con los dos en el mismo wifi, toca el icono de sincronizar del móvil y escribe el código que sale en la ventana del PC. Si Windows pregunta por la red, permite las redes privadas.
+**Unir el móvil** (solo la primera vez): con los dos en el mismo wifi, toca el icono de sincronizar del móvil, pulsa «Móvil sin conectar» en la ventana del PC y escribe el código que sale. Si Windows pregunta por la red, permite las redes privadas.
 
 Desde entonces los guiones llegan solos al abrir la app. El icono manda además los vídeos a la carpeta `VIDEOS`. No se borra nada en ninguno de los dos, y un guion eliminado en el móvil no vuelve a salir mientras no cambie en el PC.
 

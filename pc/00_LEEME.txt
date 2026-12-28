@@ -27,10 +27,11 @@ Escape o la flecha: volver.
 UNIR EL MOVIL (solo la primera vez)
 1. El movil y el PC, en el mismo wifi, con MyPrompter abierto en los dos.
 2. En el movil, toca el icono de sincronizar, arriba a la derecha.
-3. Escribe el codigo que sale arriba a la derecha en la ventana del PC.
+3. En el PC, haz clic en "Movil sin conectar", arriba a la derecha: sale el codigo.
+4. Escribelo en el movil.
 Desde entonces los guiones pasan solos. El icono manda tambien los videos a la carpeta
 VIDEOS. En el movil no se borra nada. El icono de la carpeta, arriba a la derecha, la abre.
-Para unir otro movil, haz clic en "Movil conectado" o "Movil sin conectar": sale otro codigo.
+Para unir otro movil, haz clic en "Movil conectado": sale otro codigo.
 
 SI EL MOVIL PONE "PC SIN CONECTAR"
 - Mira que los dos esten en el mismo wifi, no en el de invitados.
