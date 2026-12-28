@@ -46,10 +46,11 @@ class BaseDatos private constructor(private val context: Context) :
 
     /** Añade el guion de ejemplo, de un minuto. */
     fun cargarEjemplo() {
-        val texto = context.resources.openRawResource(R.raw.guion_ejemplo)
-            .bufferedReader().use { it.readText().trim() }
-        guardar(Guion(titulo = nombreEjemplo(), texto = texto, segundos = 60))
+        guardar(Guion(titulo = nombreEjemplo(), texto = textoEjemplo(), segundos = 60))
     }
+
+    fun textoEjemplo(): String = context.resources.openRawResource(R.raw.guion_ejemplo)
+        .bufferedReader().use { it.readText().trim() }
 
     fun listar(): List<Guion> = consultar(null, null)
 

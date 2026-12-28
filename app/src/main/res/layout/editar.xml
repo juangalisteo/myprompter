@@ -42,7 +42,7 @@
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="12dp"
         android:background="@drawable/recuadro_titulo"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="@font/geist_semi"
         android:hint="@string/titulo"
         android:imeOptions="actionNext"
         android:importantForAutofill="no"

@@ -431,11 +431,13 @@ class RecorridoTest {
         Thread.sleep(500)
 
         // Deslizar un poco: se ve la papelera. Tocarla elimina, y se puede deshacer.
-        val alto = hay("Vídeo 14").visibleBounds.centerY()
-        movil.swipe(700, alto, 400, alto, 40)
+        hay("Vídeo 14")
+        val ficha = ver("deslizable").visibleBounds
+        val alto = ficha.top + 150
+        movil.swipe(ficha.right - 60, alto, ficha.right - 280, alto, 40)
         Thread.sleep(600)
         foto("22_papelera_$letra")
-        movil.click(960, alto)
+        movil.click(ficha.right - 80, alto)
         hay(texto(R.string.guion_eliminado))
         assertEquals(13, BaseDatos.de(app).listar().size)
         hay(texto(R.string.deshacer)).click()
@@ -443,12 +445,12 @@ class RecorridoTest {
         assertEquals(14, BaseDatos.de(app).listar().size)
 
         // Deslizar del todo: se elimina al soltar.
-        movil.swipe(1000, alto, 100, alto, 40)
+        movil.swipe(ficha.right - 15, alto, ficha.left + 15, alto, 40)
         hay(texto(R.string.guion_eliminado))
         assertEquals(13, BaseDatos.de(app).listar().size)
 
         // La lista sigue subiendo, y la pestaña no ha cambiado.
-        movil.swipe(540, 1700, 540, 700, 20)
+        repeat(4) { movil.swipe(300, 2000, 300, 1000, 20) }
         Thread.sleep(800)
         hay("Vídeo 1")
         assertTrue(ver(if (hechos) "pestanaHechos" else "pestanaPendientes").isSelected)

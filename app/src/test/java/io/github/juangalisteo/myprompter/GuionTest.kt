@@ -79,6 +79,17 @@ class GuionTest {
     }
 
     @Test
+    fun laPalabraDeMasPesoDeCadaFrase() {
+        fun rojas(texto: String) = palabrasConPeso(texto, 2).map { texto.substring(it) }
+        assertEquals(listOf("conciencia", "pensamientos"),
+            rojas("La conciencia no se busca fuera. Cuando observas tus pensamientos, despiertas. Mira detenidamente."))
+        assertEquals(listOf("pregunta"), rojas("Vivimos un cambio de era.\nLa pregunta es otra."))
+        assertEquals(emptyList<String>(), rojas("Hola"))
+        assertEquals(emptyList<String>(), rojas(""))
+        assertEquals(listOf(0, 1, 60), listOf(0, 1, 150).map { segundosGuion("hola ".repeat(it)) })
+    }
+
+    @Test
     fun laFirmaEsLaMismaQueEnElPc() {
         // El mismo caso está en pc/pruebas/test_pc.py.
         assertEquals("1765a82a976240f2d58397aaf57bb6d18b38c27b2a7c0d3604a197feb5fd1989", Pc.firmar("llave de prueba", "reto de prueba"))

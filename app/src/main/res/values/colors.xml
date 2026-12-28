@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="fondo">#121417</color>
-    <color name="panel">#1E2126</color>
-    <color name="linea">#343941</color>
-    <color name="texto">#F5F6F7</color>
-    <color name="suave">#A6ADB8</color>
+    <color name="fondo">#0B0B0C</color>
+    <color name="panel">#1F1F21</color>
+    <color name="linea">#29292C</color>
+    <color name="texto">#EEEEF0</color>
+    <color name="suave">#ABABB2</color>
     <color name="acento">#FF6B57</color>
     <color name="sobre_acento">#1A0D0A</color>
     <color name="tiempo_bien">#34C759</color>
     <color name="tiempo_pasado">#FF3B30</color>
     <color name="tiempo_libre">#8E8E93</color>
-    <color name="menu">#2A2E35</color>
+    <color name="ficha">#151516</color>
+    <color name="pelo">#14FFFFFF</color>
+    <color name="menu">#29292C</color>
     <color name="peligro">#FF7A6B</color>
     <color name="borrar">#D93A2F</color>
     <color name="velo">#B3000000</color>

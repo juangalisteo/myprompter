@@ -6,6 +6,9 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -15,10 +18,10 @@ import android.view.animation.LinearInterpolator
 import android.view.animation.RotateAnimation
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.GridView
 import android.widget.BaseAdapter
 import android.widget.ImageButton
 import android.widget.ImageView
-import android.widget.ListView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.recyclerview.widget.RecyclerView
@@ -48,7 +51,10 @@ class ListaActivity : ComponentActivity() {
         pestana(POR_GRABAR).setOnClickListener { paginas.currentItem = POR_GRABAR }
         pestana(HECHOS).setOnClickListener { paginas.currentItem = HECHOS }
 
-        findViewById<View>(R.id.nuevo).setOnClickListener { abrir(EditarActivity::class.java, 0) }
+        findViewById<View>(R.id.nuevo).apply {
+            clipToOutline = true // Las hojas inclinadas no se salen del botón.
+            setOnClickListener { abrir(EditarActivity::class.java, 0) }
+        }
         findViewById<View>(R.id.sincronizar).setOnClickListener {
             sincronizar.tocar { pedirCodigo(otraVez = false) }
         }
@@ -160,6 +166,24 @@ class ListaActivity : ComponentActivity() {
         pestana(POR_GRABAR).text = "Por grabar (${pendientes.size})"
         pestana(HECHOS).text = "Hechos (${hechos.size})"
         marcarPestana(paginas.currentItem)
+
+        // En el botón «Vídeo» asoman los dos primeros guiones o, si faltan, el de ejemplo.
+        val textos = (pendientes + hechos).map { it.texto }.filter { it.isNotBlank() }
+        val ejemplo = BaseDatos.de(this).textoEjemplo()
+        findViewById<TextView>(R.id.hoja1).text = principio(textos.getOrElse(0) { ejemplo })
+        findViewById<TextView>(R.id.hoja2).text = principio(textos.getOrElse(1) { ejemplo })
+    }
+
+    /** Cómo empieza un guion, con alguna palabra en rojo. */
+    private fun principio(texto: String): CharSequence {
+        val trozo = SpannableString(texto.take(220))
+        for (palabra in palabrasConPeso(trozo.toString(), 2)) {
+            trozo.setSpan(
+                ForegroundColorSpan(getColor(R.color.acento)),
+                palabra.first, palabra.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        return trozo
     }
 
     private fun pestana(cual: Int): TextView =
@@ -192,7 +216,7 @@ class ListaActivity : ComponentActivity() {
         private val vacio = vista.findViewById<View>(R.id.vacio)
 
         init {
-            vista.findViewById<ListView>(R.id.lista).adapter = adaptador
+            vista.findViewById<GridView>(R.id.lista).adapter = adaptador
             vista.findViewById<TextView>(R.id.vacioTexto).setText(R.string.vacio)
             val logo = vista.findViewById<ImageButton>(R.id.logo)
             if (cual == POR_GRABAR) {
@@ -224,6 +248,8 @@ class ListaActivity : ComponentActivity() {
             val fila = reciclada ?: layoutInflater.inflate(R.layout.fila, padre, false)
             val guion = guiones[cual][posicion]
             fila.findViewById<TextView>(R.id.titulo).text = guion.titulo
+            fila.findViewById<TextView>(R.id.principio).text = principio(guion.texto)
+            fila.findViewById<TextView>(R.id.dura).text = textoReloj(segundosGuion(guion.texto))
 
             val deslizable = fila.findViewById<FilaDeslizable>(R.id.deslizable)
             deslizable.cerrar(animado = false)

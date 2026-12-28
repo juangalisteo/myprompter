@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- El mismo dibujo que el botón de la pantalla de grabar, en pequeño. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
-    <item>
+    <item android:bottom="4dp" android:left="4dp" android:right="4dp" android:top="4dp">
         <shape android:shape="oval">
             <solid android:color="@color/linea" />
         </shape>
     </item>
-    <item android:bottom="9dp" android:left="9dp" android:right="9dp" android:top="9dp">
+    <item android:bottom="12dp" android:left="12dp" android:right="12dp" android:top="12dp">
         <shape android:shape="oval">
             <stroke android:width="2dp" android:color="@color/texto" />
         </shape>
     </item>
-    <item android:bottom="13.5dp" android:left="13.5dp" android:right="13.5dp" android:top="13.5dp">
+    <item android:bottom="15dp" android:left="15dp" android:right="15dp" android:top="15dp">
         <shape android:shape="oval">
             <solid android:color="@color/acento" />
         </shape>

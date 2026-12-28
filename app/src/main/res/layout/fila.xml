@@ -1,64 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Un guion: cómo empieza, lo que dura y, debajo, su nombre y el botón de grabar.
+     Al deslizar la tarjeta a la izquierda aparece la papelera de debajo. -->
+<io.github.juangalisteo.myprompter.FilaDeslizable xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/deslizable"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:paddingStart="16dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="16dp">
+    android:layout_height="wrap_content">
 
-    <!-- Al deslizar la tarjeta a la izquierda aparece la papelera de debajo. -->
-    <io.github.juangalisteo.myprompter.FilaDeslizable
-        android:id="@+id/deslizable"
+    <FrameLayout
+        android:id="@+id/papelera"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="118dp"
+        android:background="@drawable/fondo_borrar"
+        android:contentDescription="@string/eliminar"
+        android:visibility="invisible">
+
+        <ImageView
+            android:layout_width="72dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:importantForAccessibility="no"
+            android:scaleType="center"
+            android:src="@drawable/ic_papelera" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/tarjeta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/fondo"
+        android:orientation="vertical">
 
         <FrameLayout
-            android:id="@+id/papelera"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/fondo_borrar"
-            android:contentDescription="@string/eliminar"
-            android:visibility="invisible">
+            android:layout_height="118dp"
+            android:background="@drawable/ficha">
 
-            <ImageView
-                android:layout_width="72dp"
+            <View
+                android:layout_width="2dp"
+                android:layout_height="12dp"
+                android:layout_marginStart="9dp"
+                android:layout_marginTop="16dp"
+                android:background="@color/acento" />
+
+            <TextView
+                android:id="@+id/principio"
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_gravity="end"
+                android:fontFamily="sans-serif-medium"
                 android:importantForAccessibility="no"
-                android:scaleType="center"
-                android:src="@drawable/ic_papelera" />
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="1.25"
+                android:paddingStart="18dp"
+                android:paddingTop="15dp"
+                android:paddingEnd="11dp"
+                android:textColor="#D9D9DE"
+                android:textSize="12sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="66dp"
+                android:layout_gravity="bottom"
+                android:layout_margin="1dp"
+                android:background="@drawable/desvanecer" />
+
+            <TextView
+                android:id="@+id/dura"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="7dp"
+                android:background="@drawable/etiqueta_tiempo"
+                android:fontFamily="@font/geist"
+                android:paddingStart="6dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="1dp"
+                android:textColor="@android:color/white"
+                android:textSize="11sp" />
         </FrameLayout>
 
         <LinearLayout
-            android:id="@+id/tarjeta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/tarjeta"
-            android:gravity="center_vertical"
-            android:minHeight="56dp"
-            android:paddingStart="16dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="8dp">
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical">
 
             <TextView
                 android:id="@+id/titulo"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/geist_semi"
                 android:maxLines="1"
                 android:textColor="@color/texto"
-                android:textSize="16sp" />
+                android:textSize="13.5sp" />
 
             <ImageButton
                 android:id="@+id/grabar"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
+                android:layout_marginEnd="-4dp"
                 android:background="@drawable/boton_grabar_mini"
                 android:contentDescription="@string/grabar" />
         </LinearLayout>
-    </io.github.juangalisteo.myprompter.FilaDeslizable>
-</FrameLayout>
+    </LinearLayout>
+</io.github.juangalisteo.myprompter.FilaDeslizable>

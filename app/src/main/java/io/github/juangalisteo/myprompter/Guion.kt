@@ -49,6 +49,24 @@ fun segundosLectura(palabras: Int, velocidad: Velocidad): Int {
     return ((segundos + 2) / 5 * 5).coerceAtLeast(5)
 }
 
+/** Lo que dura un guion a la velocidad normal, para la etiqueta de su tarjeta. */
+fun segundosGuion(texto: String): Int =
+    (contarPalabras(texto) * 60 + PALABRAS_POR_MINUTO - 1) / PALABRAS_POR_MINUTO
+
+/**
+ * Dónde está la palabra de más peso de cada frase, para ponerla en rojo en las tarjetas.
+ * El guion no cambia. Igual que en el PC (pc/APP/web/ventana.js).
+ */
+fun palabrasConPeso(texto: String, cuantas: Int): List<IntRange> =
+    Regex("[^.!?…]+").findAll(texto).mapNotNull { frase ->
+        Regex("\\p{L}{7,}").findAll(frase.value.trimStart().substringAfter(' ', ""))
+            .maxByOrNull { it.value.length }?.let { palabra ->
+                val resto = frase.value.trimStart().substringAfter(' ', "")
+                val desde = frase.range.last + 1 - resto.length + palabra.range.first
+                desde until desde + palabra.value.length
+            }
+    }.take(cuantas).toList()
+
 /** Palabras que piden la siguiente: una línea no debe acabar en ellas. */
 private val ENLACES = """a ante bajo con contra de del desde durante en entre hacia hasta para por
 según sin sobre tras al el la los las lo un una unos unas y e o u ni que si no mi mis tu tus su sus
@@ -58,7 +76,7 @@ esta estos estas ese esa esos esas cada todo toda todos todas qué cómo cuál q
 
 /**
  * Parte el texto en líneas que quepan y se lean bien: parecidas de largo, sin palabras sueltas
- * y sin acabar en «el», «de» o «a». Igual que en el PC (pc/APP/guiones.py).
+ * y sin acabar en «el», «de» o «a». Igual que en el PC (pc/APP/web/lectura.js).
  */
 fun repartir(texto: String, ancho: Float, medir: (String) -> Float): List<String> =
     texto.split("\n").flatMap { parrafo ->

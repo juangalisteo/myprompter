@@ -15,6 +15,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 - El móvil y el PC se unen por wifi con un código. Los guiones llegan solos, y el icono de sincronizar manda los vídeos al PC.
 - En horizontal, las líneas se cortan por el sentido: no quedan palabras sueltas ni acaban en «el», «de» o «a».
 - Iconos en los botones de guardar y de repetir la toma.
+- Pantalla principal nueva, igual que la del PC: guiones en tarjetas, con el principio del texto y lo que duran.
 
 ## [1.4.0] · 27-12-2026
 

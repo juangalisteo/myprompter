@@ -27,7 +27,7 @@
         <item name="android:focusable">true</item>
         <item name="android:background">@drawable/boton</item>
         <item name="android:textColor">@color/texto</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/geist_semi</item>
     </style>
 
     <style name="Boton.Principal">
@@ -44,5 +44,30 @@
         <item name="android:maxLines">1</item>
         <item name="android:background">@drawable/opcion</item>
         <item name="android:textColor">@color/opcion_texto</item>
+    </style>
+
+    <!-- Las dos pestañas de la lista: van dentro de la misma barra. -->
+    <style name="Pestana" parent="Opcion">
+        <item name="android:minHeight">40dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/geist</item>
+        <item name="android:background">@drawable/pestana</item>
+        <item name="android:textColor">@color/pestana_texto</item>
+    </style>
+
+    <!-- Las hojas inclinadas del botón «Vídeo». -->
+    <style name="HojaInclinada">
+        <item name="android:layout_width">74dp</item>
+        <item name="android:layout_height">132dp</item>
+        <item name="android:background">@drawable/hoja_inclinada</item>
+        <item name="android:elevation">6dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+        <item name="android:paddingStart">11dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingEnd">5dp</item>
+        <item name="android:textColor">@color/texto</item>
+        <item name="android:textSize">8dp</item>
     </style>
 </resources>
