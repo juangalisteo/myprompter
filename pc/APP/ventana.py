@@ -125,7 +125,7 @@ class Ventana:
         es_guion = ruta.suffix.lower() == ".md"
         hechos = self.ajustes.leer("hechos", [])
         copia = (ruta, ruta.read_bytes(), ruta.stat().st_mtime, ruta.name in hechos) if es_guion else None
-        a_la_papelera(ruta)
+        guiones.a_la_papelera(ruta)
         if not es_guion:
             return {}
         self.conexion.poner_hechos({ruta.name: False})
@@ -332,26 +332,6 @@ def buscar_navegador():
             if casa and (ruta := Path(casa) / cual).is_file():
                 return str(ruta)
     return None
-
-
-def a_la_papelera(ruta):
-    """A la papelera de reciclaje: si ha sido sin querer, se recupera de ahí."""
-    if not WINDOWS:
-        ruta.unlink()
-        return
-    import ctypes
-    from ctypes import wintypes as w
-
-    class Orden(ctypes.Structure):
-        _fields_ = [("ventana", w.HWND), ("que", w.UINT), ("desde", w.LPCWSTR), ("hasta", w.LPCWSTR),
-                    ("como", ctypes.c_ushort), ("cortado", w.BOOL), ("nombres", w.LPVOID), ("titulo", w.LPCWSTR)]
-
-    desde = ctypes.create_unicode_buffer(str(ruta) + "\0")  # La lista acaba en dos ceros.
-    orden = Orden(None, 3, ctypes.cast(desde, w.LPCWSTR), None, 0x40 | 0x10 | 0x4 | 0x400, False, None, None)
-    shell = ctypes.WinDLL("shell32").SHFileOperationW
-    shell.argtypes = [ctypes.POINTER(Orden)]
-    if shell(ctypes.byref(orden)) or orden.cortado or ruta.exists():
-        raise OSError("No se ha podido eliminar: puede que otro programa lo tenga abierto")
 
 
 def abrir_carpeta(carpeta):

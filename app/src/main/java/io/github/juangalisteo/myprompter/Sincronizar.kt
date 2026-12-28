@@ -8,7 +8,7 @@ import java.io.IOException
 import java.util.concurrent.Executors
 
 /**
- * Une la lista de guiones con el PC. Los guiones vienen solos; los vídeos se mandan cuando
+ * Une la lista de guiones con el PC. Los guiones van y vienen solos; los vídeos se mandan cuando
  * se toca el icono. Vive fuera de las pantallas, para que cambiar de una a otra no corte nada.
  */
 class Sincronizar private constructor(private val contexto: Context) {
@@ -55,9 +55,40 @@ class Sincronizar private constructor(private val contexto: Context) {
 
     private fun traerGuiones() {
         val datos = BaseDatos.de(contexto)
-        if (datos.recibir(pc.guiones())) pantalla.post { alLlegarGuiones?.invoke() }
+        val faltan = igualar(datos, emptySet())
+        if (faltan.isNotEmpty()) {
+            Thread.sleep(VOLVER_A_MIRAR_MS)
+            igualar(datos, faltan)
+        }
         val hechos = datos.listar().mapNotNull { g -> g.archivo?.let { it to g.hecho } }.toMap()
         if (hechos.isNotEmpty()) pc.hechos(hechos)
+    }
+
+    /** Deja los mismos guiones en los dos sitios. Devuelve los que faltan en el PC. */
+    private fun igualar(datos: BaseDatos, faltaban: Set<String>): Set<String> {
+        val delPc = pc.guiones()
+        val faltan = mutableSetOf<String>()
+        var cambios = false
+        try {
+            for (paso in repartir(datos.listar(), datos.eliminados(), delPc, faltaban, System.currentTimeMillis())) {
+                when (paso) {
+                    is Paso.Falta -> if (pc.alDia) faltan += paso.archivo
+                    is Paso.Subir -> if (pc.alDia) subir(datos, paso.guion.copy(archivo = null, huella = null))
+                    is Paso.Cambiar -> if (pc.alDia) subir(datos, paso.guion)
+                    is Paso.BorrarAlli -> if (pc.alDia) pc.eliminar(paso.eliminado)
+                    is Paso.Olvidar -> datos.olvidarEliminado(paso.archivo)
+                    else -> if (datos.aplicar(paso)) cambios = true
+                }
+            }
+        } finally {
+            if (cambios) pantalla.post { alLlegarGuiones?.invoke() }
+        }
+        return faltan
+    }
+
+    private fun subir(datos: BaseDatos, guion: Guion) {
+        val (archivo, huella) = pc.guardar(guion) ?: return
+        datos.subido(guion, archivo, huella)
     }
 
     // --- El icono ---
@@ -95,6 +126,8 @@ class Sincronizar private constructor(private val contexto: Context) {
             var final = Estado.APAGADO
             try {
                 if (pc.unir(codigo)) {
+                    // Puede ser otro PC: se juntan los guiones de los dos y no se borra ninguno.
+                    BaseDatos.de(contexto).desligar()
                     traerGuiones()
                     final = Estado.CONECTADO
                 } else {
@@ -149,8 +182,9 @@ class Sincronizar private constructor(private val contexto: Context) {
     }
 
     companion object {
-        private const val CADA_MS = 8000L
+        private const val CADA_MS = 5000L
         private const val MINIMO_MS = 900L
+        private const val VOLVER_A_MIRAR_MS = 3000L
 
         @Volatile
         private var unica: Sincronizar? = null

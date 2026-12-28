@@ -21,7 +21,10 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 /** Un guion tal como llega del PC. */
-data class GuionPc(val archivo: String, val titulo: String, val texto: String, val huella: String)
+data class GuionPc(
+    val archivo: String, val titulo: String, val texto: String, val huella: String,
+    val hecho: Boolean = false, val creado: Long = 0,
+)
 
 /** El PC ya no reconoce la llave: hay que volver a unirlos con el código. */
 class SinPermiso : IOException()
@@ -165,6 +168,10 @@ class Pc(contexto: Context) {
         }
     }
 
+    /** Falso si el programa del PC es de antes y no sabe recibir guiones. */
+    var alDia = false
+        private set
+
     fun guiones(): List<GuionPc> {
         val lista = JSONArray(pedir("/guiones"))
         return (0 until lista.length()).map { i ->
@@ -172,23 +179,47 @@ class Pc(contexto: Context) {
             GuionPc(
                 uno.getString("archivo"), uno.getString("titulo"),
                 uno.getString("texto"), uno.getString("huella"),
+                uno.optBoolean("hecho"), (uno.optDouble("creado", 0.0) * 1000).toLong(),
             )
+        }.also { alDia = (0 until lista.length()).all { i -> lista.getJSONObject(i).has("hecho") } }
+    }
+
+    /**
+     * Crea o cambia un guion en el PC. Devuelve su archivo y su huella, o nada si allí también
+     * ha cambiado: en la próxima vuelta se verá qué hacer.
+     */
+    fun guardar(guion: Guion): Pair<String, String>? {
+        val datos = JSONObject().put("titulo", guion.titulo).put("texto", guion.texto)
+            .put("hecho", guion.hecho)
+        guion.archivo?.let { datos.put("archivo", it).put("huella", guion.huella) }
+        val respuesta = mandar("/guion", datos) ?: return null
+        return respuesta.getString("archivo") to respuesta.getString("huella")
+    }
+
+    /** Lo manda a la papelera del PC. */
+    fun eliminar(uno: Eliminado) {
+        mandar("/eliminar", JSONObject().put("archivo", uno.archivo).put("huella", uno.huella))
+    }
+
+    /** Nada si el PC dice que no puede ser: no lo entiende, ya no está o ha cambiado. */
+    private fun mandar(ruta: String, datos: JSONObject): JSONObject? {
+        val conexion = abrir(ruta, "POST")
+        try {
+            val bytes = datos.toString().toByteArray()
+            conexion.doOutput = true
+            conexion.setFixedLengthStreamingMode(bytes.size)
+            conexion.outputStream.use { it.write(bytes) }
+            if (conexion.responseCode in listOf(400, 404, 409)) return null
+            comprobar(conexion)
+            return JSONObject(leer(conexion))
+        } finally {
+            conexion.disconnect()
         }
     }
 
     /** Le dice al PC cuáles de sus guiones están hechos, para que salgan igual allí. */
     fun hechos(cuales: Map<String, Boolean>) {
-        val conexion = abrir("/hechos", "POST")
-        try {
-            val datos = JSONObject(cuales).toString().toByteArray()
-            conexion.doOutput = true
-            conexion.setFixedLengthStreamingMode(datos.size)
-            conexion.outputStream.use { it.write(datos) }
-            // Un programa del PC de antes no lo entiende: lo demás funciona igual.
-            if (conexion.responseCode !in listOf(400, 404)) comprobar(conexion)
-        } finally {
-            conexion.disconnect()
-        }
+        mandar("/hechos", JSONObject(cuales))
     }
 
     /** Los vídeos que el PC ya tiene. */

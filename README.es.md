@@ -117,7 +117,7 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 
 **Unir el móvil** (solo la primera vez): con los dos en el mismo wifi, toca el icono de sincronizar del móvil y escribe el código que sale en la ventana del PC. Si Windows pregunta por la red, permite las redes privadas.
 
-Desde entonces los guiones llegan solos al abrir la app. Los que grabas pasan a **Hechos** en los dos. El icono manda además los vídeos a la carpeta `VIDEOS`. Lo que eliminas en uno no se borra en el otro, y un guion eliminado en el móvil no vuelve a salir mientras no cambie en el PC.
+Desde entonces, con la app abierta y el PC encendido, los guiones son los mismos en el móvil, en el programa y en la carpeta: lo que creas, cambias o eliminas en un sitio pasa solo a los otros. Los que grabas pasan a **Hechos** en los dos. El icono manda además los vídeos a la carpeta `VIDEOS`. Lo eliminado va a la papelera de Windows. Si cambias el mismo guion en los dos a la vez, se quedan los dos. Los vídeos no se eliminan de un sitio a otro.
 
 ## Cómo funciona por dentro
 

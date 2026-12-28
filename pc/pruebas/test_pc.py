@@ -202,8 +202,46 @@ class ConElMovil(unittest.TestCase):
         (self.raiz / "GUIONES" / "uno.md").write_text("# Uno\nHola ñ", "utf-8")
         (self.raiz / "GUIONES" / "vacio.md").write_text("# Vacío", "utf-8")
         codigo, lista = self.pedir("GET", "/guiones", llave=llave)
-        self.assertEqual([(g["archivo"], g["titulo"], g["texto"]) for g in lista], [("uno.md", "Uno", "Hola ñ")])
+        self.assertEqual([(g["archivo"], g["titulo"], g["texto"]) for g in lista], [("uno.md", "Uno", "Hola ñ"), ("vacio.md", "Vacío", "")])
         self.assertTrue(self.pc.conectado)
+
+    def test_lo_del_movil_tambien_aqui(self):
+        llave = self.unir()
+        carpeta = self.raiz / "GUIONES"
+        mandar = lambda ruta, con=llave, **datos: self.pedir("POST", ruta, json.dumps(datos), con)
+        self.assertEqual(mandar("/guion", None, titulo="a", texto="b")[0], 401)
+        self.assertEqual(mandar("/eliminar", None, archivo="a.md", huella="")[0], 401)
+        # Uno nuevo.
+        codigo, uno = mandar("/guion", titulo="¿Qué tal?", texto="Hola\n\nadiós", hecho=True)
+        self.assertEqual((codigo, uno["archivo"]), (200, "¿Qué tal.md"))
+        en_lista = self.pedir("GET", "/guiones", llave=llave)[1][0]
+        self.assertEqual((en_lista["titulo"], en_lista["texto"], en_lista["huella"], en_lista["hecho"]),
+                         ("¿Qué tal?", "Hola\n\nadiós", uno["huella"], True))
+        # Cambiado: lo que sigue igual no pierde sus marcas.
+        (carpeta / "marcas.md").write_text("# Uno\n\nHola **ya**\n", "utf-8")
+        huella = next(g for g in self.pc.lista() if g["archivo"] == "marcas.md")["huella"]
+        codigo, dos = mandar("/guion", archivo="marcas.md", huella=huella, titulo="Dos", texto="Hola ya")
+        self.assertEqual((codigo, (carpeta / "marcas.md").read_text("utf-8")), (200, "# Dos\n\nHola **ya**\n"))
+        # Si aquí ha cambiado mientras tanto, ni se pisa ni se elimina.
+        self.assertEqual(mandar("/guion", archivo="marcas.md", huella=huella, titulo="Tres", texto="x")[0], 409)
+        self.assertEqual(mandar("/eliminar", archivo="marcas.md", huella=huella)[0], 409)
+        self.assertTrue((carpeta / "marcas.md").exists())
+        # Eliminado.
+        self.assertEqual(mandar("/eliminar", archivo="marcas.md", huella=dos["huella"])[0], 200)
+        self.assertFalse((carpeta / "marcas.md").exists())
+        self.assertEqual(mandar("/eliminar", archivo="marcas.md", huella=dos["huella"])[0], 200)
+        self.assertEqual(mandar("/guion", archivo="marcas.md", huella="", titulo="a", texto="b")[0], 404)
+        # Solo los guiones de la carpeta.
+        for malo in ("../ajustes.json", "..\\ajustes.json", "ajustes.json"):
+            self.assertEqual(mandar("/guion", archivo=malo, huella="", titulo="a", texto="b")[0], 404)
+            mandar("/eliminar", archivo=malo, huella="")
+        self.assertTrue((self.raiz / "ajustes.json").exists())
+        self.assertEqual(mandar("/guion", titulo=" ", texto="")[0], 400)
+
+    def test_si_no_se_puede_mirar_no_dice_que_no_hay(self):
+        llave = self.unir()
+        (self.raiz / "GUIONES").rmdir()
+        self.assertEqual(self.pedir("GET", "/guiones", llave=llave)[0], 503)
 
     def test_hechos(self):
         llave = self.unir()

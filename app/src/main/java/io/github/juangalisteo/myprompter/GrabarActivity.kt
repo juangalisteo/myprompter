@@ -642,7 +642,7 @@ class GrabarActivity : ComponentActivity() {
         disco.execute {
             val bien = try {
                 Galeria.guardar(applicationContext, archivo, guion.titulo)
-                BaseDatos.de(applicationContext).guardar(guion.copy(hecho = true))
+                BaseDatos.de(applicationContext).marcarHecho(guion.id)
                 archivo.delete()
                 true
             } catch (e: Exception) {

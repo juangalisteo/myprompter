@@ -30,8 +30,9 @@ UNIR EL MOVIL (solo la primera vez)
 1. El movil y el PC, en el mismo wifi, con MyPrompter abierto en los dos.
 2. En el movil, toca el icono de sincronizar, arriba a la derecha.
 3. Escribe el codigo que sale abajo a la izquierda en la ventana del PC.
-Desde entonces los guiones pasan solos. El icono manda tambien los videos a la carpeta
-VIDEOS. En el movil no se borra nada. "Carpeta", abajo a la izquierda, la abre.
+Desde entonces los guiones son los mismos en el movil, en el programa y en la carpeta:
+lo que creas, cambias o eliminas en un sitio pasa a los otros, con la app abierta. El icono manda tambien los videos a la carpeta
+VIDEOS. Los videos no se borran de un sitio a otro. "Carpeta", abajo a la izquierda, la abre.
 Para unir otro movil, haz clic en "Movil": sale otro codigo.
 
 SI EL PUNTO DEL MOVIL SIGUE EN GRIS

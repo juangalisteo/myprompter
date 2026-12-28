@@ -120,7 +120,7 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 
 **Pairing the phone** (only once): with both on the same Wi-Fi, tap the sync icon on the phone and type the code shown in the PC window. If Windows asks about the network, allow private networks.
 
-From then on, scripts arrive when you open the app. The ones you record move to **Hechos** (done) on both. The icon also sends the videos to the `VIDEOS` folder. What you delete on one is not deleted on the other, and a script deleted on the phone does not come back unless it changes on the PC.
+From then on, with the app open and the PC on, the scripts are the same on the phone, in the program and in the folder: whatever you create, edit or delete in one place carries over to the others. The ones you record move to **Hechos** (done) on both. The icon also sends the videos to the `VIDEOS` folder. Deleted scripts go to the Windows recycle bin. If you edit the same script on both at once, both versions are kept. Videos are never deleted from one place to the other.
 
 ## How it works inside
 

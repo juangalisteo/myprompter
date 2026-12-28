@@ -9,6 +9,7 @@ sys.dont_write_bytecode = True
 PC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PC / "APP"))
 import interfaz
+import ventana as modulo_ventana
 from ventana import WINDOWS
 from playwright.sync_api import sync_playwright
 
@@ -121,6 +122,15 @@ with sync_playwright() as pw:
         foto("5_video")
         p.click("#cine .redondo")
     foto("3_inicio")
+    p.click("[data-ver=videos]")
+    abiertas = []
+    modulo_ventana.abrir_carpeta = lambda cual: abiertas.append(cual.name)
+    for hoja, letras in (("videos", "Carpeta de vídeos"), ("guiones", "Carpeta de guiones"), ("inicio", "Carpeta")):
+        p.click(f"[data-ver={hoja}]")
+        assert p.inner_text("#carpeta") == letras
+        p.click("#carpeta")
+        p.wait_for_timeout(200)
+    assert abiertas == ["VIDEOS", "GUIONES", raiz.name], abiertas
     p.click("[data-ver=videos]")
     foto("4_videos")
     if sys.argv[2:]:

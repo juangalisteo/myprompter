@@ -65,6 +65,7 @@ class Conexion:
         self.ultima = 0.0
         self.recibiendo = 0
         self.cerrojo = threading.Lock()
+        self.escribir = threading.Lock()
         self.web = self.udp = None
 
     # --- Estado, para la ventana ---
@@ -155,6 +156,51 @@ class Conexion:
             if self.fallos >= FALLOS:
                 self.ensenar_codigo()  # Demasiados intentos: ese código ya no vale.
             return None
+
+    # --- Guiones: lo que se hace en el móvil, también aquí ---
+
+    def lista(self):
+        hechos = set(self.ajustes.leer("hechos", []))
+        campos = ("archivo", "titulo", "texto", "huella", "creado")
+        return [{**{c: g[c] for c in campos}, "hecho": g["archivo"] in hechos}
+                for g in guiones.listar(self.carpeta_guiones, completa=True)]
+
+    def _hallar(self, archivo):
+        return next((r for r in self.carpeta_guiones.glob("*")
+                     if r.name == archivo and r.suffix.lower() == ".md"), None)
+
+    @staticmethod
+    def _huella(ruta):
+        return guiones.resumir(*guiones.separar(guiones.abrir(ruta), ruta.stem))
+
+    def guardar_guion(self, datos):
+        """Uno nuevo, o uno cambiado. Si aquí también ha cambiado, no lo pisa: responde 409."""
+        archivo, titulo, texto = (str(datos.get(c) or "") for c in ("archivo", "titulo", "texto"))
+        if not titulo.strip() and not texto.strip():
+            return 400, None
+        with self.escribir:
+            if archivo:
+                ruta = self._hallar(archivo)
+                if not ruta:
+                    return 404, None
+                if self._huella(ruta) != datos.get("huella"):
+                    return 409, None
+                guiones.cambiar(ruta, titulo, texto)
+            else:
+                ruta = self.carpeta_guiones / guiones.guardar(self.carpeta_guiones, "", titulo, texto)
+                self.poner_hechos({ruta.name: datos.get("hecho") is True})
+            return 200, dict(archivo=ruta.name, huella=self._huella(ruta))
+
+    def eliminar_guion(self, datos):
+        """A la papelera de Windows. Si ha cambiado aquí desde entonces, se queda."""
+        with self.escribir:
+            ruta = self._hallar(str(datos.get("archivo") or ""))
+            if ruta:
+                if self._huella(ruta) != datos.get("huella"):
+                    return 409
+                guiones.a_la_papelera(ruta)
+                self.poner_hechos({ruta.name: False})
+            return 200
 
     # --- Hechos ---
 
@@ -251,17 +297,18 @@ class Peticion(BaseHTTPRequestHandler):
         if not self.permitido():
             return
         if self.path == "/guiones":
-            lista = guiones.listar(self.conexion.carpeta_guiones)
-            campos = ("archivo", "titulo", "texto", "huella")
-            self.responder(200, [{c: g[c] for c in campos} for g in lista if g["texto"]])
+            try:
+                self.responder(200, self.conexion.lista())
+            except OSError:
+                self.responder(503)
         elif self.path == "/videos":
             self.responder(200, self.conexion.videos())
         else:
             self.responder(404)
 
     def do_POST(self):
-        if self.path == "/hechos":
-            return self.hechos()
+        if self.path in ("/hechos", "/guion", "/eliminar"):
+            return self.sincronizar()
         largo = self.largo(200)
         if largo is None:
             return
@@ -279,20 +326,28 @@ class Peticion(BaseHTTPRequestHandler):
         else:
             self.responder(404)
 
-    def hechos(self):
+    def sincronizar(self):
         if not self.permitido():
             return
         largo = self.largo(1 << 20)
         if largo is None:
             return
         try:
-            cuales = json.loads(self.rfile.read(largo))
+            datos = json.loads(self.rfile.read(largo))
         except ValueError:
-            cuales = None
-        if not isinstance(cuales, dict):
+            datos = None
+        if not isinstance(datos, dict):
             return self.responder(400)
-        self.conexion.poner_hechos(cuales)
-        self.responder(200)
+        try:
+            if self.path == "/hechos":
+                self.conexion.poner_hechos(datos)
+                self.responder(200)
+            elif self.path == "/guion":
+                self.responder(*self.conexion.guardar_guion(datos))
+            else:
+                self.responder(self.conexion.eliminar_guion(datos))
+        except OSError:
+            self.responder(500)
 
     def do_PUT(self):
         if not self.permitido():

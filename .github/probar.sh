@@ -28,10 +28,11 @@ adb logcat -s Girar:I | while read -r linea; do
     *pccambia*)
       printf '# ¿Qué ha dicho ahora?\n\nOtro texto.\n' > "$PC/GUIONES/uno.md"
       printf '# Nuevo de ahora\n\nHola.\n' > "$PC/GUIONES/tres.md" ;;
+    *pcborra*) mv "$PC/GUIONES/Desde el móvil.md" "$PC/del_movil.md" ;;
     *pcapaga*) pkill -f servidor_prueba.py ;;
   esac
 done &
-timeout 540 adb shell am instrument -w $APP.test/androidx.test.runner.AndroidJUnitRunner | tee salida/resultado.txt
+timeout 660 adb shell am instrument -w $APP.test/androidx.test.runner.AndroidJUnitRunner | tee salida/resultado.txt
 pkill -f "logcat -s Girar" || true
 adb logcat -d > salida/registro.txt
 adb pull /sdcard/Android/data/$APP/files/fotos salida/ || true
@@ -45,6 +46,11 @@ for video in "$PC"/VIDEOS/*; do
 done
 # Y el guion grabado en el móvil sale como hecho en el PC.
 grep -A3 '"hechos"' "$PC/ajustes.json" | grep -q 'uno.md' || { echo "El PC no sabe lo que está hecho"; exit 1; }
+# En la carpeta tiene que haber lo mismo que en el móvil.
+ls "$PC/GUIONES"
+test "$(ls "$PC/GUIONES" | sort | tr '\n' ' ')" = "tres.md uno.md " || { echo "La carpeta no está igual que el móvil"; exit 1; }
+grep -q "Cambiado en el móvil." "$PC/GUIONES/tres.md" || { echo "No ha llegado el cambio"; exit 1; }
+grep -q "Escrito aquí." "$PC/del_movil.md" || { echo "No ha llegado el nuevo"; exit 1; }
 echo "Vídeos iguales en el PC: $iguales" | tee -a salida/resultado.txt
 test "$iguales" -ge 1 || exit 1
 grep -q "^OK (" salida/resultado.txt

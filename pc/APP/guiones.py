@@ -5,6 +5,7 @@ Copyright (C) 2026 Juan Bautista Galisteo Marqués y juanmacasado. Licencia GPL-
 """
 import hashlib
 import re
+import sys
 from pathlib import Path
 
 
@@ -53,8 +54,18 @@ def creado(datos):
     return min(getattr(datos, "st_birthtime", datos.st_mtime), datos.st_mtime)
 
 
-def listar(carpeta):
-    """Los guiones de la carpeta: MyPrompter.md primero y después por fecha, del más antiguo al más nuevo."""
+def resumir(titulo, texto):
+    """Una huella corta del contenido, para saber si un guion ha cambiado."""
+    return hashlib.sha256(f"{titulo}\0{texto}".encode()).hexdigest()[:16]
+
+
+def listar(carpeta, completa=False):
+    """Los guiones de la carpeta: MyPrompter.md primero y después por fecha, del más antiguo al más nuevo.
+
+    «completa» es para sincronizar: si algo no se puede leer, avisa en vez de callárselo.
+    """
+    if completa and not Path(carpeta).is_dir():
+        raise FileNotFoundError("No está la carpeta de los guiones")
     encontrados = []
     for ruta in Path(carpeta).glob("*"):
         try:
@@ -63,9 +74,10 @@ def listar(carpeta):
             titulo, texto = separar(abrir(ruta), ruta.stem)
             datos = ruta.stat()
         except OSError:
+            if completa:
+                raise  # Que el móvil no crea que se ha borrado: ya preguntará otra vez.
             continue  # Se está guardando o borrando ahora mismo.
-        huella = hashlib.sha256(f"{titulo}\0{texto}".encode()).hexdigest()[:16]
-        encontrados.append(dict(archivo=ruta.name, titulo=titulo, texto=texto, huella=huella,
+        encontrados.append(dict(archivo=ruta.name, titulo=titulo, texto=texto, huella=resumir(titulo, texto),
                                 fecha=datos.st_mtime, creado=creado(datos)))
     return sorted(encontrados, key=lambda g: (g["archivo"] != "MyPrompter.md", g["creado"], g["archivo"]))
 
@@ -97,3 +109,31 @@ def guardar(carpeta, archivo, titulo, texto):
     ruta = Path(carpeta) / archivo if archivo else nombre_libre(carpeta, titulo)
     ruta.write_text(f"# {titulo}\n\n{texto}\n", "utf-8")
     return ruta.name
+
+
+def cambiar(ruta, titulo, texto):
+    """Lo que llega cambiado del móvil. Lo que siga igual conserva sus marcas de Markdown."""
+    titulo_limpio, texto_limpio = separar(abrir(ruta), ruta.stem)
+    titulo_escrito, texto_escrito = leer(ruta)
+    guardar(ruta.parent, ruta.name, titulo_escrito if titulo == titulo_limpio else titulo,
+            texto_escrito if texto == texto_limpio else texto)
+
+
+def a_la_papelera(ruta):
+    """A la papelera de reciclaje: si ha sido sin querer, se recupera de ahí."""
+    if sys.platform != "win32":
+        ruta.unlink()
+        return
+    import ctypes
+    from ctypes import wintypes as w
+
+    class Orden(ctypes.Structure):
+        _fields_ = [("ventana", w.HWND), ("que", w.UINT), ("desde", w.LPCWSTR), ("hasta", w.LPCWSTR),
+                    ("como", ctypes.c_ushort), ("cortado", w.BOOL), ("nombres", w.LPVOID), ("titulo", w.LPCWSTR)]
+
+    desde = ctypes.create_unicode_buffer(str(ruta) + "\0")  # La lista acaba en dos ceros.
+    orden = Orden(None, 3, ctypes.cast(desde, w.LPCWSTR), None, 0x40 | 0x10 | 0x4 | 0x400, False, None, None)
+    shell = ctypes.WinDLL("shell32").SHFileOperationW
+    shell.argtypes = [ctypes.POINTER(Orden)]
+    if shell(ctypes.byref(orden)) or orden.cortado or ruta.exists():
+        raise OSError("No se ha podido eliminar: puede que otro programa lo tenga abierto")

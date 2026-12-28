@@ -86,6 +86,8 @@ class EditarActivity : ComponentActivity() {
             }
             return
         }
+        // Sin cambios no se guarda: puede haber llegado del PC uno más nuevo.
+        if (guion.id != 0L && nuevo == guion) return
         guion = nuevo.copy(id = datos.guardar(nuevo))
     }
 

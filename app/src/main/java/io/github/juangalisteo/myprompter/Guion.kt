@@ -12,6 +12,10 @@ data class Guion(
     /** Archivo del PC del que viene, y su contenido resumido para saber si ha cambiado. */
     val archivo: String? = null,
     val huella: String? = null,
+    /** Si se ha cambiado aquí desde la última vez que se unió con el PC. */
+    val tocado: Int = LIMPIO,
+    /** Cuándo se creó, en milisegundos: da el orden de la lista. */
+    val creado: Long = 0,
 ) {
     /** El tiempo del guion, según lo largo que es su texto. */
     val segundos: Int get() = tiempoParaTexto(texto)
