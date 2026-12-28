@@ -255,7 +255,7 @@ class RecorridoTest {
         val sitioReloj = ver("reloj").visibleBounds
         assertTrue("El tiempo no está arriba a la derecha", sitioReloj.left > movil.displayWidth * 2 / 3)
         assertTrue("El tiempo no está a la altura de la marca", sitioReloj.top in ver("ventana").visibleBounds.let { it.top..it.top + 90 })
-        assertTrue("El texto pisa el tiempo", bordeTexto() < ver("punto").visibleBounds.left)
+        comprobarHueco()
         // La pausa, encima del botón de parar y centrada con él.
         val (sitioPausa, sitioParar) = ver("pausa").visibleBounds to ver("boton").visibleBounds
         assertTrue("La pausa no está encima", sitioPausa.bottom < sitioParar.top)
@@ -675,15 +675,17 @@ class RecorridoTest {
         assertTrue("Dura $duracion s y tocaba entre $marcado y $tope", duracion in marcado - 1.0..tope)
     }
 
-    /** Hasta dónde llega la línea más larga, en la pantalla. */
-    private fun bordeTexto(): Float {
-        var borde = 0f
+    /** Ninguna línea llega hasta el tiempo. */
+    private fun comprobarHueco() {
+        var peor = "" to 0f
+        var tiempo = 0f
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            val guion = ActivityLifecycleMonitorRegistry.getInstance()
-                .getActivitiesInStage(Stage.RESUMED).first().findViewById<TextView>(R.id.guion)
-            borde = guion.paddingLeft + (0 until guion.lineCount).maxOf { guion.layout.getLineWidth(it) }
+            val pantalla = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).first()
+            val guion = pantalla.findViewById<TextView>(R.id.guion)
+            peor = guion.text.lines().map { it.toString() to guion.paddingLeft + guion.paint.measureText(it.toString()) }.maxByOrNull { it.second }!!
+            tiempo = pantalla.findViewById<android.view.View>(R.id.tiempo).left.toFloat()
         }
-        return borde
+        assertTrue("«${peor.first}» llega a ${peor.second} y el tiempo empieza en $tiempo", peor.second + 6 < tiempo)
     }
 
     /** Se activa antes de grabar, se arrastra y se queda donde se deja; bloqueado, vuelve arriba. */
