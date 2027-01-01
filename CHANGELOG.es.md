@@ -6,6 +6,12 @@ Todos los cambios importantes de MyPrompter se apuntan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [2.1.1] · 01-01-2027
+
+### Cambiado
+
+- Al presentarte, «soy» y tu nombre salen en rojo, en el móvil y en el PC: «Hola, **soy Juan**». El nombre tiene que ir con mayúscula. La palabra importante de cada frase sigue saliendo en rojo.
+
 ## [2.1.0] · 01-01-2027
 
 ### Añadido

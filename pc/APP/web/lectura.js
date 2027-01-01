@@ -68,21 +68,34 @@ está están estás estar estaba estaban estabas estamos estoy será serán ser�
 const peso = (palabra, veces) => RELLENO.has(palabra.toLowerCase()) ? 0
   : 5 * (veces.get(familia(palabra)) || 1) + palabra.length - (/mente$/i.test(palabra) ? 6 : 0);
 
-/** El texto, con la palabra importante de cada frase en rojo. El guion no cambia. Igual que en el móvil (Agente.kt). */
+/** Cuando alguien se presenta: «soy Juan», «soy Juan Galisteo». El nombre va con mayúscula, así que «soy consciente» no cuenta. */
+const PRESENTACION = /(?<!\p{L})[Ss]oy(\s+\p{Lu}\p{Ll}+)+(?!\p{L})/gu;
+
+/** El texto, con la palabra importante de cada frase en rojo y, si alguien se presenta, su «soy» con el nombre. El guion no cambia. Igual que en el móvil (Agente.kt). */
 function resaltar(texto, cuantas = Infinity, guion = texto) {
   const trozos = [], veces = temas(guion);
   for (const frase of texto.match(/[^.!?…]+[.!?…]*|[.!?…]+/g) || []) {
     const palabras = conSentido(frase);
-    if (!palabras.length || cuantas-- <= 0) { trozos.push(frase); continue; }
-    // La primera de la frase solo vale si no hay otra.
-    const primera = frase.search(/\p{L}/u), otras = palabras.filter(p => p.index !== primera);
-    const validas = otras.length ? otras : palabras;
-    const mejor = validas.reduce((a, b) => peso(b[0], veces) > peso(a[0], veces) ? b : a);
-    // Si en la frase hay dos de la misma familia, la que sale antes.
-    const { 0: elegida, index } = validas.find(p => familia(p[0]) === familia(mejor[0]));
-    const roja = document.createElement("em");
-    roja.textContent = elegida;
-    trozos.push(frase.slice(0, index), roja, frase.slice(index + elegida.length));
+    const rojas = [...frase.matchAll(PRESENTACION)].map(p => [p.index, p.index + p[0].length]);
+    if (!palabras.length && !rojas.length || cuantas-- <= 0) { trozos.push(frase); continue; }
+    if (palabras.length) {
+      // La primera de la frase solo vale si no hay otra.
+      const primera = frase.search(/\p{L}/u), otras = palabras.filter(p => p.index !== primera);
+      const validas = otras.length ? otras : palabras;
+      const mejor = validas.reduce((a, b) => peso(b[0], veces) > peso(a[0], veces) ? b : a);
+      // Si en la frase hay dos de la misma familia, la que sale antes.
+      const { 0: elegida, index } = validas.find(p => familia(p[0]) === familia(mejor[0]));
+      // Si ya está en la presentación, no se repite.
+      if (!rojas.some(([desde, hasta]) => index >= desde && index < hasta)) rojas.push([index, index + elegida.length]);
+    }
+    let puesto = 0;
+    for (const [desde, hasta] of rojas.sort((a, b) => a[0] - b[0])) {
+      const roja = document.createElement("em");
+      roja.textContent = frase.slice(desde, hasta);
+      trozos.push(frase.slice(puesto, desde), roja);
+      puesto = hasta;
+    }
+    trozos.push(frase.slice(puesto));
   }
   return trozos;
 }

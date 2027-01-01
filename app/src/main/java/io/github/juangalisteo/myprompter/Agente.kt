@@ -20,6 +20,9 @@ está están estás estar estaba estaban estabas estamos estoy será serán ser�
 conmigo consigo nosotros vosotros ellos ellas usted ustedes alguien nadie otro otra otros otras nuestro nuestra nuestros nuestras suyo suya aquí allí siempre nunca"""
     .split(Regex("\\s+")).toSet()
 
+/** Cuando alguien se presenta: «soy Juan», «soy Juan Galisteo». El nombre va con mayúscula, así que «soy consciente» no cuenta. */
+private val PRESENTACION = Regex("(?<!\\p{L})[Ss]oy(\\s+\\p{Lu}\\p{Ll}+)+(?!\\p{L})")
+
 private val LETRAS = Regex("\\p{L}+")
 private val TILDES = Regex("\\p{M}+")
 
@@ -31,7 +34,7 @@ private fun conSentido(texto: String): List<MatchResult> =
     LETRAS.findAll(texto).filter { it.value.length >= 4 && it.value.lowercase() !in ENLACES }.toList()
 
 /**
- * Dónde está la palabra importante de cada frase.
+ * Dónde está la palabra importante de cada frase y, si alguien se presenta, su «soy» con el nombre.
  * [guion] es el texto entero, del que sale el tema. En las tarjetas solo se ve el principio: [alcance] dice
  * hasta qué letra, y si la elegida queda tapada, la más importante de las que se ven.
  */
@@ -42,7 +45,7 @@ fun palabrasConPeso(
     fun peso(palabra: String) = if (palabra.lowercase() in RELLENO) 0 else
         TEMA * (veces[familia(palabra)] ?: 1) + palabra.length - (if (palabra.endsWith("mente", ignoreCase = true)) MENTE else 0)
 
-    return Regex("[^.!?…]+").findAll(texto).mapNotNull { frase ->
+    return Regex("[^.!?…]+").findAll(texto).map { frase ->
         val primera = frase.value.indexOfFirst { it.isLetter() }
         fun elegir(palabras: List<MatchResult>): MatchResult? {
             // La primera de la frase solo vale si no hay otra.
@@ -56,6 +59,9 @@ fun palabrasConPeso(
         val palabras = conSentido(frase.value)
         val elegida = elegir(palabras)
         val buena = if (elegida == null || seVe(elegida)) elegida else elegir(palabras.filter(::seVe)) ?: elegida
-        buena?.let { frase.range.first + it.range.first..frase.range.first + it.range.last }
-    }.take(cuantas).toList()
+        val nombres = PRESENTACION.findAll(frase.value).map { it.range }.toList()
+        // Si la importante ya está en la presentación, no se repite.
+        val suelta = buena?.range?.takeIf { una -> nombres.none { una.first in it } }
+        (nombres + listOfNotNull(suelta)).sortedBy { it.first }.map { frase.range.first + it.first..frase.range.first + it.last }
+    }.filter { it.isNotEmpty() }.take(cuantas).flatten().toList()
 }

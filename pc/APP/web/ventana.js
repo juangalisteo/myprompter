@@ -433,4 +433,4 @@ vivo.onmessage = e => { estado = JSON.parse(e.data); pintar(); };
 
 // --- Lo común de los programas de My: el nombre, el engranaje y los ajustes ---
 document.querySelector(".marca").innerHTML = My.mark(16);
-My.start({ version: "2.1.0", authors: "Juan Galisteo y juanmacasado" });
+My.start({ version: "2.1.1", authors: "Juan Galisteo y juanmacasado" });

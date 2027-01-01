@@ -87,6 +87,19 @@ class GuionTest {
     }
 
     @Test
+    fun quienSePresentaVaEnRojo() {
+        // Los mismos casos están en pc/pruebas/ver_pc.py.
+        fun rojas(texto: String) = palabrasConPeso(texto, 2).map { texto.substring(it) }
+        assertEquals(listOf("soy Juan", "MyPrompter"), rojas("Hola, soy Juan y esta es una prueba rápida de MyPrompter."))
+        assertEquals(listOf("Soy Juan Galisteo", "conciencia"), rojas("Soy Juan Galisteo. Hablo de la conciencia."))
+        assertEquals(listOf("soy Juan"), rojas("Hola, soy Juan."))
+        assertEquals(listOf("soy\nJuan"), rojas("Hola, soy\nJuan."))
+        assertEquals(listOf("Soy Ana"), rojas("Soy Ana."))
+        // Sin nombre, como siempre.
+        assertEquals(listOf("consciente"), rojas("Ahora soy consciente."))
+    }
+
+    @Test
     fun laFirmaEsLaMismaQueEnElPc() {
         // El mismo caso está en pc/pruebas/test_pc.py.
         assertEquals("1765a82a976240f2d58397aaf57bb6d18b38c27b2a7c0d3604a197feb5fd1989", Pc.firmar("llave de prueba", "reto de prueba"))

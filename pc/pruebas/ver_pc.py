@@ -191,6 +191,12 @@ with sync_playwright() as pw:
     for ancho, lineas in ((34, ["¿De qué sirve comprender el mundo", "si todavía no has aprendido a", "comprenderte a ti mismo?"]),
                           (28, ["¿De qué sirve comprender", "el mundo si todavía", "no has aprendido a", "comprenderte a ti mismo?"])):
         assert p.evaluate("([t, a]) => repartir(t, x => x.length, a)", [frase, ancho]) == lineas
+    for texto, rojas in (("Hola, soy Juan y esta es una prueba rápida de MyPrompter.", ["soy Juan", "MyPrompter"]),
+                         ("Soy Juan Galisteo. Hablo de la conciencia.", ["Soy Juan Galisteo", "conciencia"]),
+                         ("Hola, soy Juan.", ["soy Juan"]), ("Hola, soy\nJuan.", ["soy\nJuan"]),
+                         ("Soy Ana.", ["Soy Ana"]), ("Ahora soy consciente.", ["consciente"])):
+        assert p.evaluate("t => { const d = document.createElement('p'); d.append(...resaltar(t, 2)); "
+                          "return [d.textContent, ...[...d.querySelectorAll('em')].map(e => e.textContent)] }", texto) == [texto, *rojas]
     foto("8_antes")
     assert p.get_attribute("#reloj", "class") == ""  # Gris hasta que empieza.
     p.keyboard.press("Space")

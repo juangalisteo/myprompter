@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.1.0-FF6B57?style=flat-square&labelColor=121214" alt="Version 2.1.0">
+  <img src="https://img.shields.io/badge/version-2.1.1-FF6B57?style=flat-square&labelColor=121214" alt="Version 2.1.1">
   <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 or later">
   <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
   <img src="https://img.shields.io/badge/license-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="GPL-3.0 license">
@@ -259,4 +259,4 @@ The covers on the main card (`fondo.jpg`) come from Juan Galisteo's videos, and 
 
 Copyright © 2026-2027 Juan Bautista Galisteo Marqués and juanmacasado.
 
-<p align="center"><sub>MyPrompter v2.1.0 · Juan Bautista Galisteo Marqués and juanmacasado</sub></p>
+<p align="center"><sub>MyPrompter v2.1.1 · Juan Bautista Galisteo Marqués and juanmacasado</sub></p>

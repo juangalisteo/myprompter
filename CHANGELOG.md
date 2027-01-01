@@ -6,6 +6,12 @@ All notable changes to MyPrompter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.1] · 2027-01-01
+
+### Changed
+
+- When you introduce yourself, «soy» (I am) and your name are shown in red, on the phone and on the PC: «Hola, **soy Juan**». The name has to be capitalised. The key word of each sentence is still shown in red.
+
 ## [2.1.0] · 2027-01-01
 
 ### Added
