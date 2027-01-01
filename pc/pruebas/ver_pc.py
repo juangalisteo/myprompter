@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     assert p.inner_text("#movil") == "Móvil"
 
     # Escribir uno nuevo.
-    p.get_by_text("Guion nuevo").click()
+    p.get_by_text("Vídeo", exact=True).click()
     assert p.is_disabled("#ed-guardar")
     p.fill("#ed-titulo", "¿Qué ha dicho?")
     p.fill("#ed-texto", "Mañana por la **noche**\nveremos One Piece.")
