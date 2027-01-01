@@ -48,22 +48,8 @@ private const val PALABRAS_POR_MINUTO = 150
 fun segundosGuion(texto: String): Int =
     (contarPalabras(texto) * 60 + PALABRAS_POR_MINUTO - 1) / PALABRAS_POR_MINUTO
 
-/**
- * Dónde está la palabra de más peso de cada frase, para ponerla en rojo.
- * El guion no cambia. Igual que en el PC (pc/APP/web/ventana.js).
- */
-fun palabrasConPeso(texto: String, cuantas: Int = Int.MAX_VALUE): List<IntRange> =
-    Regex("[^.!?…]+").findAll(texto).mapNotNull { frase ->
-        val palabras = Regex("\\p{L}+").findAll(frase.value)
-            .filter { it.value.length >= 4 && it.value.lowercase() !in ENLACES }.toList()
-        // La primera de la frase solo vale si no hay otra.
-        val primera = frase.value.indexOfFirst { it.isLetter() }
-        (palabras.filter { it.range.first != primera }.maxByOrNull { it.value.length } ?: palabras.firstOrNull())
-            ?.let { frase.range.first + it.range.first..frase.range.first + it.range.last }
-    }.take(cuantas).toList()
-
 /** Palabras que piden la siguiente: una línea no debe acabar en ellas. */
-private val ENLACES = """a ante bajo con contra de del desde durante en entre hacia hasta para por
+internal val ENLACES = """a ante bajo con contra de del desde durante en entre hacia hasta para por
 según sin sobre tras al el la los las lo un una unos unas y e o u ni que si no mi mis tu tus su sus
 me te se le les nos os muy más tan como cuando donde pero aunque porque es son ha he has han hay este
 esta estos estas ese esa esos esas cada todo toda todos todas qué cómo cuál quién"""

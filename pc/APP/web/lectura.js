@@ -47,15 +47,37 @@ function partir(palabras, mide, ancho) {
   return lineas;
 }
 
-/** El texto, con la palabra de más peso de cada frase en rojo. El guion no cambia. */
-function resaltar(texto, cuantas = Infinity) {
-  const trozos = [];
+// --- El agente de las palabras: lee el guion entero y decide cuál importa en cada frase ---
+
+/** Lo que comparten las palabras de una familia: comprender, comprenderte y comprensión. */
+const familia = palabra => palabra.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").slice(0, 6);
+const conSentido = texto => [...texto.matchAll(/\p{L}+/gu)].filter(p => p[0].length >= 4 && !ENLACES.has(p[0].toLowerCase()));
+
+/** Cuántas veces sale cada familia en el guion: las que más se repiten son su tema. */
+function temas(guion) {
+  const veces = new Map();
+  for (const [palabra] of conSentido(guion)) veces.set(familia(palabra), (veces.get(familia(palabra)) || 0) + 1);
+  return veces;
+}
+
+/** Palabras que solo acompañan, igual que las acabadas en «-mente». */
+const RELLENO = new Set(`propio propia propios propias comienza comienzan comenzar empieza empezar puede puedes pueden poder debes deben debería también solamente solo algo nada mucho mucha muchos muchas tiene tienes tienen hacer hace manera forma ahora después entonces`.split(" "));
+
+/** Pesa más la del tema; después, la más larga. */
+const peso = (palabra, veces) => 5 * (veces.get(familia(palabra)) || 1) + palabra.length - (/mente$/i.test(palabra) || RELLENO.has(palabra.toLowerCase()) ? 6 : 0);
+
+/** El texto, con la palabra importante de cada frase en rojo. El guion no cambia. Igual que en el móvil (Agente.kt). */
+function resaltar(texto, cuantas = Infinity, guion = texto) {
+  const trozos = [], veces = temas(guion);
   for (const frase of texto.match(/[^.!?…]+[.!?…]*|[.!?…]+/g) || []) {
-    const palabras = [...frase.matchAll(/\p{L}+/gu)].filter(p => p[0].length >= 4 && !ENLACES.has(p[0].toLowerCase()));
+    const palabras = conSentido(frase);
     if (!palabras.length || cuantas-- <= 0) { trozos.push(frase); continue; }
     // La primera de la frase solo vale si no hay otra.
     const primera = frase.search(/\p{L}/u), otras = palabras.filter(p => p.index !== primera);
-    const { 0: elegida, index } = otras.length ? otras.reduce((a, b) => b[0].length > a[0].length ? b : a) : palabras[0];
+    const validas = otras.length ? otras : palabras;
+    const mejor = validas.reduce((a, b) => peso(b[0], veces) > peso(a[0], veces) ? b : a);
+    // Si en la frase hay dos de la misma familia, la que sale antes.
+    const { 0: elegida, index } = validas.find(p => familia(p[0]) === familia(mejor[0]));
     const roja = document.createElement("em");
     roja.textContent = elegida;
     trozos.push(frase.slice(0, index), roja, frase.slice(index + elegida.length));

@@ -94,13 +94,13 @@ function portada() {
   const frases = [...largos, ...largos.flatMap(t => t.split("\n\n").slice(1).filter(p => p.length > 90))].slice(0, 3);
   const boton = pieza("button", "portada", icono("nombre"), pieza("span", "mas", icono("mas")),
     pieza("span", "", pieza("b", "", "Guion nuevo"), pieza("small", "", "Escribe, lee y graba")),
-    pieza("span", "abanico", ...frases.map(f => pieza("span", "", ...resaltar(f.slice(0, 220), 3)))));
+    pieza("span", "abanico", ...frases.map(f => pieza("span", "", ...resaltar(f.slice(0, 220), 3, estado.guiones.map(g => g.texto).find(t => t.includes(f)))))));
   boton.onclick = () => editar(null);
   return boton;
 }
 
 function fichaGuion(g) {
-  const tapa = pieza("button", "tapa", pieza("p", "", ...resaltar(g.texto.slice(0, 260), 2)), pieza("small", "", reloj(Math.ceil(segundosDe(g.texto)))));
+  const tapa = pieza("button", "tapa", pieza("p", "", ...resaltar(g.texto.slice(0, 260), 2, g.texto)), pieza("small", "", reloj(Math.ceil(segundosDe(g.texto)))));
   tapa.onclick = () => editar(g.archivo);
   const leer = pieza("button", "", icono("play"));
   leer.title = "Leer";

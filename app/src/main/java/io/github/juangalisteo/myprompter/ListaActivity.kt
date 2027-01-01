@@ -171,8 +171,8 @@ class ListaActivity : ComponentActivity() {
         findViewById<TextView>(R.id.hoja2).text = principio(asoman[1])
     }
 
-    /** Cómo empieza un guion, con alguna palabra en rojo. */
-    private fun principio(texto: String) = conRojas(texto.take(220), 2)
+    /** Cómo empieza un guion, con alguna palabra en rojo. En la tarjeta se ven unas 60 letras. */
+    private fun principio(texto: String) = conRojas(texto.take(220), 2, guion = texto, alcance = 60)
 
     private fun pestana(cual: Int): TextView =
         findViewById(if (cual == HECHOS) R.id.pestanaHechos else R.id.pestanaPendientes)

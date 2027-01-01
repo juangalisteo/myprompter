@@ -10,6 +10,7 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- El agente de las palabras: lee el guion entero, ve de qué trata y pone en rojo la palabra importante de cada frase. En el móvil y en el PC, sin internet.
 - Teleprompter en horizontal en el móvil: al tumbarlo en la pantalla de grabar, el guion se lee a pantalla completa, sin cámara ni grabación. Al ponerlo de pie vuelve la cámara.
 - MyPrompter para PC: teleprompter en horizontal, a pantalla completa, con los guiones `.md` de una carpeta. Se pueden escribir en la propia ventana y ver los vídeos que llegan. Cada tarjeta tiene su menú: editar, copiar texto y eliminar, con vuelta atrás.
 - Icono con el filo rojo, en el móvil y en el PC. El del escritorio se pone y se actualiza solo.

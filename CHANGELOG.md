@@ -10,6 +10,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The word agent: it reads the whole script, finds its topic and puts the important word of each sentence in red. On the phone and on the PC, offline.
 - Horizontal teleprompter on the phone: turn it sideways on the recording screen to read the script in full screen, with no camera and no recording. Turn it upright to go back to the camera.
 - MyPrompter for PC: horizontal, full-screen teleprompter that reads the `.md` scripts in a folder. You can write them in the window and watch the videos that arrive. Each card has a menu: edit, copy text and delete, with undo.
 - Icon with a red edge, on the phone and the PC. The desktop one is set and updated by itself.

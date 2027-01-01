@@ -73,6 +73,17 @@ class GuionTest {
     }
 
     @Test
+    fun elAgenteSabeDeQueTrataElGuion() {
+        val guion = "¿De qué sirve comprender el mundo si todavía no has aprendido a comprenderte a ti mismo? " +
+            "Significa responder automáticamente desde la comprensión."
+        assertEquals(listOf("comprender", "comprensión"), palabrasConPeso(guion).map { guion.substring(it) })
+        // Si la importante no se ve en la tarjeta, la mejor de las que se ven.
+        val otro = "Lo que percibimos está estrechamente unido a nuestra propia energía, y todo es energía."
+        assertEquals(listOf("energía"), palabrasConPeso(otro).map { otro.substring(it) })
+        assertEquals(listOf("percibimos"), palabrasConPeso(otro, alcance = 40).map { otro.substring(it) })
+    }
+
+    @Test
     fun laFirmaEsLaMismaQueEnElPc() {
         // El mismo caso está en pc/pruebas/test_pc.py.
         assertEquals("1765a82a976240f2d58397aaf57bb6d18b38c27b2a7c0d3604a197feb5fd1989", Pc.firmar("llave de prueba", "reto de prueba"))
