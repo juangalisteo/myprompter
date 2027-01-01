@@ -1,165 +1,182 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    android:orientation="vertical">
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:paddingStart="18dp"
-        android:paddingTop="14dp"
-        android:paddingEnd="18dp"
-        android:paddingBottom="14dp">
-
-        <ImageView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/app_name"
-            android:src="@drawable/nombre" />
-
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
-
-        <!-- El PC: verde si está conectado y gris si no. -->
-        <ImageView
-            android:id="@+id/puntoPc"
-            android:layout_width="14dp"
-            android:layout_height="14dp"
-            android:layout_marginEnd="3dp"
-            android:background="@drawable/circulo_punto_late"
-            android:importantForAccessibility="no"
-            android:src="@drawable/punto" />
-
-        <TextView
-            android:id="@+id/textoPc"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp"
-            android:fontFamily="@font/geist"
-            android:maxLines="1"
-            android:textColor="@color/suave"
-            android:textSize="13sp" />
-
-        <!-- Trae los guiones del PC y le manda los vídeos. -->
-        <FrameLayout
-            android:id="@+id/sincronizar"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/boton_redondo"
-            android:clickable="true"
-            android:contentDescription="@string/sincronizar"
-            android:focusable="true">
-
-            <ImageView
-                android:id="@+id/iconoPc"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_sincronizar" />
-        </FrameLayout>
-    </LinearLayout>
-
-    <!-- Vídeo nuevo, con los primeros guiones asomando. -->
-    <FrameLayout
-        android:id="@+id/nuevo"
-        android:layout_width="match_parent"
-        android:layout_height="128dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="14dp"
-        android:background="@drawable/portada"
-        android:clickable="true"
-        android:contentDescription="@string/nuevo"
-        android:focusable="true">
-
-        <!-- Más ancha que la portada, que la recorta. -->
-        <ImageView
-            android:layout_width="1000dp"
-            android:layout_height="128dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/linea" />
-
-        <TextView
-            android:id="@+id/hoja1"
-            style="@style/HojaInclinada"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="36dp"
-            android:layout_marginEnd="76dp"
-            android:rotation="-8" />
-
-        <TextView
-            android:id="@+id/hoja2"
-            style="@style/HojaInclinada"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="26dp"
-            android:layout_marginEnd="14dp"
-            android:rotation="7" />
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="46dp"
-            android:layout_marginStart="20dp"
-            android:layout_marginTop="51dp"
-            android:gravity="center_vertical">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:paddingStart="18dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="14dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/cuadro_mas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/nombre" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <!-- El PC: verde si está conectado y gris si no. -->
+            <ImageView
+                android:id="@+id/puntoPc"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="3dp"
+                android:background="@drawable/circulo_punto_late"
                 android:importantForAccessibility="no"
-                android:scaleType="center"
-                android:src="@drawable/ic_mas" />
+                android:src="@drawable/punto" />
+
+            <TextView
+                android:id="@+id/textoPc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:fontFamily="@font/geist"
+                android:maxLines="1"
+                android:textColor="@color/suave"
+                android:textSize="13sp" />
+
+            <!-- Trae los guiones del PC y le manda los vídeos. -->
+            <FrameLayout
+                android:id="@+id/sincronizar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/boton_redondo"
+                android:clickable="true"
+                android:contentDescription="@string/sincronizar"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/iconoPc"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_sincronizar" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Vídeo nuevo, con los primeros guiones asomando. -->
+        <FrameLayout
+            android:id="@+id/nuevo"
+            android:layout_width="match_parent"
+            android:layout_height="128dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="14dp"
+                android:clickable="true"
+            android:contentDescription="@string/nuevo"
+            android:focusable="true">
+
+            <!-- Más ancha que la portada, que la recorta. -->
+            <ImageView
+                android:layout_width="1000dp"
+                android:layout_height="128dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/linea" />
+
+            <TextView
+                android:id="@+id/hoja1"
+                style="@style/HojaInclinada"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="36dp"
+                android:layout_marginEnd="76dp"
+                android:rotation="-8" />
+
+            <TextView
+                android:id="@+id/hoja2"
+                style="@style/HojaInclinada"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="26dp"
+                android:layout_marginEnd="14dp"
+                android:rotation="7" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_height="46dp"
+                android:layout_marginStart="11dp"
+                android:layout_marginTop="51dp"
+                android:gravity="center_vertical">
 
-                <TextView
+                <ImageView
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/cuadro_mas"
+                    android:importantForAccessibility="no"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_mas" />
+
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/geist_semi"
-                    android:includeFontPadding="false"
-                    android:text="@string/nuevo"
-                    android:textColor="@color/sobre_acento"
-                    android:textSize="22dp" />
+                    android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/geist"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text="@string/lema"
-                    android:textColor="@color/lema"
-                    android:textSize="10dp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/geist_semi"
+                        android:includeFontPadding="false"
+                        android:text="@string/nuevo"
+                        android:textColor="@android:color/white"
+                        android:textSize="22dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/geist"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/lema"
+                        android:textColor="@color/lema"
+                        android:textSize="10dp" />
+                </LinearLayout>
             </LinearLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/barra_pestanas"
+            android:padding="4dp">
+
+            <TextView android:id="@+id/pestanaPendientes" style="@style/Pestana" />
+
+            <TextView android:id="@+id/pestanaHechos" style="@style/Pestana" />
         </LinearLayout>
-    </FrameLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:background="@drawable/barra_pestanas"
-        android:padding="4dp">
-
-        <TextView android:id="@+id/pestanaPendientes" style="@style/Pestana" />
-
-        <TextView android:id="@+id/pestanaHechos" style="@style/Pestana" />
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/paginas"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
     </LinearLayout>
 
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/paginas"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-</LinearLayout>
+    <!-- Los ajustes, abajo a la derecha: el mismo sitio en todos los programas de My. -->
+    <ImageButton
+        android:id="@+id/ajustes"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="18dp"
+        android:background="@drawable/boton_ajustes"
+        android:contentDescription="@string/ajustes"
+        android:scaleType="center"
+        android:src="@drawable/ic_ajustes" />
+</FrameLayout>

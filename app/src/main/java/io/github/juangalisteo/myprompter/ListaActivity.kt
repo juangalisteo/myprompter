@@ -2,6 +2,7 @@ package io.github.juangalisteo.myprompter
 
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.drawable.Animatable
 import android.os.Bundle
 import android.text.InputFilter
@@ -52,6 +53,8 @@ class ListaActivity : ComponentActivity() {
             clipToOutline = true // Las hojas inclinadas no se salen del botón.
             setOnClickListener { abrir(EditarActivity::class.java, 0) }
         }
+        findViewById<View>(R.id.ajustes).setOnClickListener { mostrarAjustes { vestir() } }
+        vestir()
         findViewById<View>(R.id.sincronizar).setOnClickListener {
             sincronizar.tocar { pedirCodigo(otraVez = false) }
         }
@@ -77,6 +80,14 @@ class ListaActivity : ComponentActivity() {
         sincronizar.mirar(false)
         sincronizar.alCambiar = null
         sincronizar.alLlegarGuiones = null
+    }
+
+    /** El color de los ajustes: la cuadrícula de detrás, que llega hasta las barras, y la portada. */
+    private fun vestir() {
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        window.setBackgroundDrawable(Cuadricula(this))
+        findViewById<View>(R.id.nuevo).background = Portada.boton(this)
     }
 
     // --- El PC ---

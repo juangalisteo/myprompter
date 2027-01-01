@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panelAjustes"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/fondo_ajustes"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/tapaAjustes"
+        android:layout_width="match_parent"
+        android:layout_height="132dp">
+
+        <ImageView
+            android:layout_width="210dp"
+            android:layout_height="35dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="4dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/nombre" />
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="18dp"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/geist_semi"
+        android:text="@string/color"
+        android:textColor="@color/texto"
+        android:textSize="15sp" />
+
+    <LinearLayout
+        android:id="@+id/colores"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="10dp"
+        android:orientation="horizontal" />
+
+    <!-- La pipeta: se pasa el dedo y la app va cogiendo ese color. -->
+    <io.github.juangalisteo.myprompter.MapaColores
+        android:id="@+id/mapa"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:layout_marginStart="18dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="18dp"
+        android:contentDescription="@string/otro_color"
+        android:visibility="gone" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="12dp"
+        android:background="@color/pelo" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="14dp"
+        android:paddingBottom="17dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/geist"
+            android:text="@string/autores"
+            android:textColor="@color/tiempo_libre"
+            android:textSize="12dp" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:background="#29FFFFFF" />
+
+        <TextView
+            android:id="@+id/version"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/geist"
+            android:textColor="@color/tiempo_libre"
+            android:textSize="12dp" />
+    </LinearLayout>
+</LinearLayout>

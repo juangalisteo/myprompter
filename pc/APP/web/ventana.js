@@ -92,9 +92,11 @@ function portada() {
   // Asoman tres guiones, de los que llenan la hoja; si faltan, otros párrafos de esos mismos.
   const largos = estado.guiones.map(g => g.texto).filter(t => t.length > 90);
   const frases = [...largos, ...largos.flatMap(t => t.split("\n\n").slice(1).filter(p => p.length > 90))].slice(0, 3);
-  const boton = pieza("button", "portada", icono("nombre"), pieza("span", "mas", icono("mas")),
-    pieza("span", "", pieza("b", "", "Vídeo"), pieza("small", "", "Escribe, lee y graba")),
-    pieza("span", "abanico", ...frases.map(f => pieza("span", "", ...resaltar(f.slice(0, 220), 3, estado.guiones.map(g => g.texto).find(t => t.includes(f)))))));
+  const nombre = pieza("span");
+  nombre.innerHTML = My.name();
+  const boton = pieza("button", "my-card", nombre.firstChild, pieza("span", "my-plus", icono("mas")),
+    pieza("span", "my-words", pieza("b", "", "Vídeo nuevo"), pieza("small", "", "Escribe, lee y graba")),
+    pieza("span", "my-fan", ...frases.map(f => pieza("span", "", ...resaltar(f.slice(0, 220), 3, estado.guiones.map(g => g.texto).find(t => t.includes(f)))))));
   boton.onclick = () => editar(null);
   return boton;
 }
@@ -428,3 +430,7 @@ addEventListener("drop", async e => {
 
 const vivo = new EventSource("/vivo");
 vivo.onmessage = e => { estado = JSON.parse(e.data); pintar(); };
+
+// --- Lo común de los programas de My: el nombre, el engranaje y los ajustes ---
+document.querySelector(".marca").innerHTML = My.mark(16);
+My.start({ version: "2.1.0", authors: "Juan Galisteo y juanmacasado" });

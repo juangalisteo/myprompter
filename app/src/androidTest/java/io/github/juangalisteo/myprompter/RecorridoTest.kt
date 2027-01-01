@@ -53,6 +53,7 @@ class RecorridoTest {
         BaseDatos.de(app).listar().forEach { BaseDatos.de(app).borrar(it.id) }
         Velocidad.guardar(app, Velocidad.NORMAL)
         app.getSharedPreferences("pc", 0).edit().clear().commit()
+        app.getSharedPreferences("interfaz", 0).edit().clear().commit()
         abrirApp()
     }
 
@@ -171,6 +172,38 @@ class RecorridoTest {
         if (movil.findObject(By.res(app.packageName, "listo")) != null) ver("listo").click()
         hay("Mi prueba")
         assertEquals(1, BaseDatos.de(app).listar().size)
+    }
+
+    /** El engranaje: los colores, la pipeta y que se quede guardado. */
+    @Test
+    fun b_ajustes() {
+        ver("logo").click()
+        hay(texto(R.string.guion_ejemplo))
+        ver("ajustes").click()
+        ver("panelAjustes")
+        foto("40_ajustes")
+        hay("© 2027 Juan Galisteo y juanmacasado")
+        movil.findObject(By.desc("Azul")).click()
+        Thread.sleep(400)
+        assertEquals(0xFF4AA8FF.toInt(), Interfaz.elegido(app))
+        foto("41_azul_ajustes")
+        movil.findObject(By.desc(texto(R.string.otro_color))).click()
+        val mapa = ver("mapa").visibleBounds
+        movil.click(mapa.left + mapa.width() / 2, mapa.bottom - 20)
+        Thread.sleep(400)
+        assertTrue("La pipeta no coge el color", Interfaz.COLORES.none { it.second == Interfaz.elegido(app) })
+        foto("42_pipeta")
+        movil.findObject(By.desc("Azul")).click()
+        movil.pressBack()
+        ver("nuevo")
+        foto("43_azul")
+        abrirApp()
+        assertEquals(0xFF4AA8FF.toInt(), Interfaz.elegido(app))
+        ver("ajustes").click()
+        ver("panelAjustes")
+        movil.findObject(By.desc("Negro")).click()
+        Thread.sleep(300)
+        assertEquals(Interfaz.NEGRO, Interfaz.elegido(app))
     }
 
     @Test

@@ -23,7 +23,7 @@ APP = Path(__file__).resolve().parent
 PUERTOS = (*range(47821, 47830), 0)
 AL_PRINCIPIO, AL_CERRAR = 120, 8  # Segundos sin ninguna ventana hasta apagar el programa.
 TIPOS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-         ".woff2": "font/woff2", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".ico": "image/x-icon"}
+         ".woff2": "font/woff2", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".jpg": "image/jpeg"}
 
 
 def grabado(nombre):
@@ -221,7 +221,9 @@ class Pagina(BaseHTTPRequestHandler):
             self.video(ruta.removeprefix("/video/"))
         else:
             nombre = "index.html" if ruta == "/" else ruta[1:]
-            hallado = next((r for r in (APP / "web").iterdir() if r.name == nombre and r.suffix in TIPOS), None)
+            # En web/my está la interfaz común de los programas de My: se copia de MYPROGRAM, no se toca aquí.
+            sitio = APP / "web" / "my" if nombre.startswith("my/") else APP / "web"
+            hallado = next((r for r in sitio.glob("*") if r.name == nombre.removeprefix("my/") and r.suffix in TIPOS), None)
             if not hallado:
                 return self.responder(404)
             cuerpo = hallado.read_bytes()

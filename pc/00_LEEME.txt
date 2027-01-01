@@ -10,7 +10,7 @@ LA PRIMERA VEZ
    acceso. Sin eso, el movil no encuentra el PC.
 
 LOS GUIONES
-"Video" para escribirlo aqui mismo, o arrastra un .md a la ventana. Haz clic en un
+"Video nuevo" para escribirlo aqui mismo, o arrastra un .md a la ventana. Haz clic en un
 guion para cambiarlo. Los tres puntos, o el boton derecho, sacan el
 menu: editar, copiar texto y eliminar (va a la papelera de Windows).
 Son archivos .md en la carpeta GUIONES, y cada archivo es un guion: el nombre del archivo es
@@ -25,10 +25,13 @@ El triangulo de un guion: se abre a pantalla completa.
 Barra espaciadora o boton del centro: poner en marcha y parar.
 Escape o la flecha: volver.
 
+LOS AJUSTES
+El engranaje, abajo a la derecha: el color de la ventana y la version. Negro es el de serie.
+
 UNIR EL MOVIL (solo la primera vez)
 1. El movil y el PC, en el mismo wifi, con MyPrompter abierto en los dos.
 2. En el movil, toca el icono de sincronizar, arriba a la derecha.
-3. Escribe el codigo que sale abajo a la derecha en la ventana del PC.
+3. Escribe el codigo que sale abajo a la derecha, junto al engranaje, en la ventana del PC.
 Desde entonces los guiones son los mismos en el movil, en el programa y en la carpeta:
 lo que creas, cambias o eliminas en un sitio pasa a los otros, con la app abierta. El icono manda tambien los videos a la carpeta
 VIDEOS. Los videos no se borran de un sitio a otro. "Carpeta", abajo a la izquierda, la abre.

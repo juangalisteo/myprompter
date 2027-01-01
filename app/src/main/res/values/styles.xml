@@ -27,6 +27,17 @@
         <item name="android:textSize">15sp</item>
     </style>
 
+    <!-- Los ajustes: salen desde abajo, para cogerlos con el dedo. -->
+    <style name="DesdeAbajo" parent="android:Theme.Material.Dialog">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowMinWidthMajor">0dp</item>
+        <item name="android:windowMinWidthMinor">0dp</item>
+        <item name="android:windowElevation">0dp</item>
+        <item name="android:backgroundDimAmount">0.66</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+    </style>
+
     <style name="Tema.Grabar">
         <item name="android:windowBackground">@android:color/black</item>
     </style>

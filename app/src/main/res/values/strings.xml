@@ -4,6 +4,11 @@
     <string name="nuevo">Vídeo</string>
     <string name="lema">Escribe, lee y graba</string>
     <string name="grabar">Grabar</string>
+    <string name="ajustes">Ajustes</string>
+    <string name="color">Color</string>
+    <string name="otro_color">Otro color</string>
+    <string name="autores">© 2027 Juan Galisteo y juanmacasado</string>
+    <string name="version">Versión %1$s</string>
     <string name="vacio">Aún no tienes guiones</string>
     <string name="volver">Volver</string>
     <string name="velocidad_descripcion">Velocidad del texto: %1$s</string>
