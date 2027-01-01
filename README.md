@@ -23,7 +23,7 @@
   <img src="docs/capturas/guiones.png" alt="Script list" width="200">
   <img src="docs/capturas/editar.png" alt="Writing a script" width="200">
   <img src="docs/capturas/grabar.png" alt="Recording screen, with the script next to the camera" width="200">
-  <img src="docs/capturas/menu.png" alt="Menu shown when you press and hold a script" width="200">
+  <img src="docs/capturas/ajustes.png" alt="The settings, with the colours" width="200">
 </p>
 
 <p align="center"><sub>On the recording screen, the background is a sample drawing.</sub></p>

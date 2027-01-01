@@ -23,7 +23,7 @@
   <img src="docs/capturas/guiones.png" alt="Lista de guiones" width="200">
   <img src="docs/capturas/editar.png" alt="Escribir un guion" width="200">
   <img src="docs/capturas/grabar.png" alt="Pantalla de grabar, con el guion junto a la cámara" width="200">
-  <img src="docs/capturas/menu.png" alt="Menú al mantener pulsado un guion" width="200">
+  <img src="docs/capturas/ajustes.png" alt="Los ajustes, con los colores" width="200">
 </p>
 
 <p align="center"><sub>En la pantalla de grabar, el fondo es un dibujo de ejemplo.</sub></p>
