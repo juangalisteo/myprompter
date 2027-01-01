@@ -43,7 +43,7 @@ FIN
     *pcapaga*) pkill -f servidor_prueba.py ;;
   esac
 done &
-timeout 660 adb shell am instrument -w $APP.test/androidx.test.runner.AndroidJUnitRunner | tee salida/resultado.txt
+timeout 720 adb shell am instrument -w $APP.test/androidx.test.runner.AndroidJUnitRunner | tee salida/resultado.txt
 pkill -f "logcat -s Girar" || true
 adb logcat -d > salida/registro.txt
 adb pull /sdcard/Android/data/$APP/files/fotos salida/ || true

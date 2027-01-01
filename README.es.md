@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versi%C3%B3n-2.0.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 2.0.0">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-2.1.0-FF6B57?style=flat-square&labelColor=121214" alt="Versión 2.1.0">
   <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 o posterior">
   <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
   <img src="https://img.shields.io/badge/licencia-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="Licencia GPL-3.0">
@@ -63,6 +63,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | **Velocidad** | El texto sube a un ritmo constante, unas 150 palabras por minuto. Con el botón **1×** de la pantalla de grabar lo pones más lento (borde rojo, unas 112 palabras) o más rápido (borde verde, unas 169). Se recuerda para la próxima vez. |
 | **En horizontal** | Tumba el móvil en la pantalla de grabar y el guion se lee a pantalla completa, sin cámara ni grabación. De pie, vuelve la cámara. |
 | **Con el PC** | Un programa para Windows con el mismo teleprompter. Los guiones que guardas en el PC salen solos en el móvil, y un icono manda los vídeos al PC por wifi. |
+| **Ajustes** | El engranaje, abajo a la derecha, en el móvil y en el PC: cambia el color de la pantalla. Negro es el de serie; después van seis colores, el blanco y la pipeta, para coger cualquier otro. |
 | **Tiempo** | Un minuto de fábrica. Se cambia con el reloj rojo, a la derecha del nombre: al llegar, el punto pasa a rojo. En la tarjeta sale lo que dura el texto. |
 | **Reloj con color** | Lo que dura ya el vídeo, con un punto: gris antes de empezar, verde si vas a tiempo y rojo al llegar al tiempo del guion. |
 | **Cuenta atrás** | 3, 2, 1. Empieza a grabar durante el 1, que lo avisa con un destello rojo, y deja un poco de aire al principio. |
@@ -111,7 +112,7 @@ En las dos pestañas, toca el nombre de un guion para **editarlo** o el botón r
 
 1. Descarga `MyPrompter-PC.zip` de **[Releases](../../releases)** y descomprímelo. Necesita Windows y [Python 3.13](https://www.python.org/downloads/), con *Add Python to PATH* marcado.
 2. Abre `01_ABRIR.cmd`: el icono sale solo en el escritorio.
-3. Pulsa **Vídeo** para escribir, arrastra un `.md` a la ventana o guárdalo en la carpeta `GUIONES`. El nombre del archivo es el título; dentro va solo el texto.
+3. Pulsa **Vídeo nuevo** para escribir, arrastra un `.md` a la ventana o guárdalo en la carpeta `GUIONES`. El nombre del archivo es el título; dentro va solo el texto.
 4. Con los tres puntos de una tarjeta, o con el botón derecho, sale el menú: editar, copiar el texto o eliminar. Lo eliminado va a la papelera de Windows.
 5. El triángulo de cada guion abre el teleprompter a pantalla completa. La barra espaciadora lo pone en marcha y lo para, y Escape vuelve a la lista.
 
@@ -154,6 +155,8 @@ MYPROMPTER
 │       ├── main/
 │       │   ├── java/…/myprompter/
 │       │   │   ├── ListaActivity.kt    Pestañas y guiones
+│       │   │   ├── Interfaz.kt         Cuadrícula, degradado y portada de la marca My
+│       │   │   ├── Ajustes.kt          Color de la pantalla y pipeta
 │       │   │   ├── EditarActivity.kt   Título y texto
 │       │   │   ├── GrabarActivity.kt   Cámara, texto y revisión
 │       │   │   ├── Avisos.kt           Menús y avisos con «Deshacer»
@@ -203,6 +206,7 @@ Cada cambio del programa en `main` pasa primero por un móvil virtual con Androi
 - Los menús al mantener pulsado, también con la lista llena, y el cambio de pestaña deslizando.
 - Deslizar una tarjeta para eliminarla, en las dos pestañas.
 - Grabar una toma, comprobar que lleva imagen y sonido, y que llega a la galería.
+- Cambiar el color en los ajustes, coger otro con la pipeta y que se quede guardado.
 - Salir de la app al revisar una toma: se calla, y sigue al volver.
 
 Las capturas de la última prueba quedan en la rama [`capturas`](../../tree/capturas).
@@ -220,7 +224,7 @@ La APK sale en `app/build/outputs/apk/debug/`. La versión se cambia en `app/bui
 
 ## Diseño
 
-Fondo oscuro y un solo color de señal, el rojo coral. Sigue la misma idea que mis otros programas: [VideoFetch](https://github.com/juangalisteo/videofetch), [StreamFetch](https://github.com/juangalisteo/streamfetch) y [Project Manager](https://github.com/juangalisteo/projectmanager).
+Fondo oscuro con cuadrícula y un solo color de señal, el rojo coral. Usa la interfaz común de los programas **My**: la portada, el engranaje y los ajustes son iguales en todos, y cada uno lleva su color. En el PC está en `pc/APP/web/my/`. Sigue la misma idea que mis otros programas: [VideoFetch](https://github.com/juangalisteo/videofetch), [StreamFetch](https://github.com/juangalisteo/streamfetch) y [Project Manager](https://github.com/juangalisteo/projectmanager).
 
 | Color | Uso |
 |---|---|
@@ -248,6 +252,8 @@ Distribuido bajo la **Licencia Pública General de GNU v3.0** (GPL-3.0 o posteri
 
 Puedes usar, estudiar, compartir y modificar MyPrompter. Si repartes una versión modificada, también tiene que publicarse bajo la GPL y con su código fuente.
 
-Copyright © 2026 Juan Bautista Galisteo Marqués y juanmacasado.
+Las carátulas de la portada (`fondo.jpg`) son de los vídeos de Juan Galisteo, y el nombre y el logo de My son suyos: no entran en la GPL. Si publicas tu propia versión, pon los tuyos.
 
-<p align="center"><sub>MyPrompter v2.0.0 · Juan Bautista Galisteo Marqués y juanmacasado</sub></p>
+Copyright © 2026-2027 Juan Bautista Galisteo Marqués y juanmacasado.
+
+<p align="center"><sub>MyPrompter v2.1.0 · Juan Bautista Galisteo Marqués y juanmacasado</sub></p>

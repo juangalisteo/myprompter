@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.0.0-FF6B57?style=flat-square&labelColor=121214" alt="Version 2.0.0">
+  <img src="https://img.shields.io/badge/version-2.1.0-FF6B57?style=flat-square&labelColor=121214" alt="Version 2.1.0">
   <img src="https://img.shields.io/badge/Android-8%2B-FF6B57?style=flat-square&labelColor=121214" alt="Android 8 or later">
   <img src="https://img.shields.io/badge/Kotlin-2.0-FF6B57?style=flat-square&labelColor=121214" alt="Kotlin 2.0">
   <img src="https://img.shields.io/badge/license-GPL--3.0-FF6B57?style=flat-square&labelColor=121214" alt="GPL-3.0 license">
@@ -66,6 +66,7 @@ Recording yourself talking to a camera forces a choice: learn the text by heart,
 | **Speed** | The text scrolls at a constant pace, about 150 words per minute. The **1×** button on the recording screen makes it slower (red border, about 112 words) or faster (green border, about 169). Your choice is remembered. |
 | **Horizontal** | Turn the phone sideways on the recording screen to read the script in full screen, with no camera and no recording. Upright, the camera is back. |
 | **With your PC** | A Windows program with the same teleprompter. Scripts you save on the PC show up on the phone, and an icon sends the videos to the PC over Wi-Fi. |
+| **Settings** | The gear at the bottom right, on the phone and on the PC, changes the colour of the screen. Black is the default; then come six colours, white and the eyedropper, to pick any other. |
 | **Time** | One minute by default. Change it with the red clock, to the right of the name: when it is reached, the dot turns red. The card shows how long the text takes. |
 | **Colour-coded timer** | The current length of the video, with a dot: grey before you start, green if you are on time and red once the script's time is reached. |
 | **Countdown** | 3, 2, 1. Recording starts during the 1, which flashes red to let you know, and leaves a short lead-in. |
@@ -114,7 +115,7 @@ In both tabs, tap a script's name to **edit** it or the round button to go strai
 
 1. Download `MyPrompter-PC.zip` from **[Releases](../../releases)** and unzip it. It needs Windows and [Python 3.13](https://www.python.org/downloads/), with *Add Python to PATH* ticked.
 2. Run `01_ABRIR.cmd` (open): the icon appears on your desktop by itself.
-3. Press **Vídeo** (video) to write one, drag a `.md` onto the window or save it in the `GUIONES` folder. The file name is the title; the file holds only the text.
+3. Press **Vídeo nuevo** (new video) to write one, drag a `.md` onto the window or save it in the `GUIONES` folder. The file name is the title; the file holds only the text.
 4. The three dots on a card, or a right click, open its menu: edit, copy the text or delete. Deleted items go to the Windows recycle bin.
 5. The triangle on each script opens the teleprompter in full screen. The space bar starts and stops it, and Escape goes back to the list.
 
@@ -157,6 +158,8 @@ MYPROMPTER
 │       ├── main/
 │       │   ├── java/…/myprompter/
 │       │   │   ├── ListaActivity.kt    Tabs and scripts
+│       │   │   ├── Interfaz.kt         Grid, gradient and cover of the My brand
+│       │   │   ├── Ajustes.kt          Screen colour and eyedropper
 │       │   │   ├── EditarActivity.kt   Title and text
 │       │   │   ├── GrabarActivity.kt   Camera, text and review
 │       │   │   ├── Avisos.kt           Menus and notices with undo
@@ -206,6 +209,7 @@ Every code change to `main` first goes through a virtual phone with Android 10 a
 - The press-and-hold menus, also with a full list, and switching tabs by swiping.
 - Swiping a card to delete it, in both tabs.
 - Recording a take, checking that it has picture and sound, and that it reaches the gallery.
+- Changing the colour in the settings, picking another with the eyedropper and checking it is remembered.
 - Leaving the app while reviewing a take: it goes silent, and carries on when you return.
 
 The screenshots from the latest test are in the [`capturas`](../../tree/capturas) branch.
@@ -223,7 +227,7 @@ The APK is created in `app/build/outputs/apk/debug/`. The version is changed in 
 
 ## Design
 
-Dark background and a single signal colour, coral red. It follows the same idea as my other programs: [VideoFetch](https://github.com/juangalisteo/videofetch), [StreamFetch](https://github.com/juangalisteo/streamfetch) and [Project Manager](https://github.com/juangalisteo/projectmanager).
+Dark background with a grid and a single signal colour, coral red. It uses the shared interface of the **My** programs: the cover, the gear and the settings are the same in all of them, and each one has its own colour. On the PC it lives in `pc/APP/web/my/`. It follows the same idea as my other programs: [VideoFetch](https://github.com/juangalisteo/videofetch), [StreamFetch](https://github.com/juangalisteo/streamfetch) and [Project Manager](https://github.com/juangalisteo/projectmanager).
 
 | Colour | Use |
 |---|---|
@@ -251,6 +255,8 @@ Released under the **GNU General Public License v3.0** (GPL-3.0-or-later). See t
 
 You may use, study, share and modify MyPrompter. If you distribute a modified version, it must also be released under the GPL and with its source code.
 
-Copyright © 2026 Juan Bautista Galisteo Marqués and juanmacasado.
+The covers on the main card (`fondo.jpg`) come from Juan Galisteo's videos, and the My name and logo are his: they are not covered by the GPL. If you publish your own version, use your own.
 
-<p align="center"><sub>MyPrompter v2.0.0 · Juan Bautista Galisteo Marqués and juanmacasado</sub></p>
+Copyright © 2026-2027 Juan Bautista Galisteo Marqués and juanmacasado.
+
+<p align="center"><sub>MyPrompter v2.1.0 · Juan Bautista Galisteo Marqués and juanmacasado</sub></p>

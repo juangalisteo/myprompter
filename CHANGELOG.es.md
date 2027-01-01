@@ -6,6 +6,18 @@ Todos los cambios importantes de MyPrompter se apuntan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [2.1.0] · 01-01-2027
+
+### Añadido
+
+- Los ajustes, en el engranaje de abajo a la derecha, en el móvil y en el PC: el color de la pantalla, los autores y la versión. Negro es el de serie; después van seis colores, el blanco y la pipeta, para coger cualquier otro. Se queda guardado.
+- La interfaz común de los programas My: la portada con las carátulas y el nombre grande en línea fina, la cuadrícula de fondo y el degradado del color desde la esquina de abajo.
+
+### Cambiado
+
+- En el PC, el botón principal se llama **Vídeo nuevo** y el nombre va en la portada.
+- En el móvil, el botón **Vídeo** queda más separado de los guiones.
+
 ## [2.0.0] · 28-12-2026
 
 ### Añadido

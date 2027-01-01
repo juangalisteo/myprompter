@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.Animatable
+import android.os.Build
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -86,6 +87,8 @@ class ListaActivity : ComponentActivity() {
     private fun vestir() {
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+        // Sin la banda oscura que Android pone detrás de sus botones.
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         window.setBackgroundDrawable(Cuadricula(this))
         findViewById<View>(R.id.nuevo).background = Portada.boton(this)
     }

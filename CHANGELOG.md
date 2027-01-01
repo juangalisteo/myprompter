@@ -6,6 +6,18 @@ All notable changes to MyPrompter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] · 2027-01-01
+
+### Added
+
+- Settings, in the gear at the bottom right, on the phone and on the PC: the colour of the screen, the authors and the version. Black is the default; then come six colours, white and the eyedropper, to pick any other. It is remembered.
+- The shared interface of the My programs: the cover with the video covers and the big name in a thin line, the grid behind everything and the gradient of the colour from the bottom corner.
+
+### Changed
+
+- On the PC, the main button is called **Vídeo nuevo** (new video) and the name is on the cover.
+- On the phone, the **Vídeo** button sits further away from the scripts.
+
 ## [2.0.0] · 2026-12-28
 
 ### Added
