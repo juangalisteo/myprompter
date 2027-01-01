@@ -10,11 +10,14 @@ import java.text.Normalizer
 /** Lo que pesa cada vez que el guion vuelve a una familia de palabras: eso es su tema. */
 private const val TEMA = 5
 
-/** Lo que se le quita a una palabra que solo acompaña: las de relleno y las acabadas en «-mente». */
-private const val ACOMPANA = 6
+/** Lo que se les quita a las acabadas en «-mente». */
+private const val MENTE = 6
 
+/** Palabras que solo acompañan: valen si en la frase no hay otra. */
 private val RELLENO = """propio propia propios propias comienza comienzan comenzar empieza empezar puede puedes pueden poder debes deben debería también
-solamente solo algo nada mucho mucha muchos muchas tiene tienes tienen hacer hace manera forma ahora después entonces"""
+solamente solo algo nada mucho mucha muchos muchas tiene tienes tienen hacer hace manera forma ahora después entonces
+está están estás estar estaba estaban estabas estamos estoy será serán sería fuera fueron sido siendo había tenía haber contigo
+conmigo consigo nosotros vosotros ellos ellas usted ustedes alguien nadie otro otra otros otras nuestro nuestra nuestros nuestras suyo suya aquí allí siempre nunca"""
     .split(Regex("\\s+")).toSet()
 
 private val LETRAS = Regex("\\p{L}+")
@@ -36,8 +39,8 @@ fun palabrasConPeso(
     texto: String, cuantas: Int = Int.MAX_VALUE, guion: String = texto, alcance: Int = Int.MAX_VALUE
 ): List<IntRange> {
     val veces = conSentido(guion).groupingBy { familia(it.value) }.eachCount()
-    fun peso(palabra: String) = TEMA * (veces[familia(palabra)] ?: 1) + palabra.length -
-        (if (palabra.endsWith("mente", ignoreCase = true) || palabra.lowercase() in RELLENO) ACOMPANA else 0)
+    fun peso(palabra: String) = if (palabra.lowercase() in RELLENO) 0 else
+        TEMA * (veces[familia(palabra)] ?: 1) + palabra.length - (if (palabra.endsWith("mente", ignoreCase = true)) MENTE else 0)
 
     return Regex("[^.!?…]+").findAll(texto).mapNotNull { frase ->
         val primera = frase.value.indexOfFirst { it.isLetter() }

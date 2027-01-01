@@ -77,6 +77,9 @@ class GuionTest {
         val guion = "¿De qué sirve comprender el mundo si todavía no has aprendido a comprenderte a ti mismo? " +
             "Significa responder automáticamente desde la comprensión."
         assertEquals(listOf("comprender", "comprensión"), palabrasConPeso(guion).map { guion.substring(it) })
+        // «Está» sale más veces, pero solo acompaña.
+        val silencio = "El silencio no está vacío. Está lleno de respuestas."
+        assertEquals(listOf("silencio", "respuestas"), palabrasConPeso(silencio).map { silencio.substring(it) })
         // Si la importante no se ve en la tarjeta, la mejor de las que se ven.
         val otro = "Lo que percibimos está estrechamente unido a nuestra propia energía, y todo es energía."
         assertEquals(listOf("energía"), palabrasConPeso(otro).map { otro.substring(it) })

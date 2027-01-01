@@ -60,11 +60,13 @@ function temas(guion) {
   return veces;
 }
 
-/** Palabras que solo acompañan, igual que las acabadas en «-mente». */
-const RELLENO = new Set(`propio propia propios propias comienza comienzan comenzar empieza empezar puede puedes pueden poder debes deben debería también solamente solo algo nada mucho mucha muchos muchas tiene tienes tienen hacer hace manera forma ahora después entonces`.split(" "));
+/** Palabras que solo acompañan: valen si en la frase no hay otra. */
+const RELLENO = new Set(`propio propia propios propias comienza comienzan comenzar empieza empezar puede puedes pueden poder debes deben debería también solamente solo algo nada mucho mucha muchos muchas tiene tienes tienen hacer hace manera forma ahora después entonces
+está están estás estar estaba estaban estabas estamos estoy será serán sería fuera fueron sido siendo había tenía haber contigo conmigo consigo nosotros vosotros ellos ellas usted ustedes alguien nadie otro otra otros otras nuestro nuestra nuestros nuestras suyo suya aquí allí siempre nunca`.split(/\s+/));
 
-/** Pesa más la del tema; después, la más larga. */
-const peso = (palabra, veces) => 5 * (veces.get(familia(palabra)) || 1) + palabra.length - (/mente$/i.test(palabra) || RELLENO.has(palabra.toLowerCase()) ? 6 : 0);
+/** Pesa más la del tema; después, la más larga. Las acabadas en «-mente», menos. */
+const peso = (palabra, veces) => RELLENO.has(palabra.toLowerCase()) ? 0
+  : 5 * (veces.get(familia(palabra)) || 1) + palabra.length - (/mente$/i.test(palabra) ? 6 : 0);
 
 /** El texto, con la palabra importante de cada frase en rojo. El guion no cambia. Igual que en el móvil (Agente.kt). */
 function resaltar(texto, cuantas = Infinity, guion = texto) {
