@@ -29,6 +29,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- New logo, shared by the My family: the rounded “m” with its dot. On the phone, on the PC and in the icons.
+- The main card shows the name behind the scripts and a motto under the title.
 - The time is set with the clock, to the right of the name, on the phone and the PC: when it is reached, the green dot turns red. One minute by default.
 - Scripts go from oldest to newest, with **#MyPrompter** first.
 - The main button is now called **Vídeo** (video).

@@ -4,11 +4,7 @@
   <path d="M64 40 H1216 A24 24 0 0 1 1240 64 V66 H40 V64 A24 24 0 0 1 64 40 Z" fill="#FF6B57"/>
   <!-- Logo: el mismo icono de la app -->
   <g transform="translate(104,112)">
-    <rect x="2.1" y="2.1" width="91.8" height="91.8" rx="19.8" fill="#0B0B0C" stroke="#FF6B57" stroke-width="4.2"/>
-    <g transform="scale(1.3333) translate(-18,-18)">
-      <path d="M35 40 H73 M35 54 H73 M35 68 H55" stroke="#F5F6F7" stroke-width="6" stroke-linecap="round"/>
-      <circle cx="69.5" cy="68" r="6.5" fill="#FF6B57"/>
-    </g>
+    <svg width="96" height="96" viewBox="0 0 100 100"><defs><linearGradient id="eMyPrompteri" gradientUnits="userSpaceOnUse" x1="10.00" y1="10.00" x2="90.00" y2="90.00"><stop offset="0.000" stop-color="#FF6B57"/><stop offset="1.000" stop-color="#FF6B57"/></linearGradient><clipPath id="cMyPrompteri"><path d="M50 0C88 0 100 12 100 50S88 100 50 100 0 88 0 50 12 0 50 0Z"/></clipPath></defs><path d="M50 0C88 0 100 12 100 50S88 100 50 100 0 88 0 50 12 0 50 0Z" fill="#0E0E10"/><path d="M50 0C88 0 100 12 100 50S88 100 50 100 0 88 0 50 12 0 50 0Z" fill="none" stroke="url(#eMyPrompteri)" stroke-width="9.167" clip-path="url(#cMyPrompteri)"/><g transform="translate(50 50) scale(0.92) translate(-50.9 -50.2)"><defs><linearGradient id="pMyPrompteri" gradientUnits="userSpaceOnUse" x1="66.40" y1="0.00" x2="83.60" y2="0.00"><stop offset="0.000" stop-color="#FF6B57"/><stop offset="1.000" stop-color="#FF6B57"/></linearGradient></defs><path d="M25 69V43a12.5 12.5 0 0 1 25 0V69M50 43a12.5 12.5 0 0 1 25 0V46.5" fill="none" stroke="#FFFFFF" stroke-width="13.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="75" cy="68" r="8.6" fill="url(#pMyPrompteri)"/></g></svg>
   </g>
   <g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
     <text x="232" y="150" fill="#F4F4F5" font-size="44" font-weight="700">MyPrompter</text>

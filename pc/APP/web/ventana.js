@@ -92,8 +92,8 @@ function portada() {
   // Asoman tres guiones, de los que llenan la hoja; si faltan, otros párrafos de esos mismos.
   const largos = estado.guiones.map(g => g.texto).filter(t => t.length > 90);
   const frases = [...largos, ...largos.flatMap(t => t.split("\n\n").slice(1).filter(p => p.length > 90))].slice(0, 3);
-  const boton = pieza("button", "portada", pieza("span", "mas", icono("mas")),
-    pieza("span", "", pieza("b", "", "Guion nuevo"), pieza("small", "", "Escríbelo o arrastra un .md")),
+  const boton = pieza("button", "portada", icono("nombre"), pieza("span", "mas", icono("mas")),
+    pieza("span", "", pieza("b", "", "Guion nuevo"), pieza("small", "", "Escribe, lee y graba")),
     pieza("span", "abanico", ...frases.map(f => pieza("span", "", ...resaltar(f.slice(0, 220), 3)))));
   boton.onclick = () => editar(null);
   return boton;

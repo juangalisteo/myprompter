@@ -29,6 +29,8 @@ y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- Logo nuevo, el de la marca My: la «m» redondeada con su punto. En el móvil, en el PC y en los iconos.
+- La portada lleva el nombre detrás de los guiones y un lema debajo del título.
 - El tiempo se pone con el reloj, a la derecha del nombre, en el móvil y en el PC: al llegar, el punto verde pasa a rojo. De fábrica, un minuto.
 - La lista va del guion más antiguo al más nuevo, con **#MyPrompter** el primero.
 - El botón principal se llama **Vídeo**.

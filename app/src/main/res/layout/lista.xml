@@ -15,21 +15,15 @@
         android:paddingBottom="14dp">
 
         <ImageView
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="10dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/logo" />
-
-        <TextView
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="@font/geist_semi"
-            android:maxLines="1"
-            android:text="@string/app_name"
-            android:textColor="@color/texto"
-            android:textSize="19sp" />
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/nombre" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <!-- El PC: verde si está conectado y gris si no. -->
         <ImageView
@@ -84,12 +78,19 @@
         android:contentDescription="@string/nuevo"
         android:focusable="true">
 
+        <!-- Más ancha que la portada, que la recorta. -->
+        <ImageView
+            android:layout_width="1000dp"
+            android:layout_height="128dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/linea" />
+
         <TextView
             android:id="@+id/hoja1"
             style="@style/HojaInclinada"
             android:layout_gravity="top|end"
             android:layout_marginTop="36dp"
-            android:layout_marginEnd="86dp"
+            android:layout_marginEnd="76dp"
             android:rotation="-8" />
 
         <TextView
@@ -97,32 +98,49 @@
             style="@style/HojaInclinada"
             android:layout_gravity="top|end"
             android:layout_marginTop="26dp"
-            android:layout_marginEnd="22dp"
+            android:layout_marginEnd="14dp"
             android:rotation="7" />
 
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="0dp">
+            android:layout_height="46dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="51dp"
+            android:gravity="center_vertical">
 
             <ImageView
                 android:layout_width="46dp"
                 android:layout_height="46dp"
-                android:layout_marginEnd="14dp"
+                android:layout_marginEnd="8dp"
                 android:background="@drawable/cuadro_mas"
                 android:importantForAccessibility="no"
                 android:scaleType="center"
                 android:src="@drawable/ic_mas" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/geist_semi"
-                android:text="@string/nuevo"
-                android:textColor="@color/sobre_acento"
-                android:textSize="25dp" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/geist_semi"
+                    android:includeFontPadding="false"
+                    android:text="@string/nuevo"
+                    android:textColor="@color/sobre_acento"
+                    android:textSize="22dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/geist"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="@string/lema"
+                    android:textColor="@color/lema"
+                    android:textSize="10dp" />
+            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 

@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">MyPrompter</string>
     <string name="nuevo">Vídeo</string>
+    <string name="lema">Escribe, lee y graba</string>
     <string name="grabar">Grabar</string>
     <string name="vacio">Aún no tienes guiones</string>
     <string name="volver">Volver</string>
