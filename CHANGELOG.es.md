@@ -6,6 +6,12 @@ Todos los cambios importantes de MyPrompter se apuntan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versiones según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Cambiado
+
+- En la portada del PC, el botón **+** y el título van centrados, y el nombre empieza en la misma línea que en los demás programas de My y pasa por detrás de las tarjetas.
+
 ## [2.1.1] · 01-01-2027
 
 ### Cambiado
