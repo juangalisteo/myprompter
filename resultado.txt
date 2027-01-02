@@ -1,0 +1,9 @@
+
+io.github.juangalisteo.myprompter.RecorridoTest:............
+
+Time: 443.665
+
+OK (12 tests)
+
+
+Vídeos iguales en el PC: 1
