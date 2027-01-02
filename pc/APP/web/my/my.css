@@ -10,8 +10,8 @@
 [data-my=colour] .my-window::before { --my-glow: color-mix(in oklab, var(--my-tint) 50%, transparent); --my-base: color-mix(in oklab, var(--my-tint) 7%, var(--my-ground)); }
 [data-my=colour] .my-window nav button:is([aria-current], :hover) { background: rgb(255 255 255 / .1); }
 
-/* ---- la portada: las carátulas, el color, el nombre y las tres tarjetas ---- */
-.my-card { position: relative; display: flex; align-items: center; gap: 22px; width: 100%; height: 188px; padding: 0 38px; overflow: hidden; isolation: isolate; border-radius: 20px; background: #0e0c14; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); color: #fff; text-align: left;
+/* ---- la portada: las carátulas, el color, el nombre y las tres tarjetas. El «+» y su título van centrados entre el borde y el nombre ---- */
+.my-card { position: relative; display: flex; align-items: center; gap: 22px; width: 100%; height: 188px; padding: 0 38px 0 max(38px, calc((100% - 776px - var(--my-title)) / 2)); --my-title: 230px; overflow: hidden; isolation: isolate; border-radius: 20px; background: #0e0c14; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); color: #fff; text-align: left;
   --my-dusk: linear-gradient(90deg, rgb(8 6 14 / .72) 8%, rgb(8 6 14 / .52) 28%, transparent 50%); --my-wash: linear-gradient(115deg, color-mix(in oklab, var(--my-tint) 78%, #07060c), color-mix(in oklab, var(--my-tint) 62%, #07060c)); }
 .my-card::before, .my-card::after { content: ""; position: absolute; inset: 0; }
 .my-card::before { z-index: -2; background: url(fondo.jpg) 50% 34% / 125% auto; filter: grayscale(1) brightness(3.5) contrast(.9); }
@@ -39,9 +39,9 @@
 .my-card:hover .my-fan > span:nth-child(1) { transform: translate(-10px, -6px) rotate(-12deg); }
 .my-card:hover .my-fan > span:nth-child(2) { transform: translateY(-8px); }
 .my-card:hover .my-fan > span:nth-child(3) { transform: translate(10px, -6px) rotate(12deg); }
-@media (max-width: 1400px) { .my-name { transform: scale(.7); } }
-@media (max-width: 1310px) { .my-name { display: none; } }
-@media (max-width: 1000px) { .my-fan { display: none; } }
+@media (max-width: 1400px) { .my-name { transform: scale(.7); } .my-card { padding-left: max(38px, calc((100% - 667px - var(--my-title)) / 2)); } }
+@media (max-width: 1310px) { .my-name { display: none; } .my-card { padding-left: max(38px, calc((100% - 415px - var(--my-title)) / 2)); } }
+@media (max-width: 1000px) { .my-fan { display: none; } .my-card { padding-left: 38px; } }
 
 /* ---- el engranaje, abajo a la derecha, y lo que va a su lado ---- */
 .my-gear { position: fixed; right: 24px; bottom: 22px; z-index: 4; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: rgb(31 31 33 / .88); box-shadow: 0 0 0 1px rgb(255 255 255 / .075), 0 8px 24px rgb(0 0 0 / .4); color: #ababb2; cursor: pointer; }

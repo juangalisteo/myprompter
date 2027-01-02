@@ -6,6 +6,12 @@ All notable changes to MyPrompter are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- On the PC cover, the **+** button and the title are centred, and the name starts on the same line as in the other My programs and passes behind the cards.
+
 ## [2.1.1] · 2027-01-01
 
 ### Changed

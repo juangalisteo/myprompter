@@ -22,11 +22,10 @@
     const wide = MARK.end - 16.25;
     return `<svg class="my-mark" role="img" aria-label="${NAME}" style="width:${((high * wide) / 75).toFixed(1)}px;height:${high}px" viewBox="17.25 22 ${wide.toFixed(2)} 75">${drawing()}</svg>`;
   }
-  /** El nombre de la portada: acaba donde empiezan las tarjetas y, detrás, va grande y solo con la línea, con el centro de su «m» justo en el de la «m» del nombre. */
+  /** El nombre de la portada: empieza en la misma línea en todos los programas y, si es largo, pasa por detrás de las tarjetas. Detrás va grande y solo con la línea, con el centro de su «m» justo en el de la «m» del nombre. */
   function name() {
-    const middle = 447 + 0.94 * (50 - MARK.end);
-    const big = Math.max(2.2, Math.min(3.2, (middle + 34) / 31.75)); // en los nombres largos, algo menor: que no toque el título
-    return `<svg class="my-name" aria-hidden="true" width="860" height="188" viewBox="0 0 860 188"><path class="my-line" d="${MARK.line}" transform="translate(${middle.toFixed(2)} 96.56) scale(${big.toFixed(3)}) translate(-50 -49.75)" vector-effect="non-scaling-stroke"/><g class="my-solid" transform="translate(447 121) scale(.94) translate(${-MARK.end} -75.75)">${drawing()}</g></svg>`;
+    const middle = 185.65, big = 3.2; // los de MyReels, que es el modelo
+    return `<svg class="my-name" aria-hidden="true" width="860" height="188" viewBox="0 0 860 188"><path class="my-line" d="${MARK.line}" transform="translate(${middle} 96.56) scale(${big}) translate(-50 -49.75)" vector-effect="non-scaling-stroke"/><g class="my-solid" transform="translate(${middle} 121) scale(.94) translate(-50 -75.75)">${drawing()}</g></svg>`;
   }
 
   const clean = (colour) => (HEX.test(colour) ? colour : OWN);
